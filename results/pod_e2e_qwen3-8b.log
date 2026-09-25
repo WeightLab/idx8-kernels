@@ -1,0 +1,52 @@
+[20:14:38] gpu: NVIDIA A40, 46068 MiB
+  reads: device type unknown; defaulting to concurrent
+  wrote 39 -> /workspace/out/df11
+  reads: device type unknown; defaulting to concurrent
+  wrote 39 -> /workspace/out/idx8
+[20:20:37] e2e
+bf16 {"prefill_ms": 102.7076430618763, "ms_per_token": 35.35745169703416, "gpu_peak_GB": 16.522421248, "weights_GB": 16.38147072, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+df11 {"prefill_ms": 175.98487436771393, "ms_per_token": 105.6155832264367, "gpu_peak_GB": 3.402637824, "compressed_GB": 11.155943936, "cached_units": 0, "same_tokens": true, "first_divergence": null}
+idx8 {"prefill_ms": 170.47485522925854, "ms_per_token": 100.23708902592735, "gpu_peak_GB": 3.402637824, "compressed_GB": 11.08257024, "cached_units": 0, "same_tokens": true, "first_divergence": null}
+df11 pipelined {"prefill_ms": 176.81133188307285, "ms_per_token": 105.95120187467477, "gpu_peak_GB": 3.402637824, "compressed_GB": 11.155943936, "cached_units": 0, "same_tokens": true, "first_divergence": null}
+idx8 pipelined {"prefill_ms": 170.94761319458485, "ms_per_token": 99.59166631923885, "gpu_peak_GB": 3.402637824, "compressed_GB": 11.08257024, "cached_units": 0, "same_tokens": true, "first_divergence": null}
+idx8 pipelined cache 4.1GB {"prefill_ms": 152.91871689260006, "ms_per_token": 83.63891478011926, "gpu_peak_GB": 7.437558272, "compressed_GB": 11.08257024, "cached_units": 6, "same_tokens": true, "first_divergence": null}
+idx8 pipelined cache 8.2GB {"prefill_ms": 137.96129636466503, "ms_per_token": 71.01290158223449, "gpu_peak_GB": 11.296317952, "compressed_GB": 11.08257024, "cached_units": 16, "same_tokens": true, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 35.36,
+  "x": 1.0,
+  "same": true
+ },
+ "df11": {
+  "ms_per_token": 105.62,
+  "x": 2.99,
+  "same": true
+ },
+ "idx8": {
+  "ms_per_token": 100.24,
+  "x": 2.83,
+  "same": true
+ },
+ "df11 pipelined": {
+  "ms_per_token": 105.95,
+  "x": 3.0,
+  "same": true
+ },
+ "idx8 pipelined": {
+  "ms_per_token": 99.59,
+  "x": 2.82,
+  "same": true
+ },
+ "idx8 pipelined cache 4.1GB": {
+  "ms_per_token": 83.64,
+  "x": 2.37,
+  "same": true
+ },
+ "idx8 pipelined cache 8.2GB": {
+  "ms_per_token": 71.01,
+  "x": 2.01,
+  "same": true
+ }
+}
+[20:27:27] ALL DONE

@@ -24,6 +24,8 @@ measured on the same data; this repo measures it.
 - `bench.py`: decodes every unit with both kernels, checks both against the source
   bit for bit, and times them (CUDA events, median of 20 runs).
 - `pod/run.sh`: the whole run on a rented GPU, compression included.
+- `runtime.py`: runs a model from compressed weights (sync, pipelined, cached);
+  `e2e.py` times generation against BF16, `diag.py` profiles one step.
 
 ## Result (2026-09-25): idx8 decodes 3.4% faster than DF11, bit for bit
 
@@ -59,6 +61,36 @@ weights in 49% of BF16 (14.5 GB) at +0.07% perplexity, better than INT8 (+0.26%)
 and FP8 (+0.27%). All compressed formats are about 2.5× slower than plain BF16 at
 batch 1, estimated, because the whole model is decompressed per token. Details,
 and a check of each prediction made before the run: `results/RESULTS_qwen3-14b.md`.
+
+## Result 3: measured end to end, and where the limit is
+
+Qwen3-8B generating on an A40 (batch 1, greedy, 512-token prompt, 128 new tokens),
+with the weights compressed on the GPU and each unit decompressed just before use
+(`runtime.py`, `e2e.py`). Every configuration produced exactly the BF16 tokens.
+
+| configuration | ms/token | GPU memory, weights + rest |
+|---|---|---|
+| BF16 (control) | 35.4 (41.1 in the second run) | 16.5 GB |
+| DF11 | 105.6 | 11.2 + 3.4 GB |
+| idx8 | 100.2 | 11.1 + 3.4 GB |
+| idx8, pipelined (decode k+1 during k) | 99.6 → **93.4** with stream priorities | 11.1 + 3.4 GB |
+| idx8, pipelined, 4.1 GB decompressed cache | 79.4 | 8.3 + 7.5 GB |
+| idx8, pipelined, 8.2 GB decompressed cache | 67.4 | 5.7 + 11.3 GB |
+
+Why pipelining barely helps (`diag.py`, profiler timeline of one step,
+`results/diag.json`): decompression and compute do overlap completely, but the
+decode kernels then take 91 ms instead of 59. Both halves are limited by memory
+bandwidth. Per token, this design moves 11.1 GB of compressed weights in, 16.4 GB
+of BF16 out, and the same 16.4 GB back into the matmuls: 44 GB, at 560-600 GB/s
+measured on this A40, **73-78 ms**. That is the floor for decompress-then-matmul,
+however well it is pipelined; BF16 needs only 16.4 GB. The decode kernel alone
+already runs at 466 GB/s, about 80% of that bandwidth.
+
+A cache trades memory for speed almost linearly. Past about a quarter of the model
+it uses more memory than BF16, so it only pays up to there.
+
+The only way under the floor is not to write the BF16 weights at all: decompress
+inside the matmul, reading 11.1 GB per token instead of 16.4.
 
 ## Related work (checked 2026-09-25)
 

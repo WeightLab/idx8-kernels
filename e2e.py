@@ -16,11 +16,12 @@ from runtime import CompressedModel
 TEXT = Path(__file__).resolve().parent.parent / "mantissa_compression/data/wikitext2_test.txt"
 
 
-def measure(model, ids, new, repeat):
+def measure(model, ids, new, repeat, stream=None):
     def run(n):
         torch.cuda.synchronize()
         t = time.perf_counter()
-        out = model.generate(ids, max_new_tokens=n, min_new_tokens=n, do_sample=False, use_cache=True)
+        with torch.cuda.stream(stream or torch.cuda.current_stream()):
+            out = model.generate(ids, max_new_tokens=n, min_new_tokens=n, do_sample=False, use_cache=True)
         torch.cuda.synchronize()
         return time.perf_counter() - t, out
     with torch.no_grad():
@@ -49,6 +50,7 @@ def main():
     ap.add_argument("--cache-gb", type=float, nargs="*", default=[0.25, 0.5],
                     help="cache budgets, as fractions of the BF16 weight size")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--only", nargs="*", help="run only configs whose name contains one of these")
     a = ap.parse_args()
 
     tok = AutoTokenizer.from_pretrained(a.source)
@@ -70,12 +72,15 @@ def main():
     configs += [("idx8", True, f * bf16_bytes / 1e9) for f in a.cache_gb]
     for fmt, pipe, cache in configs:
         name = f"{fmt}{' pipelined' if pipe else ''}{f' cache {cache:.1f}GB' if cache else ''}"
+        if a.only and not any(o in name for o in a.only):
+            continue
         torch.cuda.reset_peak_memory_stats()
         cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe, cache_gb=cache)
-        r = measure(cm.model, ids, a.new, a.repeat)
+        r = measure(cm.model, ids, a.new, a.repeat, cm.compute_stream if pipe else None)
         toks = r.pop("tokens")
         rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
                       "compressed_GB": cm.compressed_bytes() / 1e9, "cached_units": len(cm.cached),
+                      "total_GB": torch.cuda.max_memory_allocated() / 1e9 + cm.compressed_bytes() / 1e9,
                       "same_tokens": toks == reference,
                       "first_divergence": next((i for i, (x, y) in enumerate(zip(toks, reference)) if x != y), None)}
         print(name, json.dumps(rows[name]), flush=True)

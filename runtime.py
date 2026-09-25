@@ -89,6 +89,10 @@ class CompressedModel:
                 self.cached[u] = buf
                 budget -= n * 2
         torch.cuda.synchronize()
+        # A cached unit's compressed copy is never read again: drop it, or the
+        # cache would cost more memory than it replaces.
+        self.units = [(u, mods, None if u in self.cached else dec, n) for u, mods, dec, n in self.units]
+        cp.get_default_memory_pool().free_all_blocks()
 
         # Working buffers: two per size class (layers; embedding/LM head).
         big = max(n for u, *_, n in self.units if not u.startswith("model.layers."))
@@ -102,7 +106,9 @@ class CompressedModel:
             self.slot[u] = (c, counts[c] % 2)
             counts[c] += 1
 
-        self.stream = torch.cuda.Stream(device=device)
+        lo, hi = torch.cuda.Stream.priority_range() if hasattr(torch.cuda.Stream, "priority_range") else (0, -1)
+        self.stream = torch.cuda.Stream(device=device, priority=lo)          # decoding
+        self.compute_stream = torch.cuda.Stream(device=device, priority=hi)  # the model
         self.ready = {}                         # unit -> event: decoded into its slot
         self.freed = {}                         # (class, index) -> event: last user done
         self.index = {u: i for i, (u, *_) in enumerate(self.units)}

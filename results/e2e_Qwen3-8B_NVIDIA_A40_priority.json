@@ -1,0 +1,53 @@
+{
+ "gpu": "NVIDIA A40",
+ "source": "/workspace/src",
+ "prompt_tokens": 512,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 103.7931814789772,
+   "ms_per_token": 41.08471578852398,
+   "gpu_peak_GB": 16.522421248,
+   "weights_GB": 16.38147072,
+   "same_tokens": true,
+   "tokens_per_s": 24.339951751091967,
+   "slowdown_vs_bf16": 1.0
+  },
+  "idx8 pipelined": {
+   "prefill_ms": 160.28108820319176,
+   "ms_per_token": 93.41955299335201,
+   "gpu_peak_GB": 3.411157504,
+   "compressed_GB": 11.08257024,
+   "cached_units": 0,
+   "total_GB": 14.493727744000001,
+   "same_tokens": true,
+   "first_divergence": null,
+   "tokens_per_s": 10.704397184079468,
+   "slowdown_vs_bf16": 2.2738274124667672
+  },
+  "idx8 pipelined cache 4.1GB": {
+   "prefill_ms": 144.6511261165142,
+   "ms_per_token": 79.39556664897232,
+   "gpu_peak_GB": 7.454597632,
+   "compressed_GB": 8.30523136,
+   "cached_units": 6,
+   "total_GB": 15.759828992,
+   "same_tokens": true,
+   "first_divergence": null,
+   "tokens_per_s": 12.595161697393639,
+   "slowdown_vs_bf16": 1.9324842614865927
+  },
+  "idx8 pipelined cache 8.2GB": {
+   "prefill_ms": 132.7678132802248,
+   "ms_per_token": 67.43531430682798,
+   "gpu_peak_GB": 11.321876992,
+   "compressed_GB": 5.707430912,
+   "cached_units": 16,
+   "total_GB": 17.029307904,
+   "same_tokens": true,
+   "first_divergence": null,
+   "tokens_per_s": 14.829025567376169,
+   "slowdown_vs_bf16": 1.6413722965479147
+  }
+ }
+}
