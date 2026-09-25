@@ -1,0 +1,40 @@
+{
+ "model": "/workspace/src",
+ "compute_dtype": "fp32",
+ "tokens": 32768,
+ "windows": 64,
+ "ctx": 512,
+ "device": "cuda",
+ "variants": {
+  "bf16": {
+   "perplexity": 11.039513499093573,
+   "mean_rel_error": 0.0,
+   "seconds": 45.3
+  },
+  "mantissa_5": {
+   "perplexity": 11.053162852812834,
+   "mean_rel_error": 0.005633501766677376,
+   "seconds": 41.1
+  },
+  "mantissa_4": {
+   "perplexity": 11.047451064010229,
+   "mean_rel_error": 0.011265572930027062,
+   "seconds": 40.5
+  },
+  "mantissa_3": {
+   "perplexity": 11.09312902880118,
+   "mean_rel_error": 0.022514509410574268,
+   "seconds": 41.5
+  },
+  "int8_per_channel": {
+   "perplexity": 11.06842190524196,
+   "mean_rel_error": 0.05725798722175845,
+   "seconds": 40.9
+  },
+  "fp8_e4m3_per_channel": {
+   "perplexity": 11.069330348610244,
+   "mean_rel_error": 0.022519245954483035,
+   "seconds": 40.7
+  }
+ }
+}

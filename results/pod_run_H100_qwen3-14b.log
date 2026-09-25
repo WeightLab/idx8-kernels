@@ -1,0 +1,135 @@
+[18:55:16] gpu: NVIDIA H100 PCIe, 580.159.04, 81559 MiB
+[18:55:16] disk: 116T free, ram: 2015 GB
+cupy 14.2.0 torch 2.9.1+cu128
+[19:02:47] source: 28G
+[19:02:47] compress: lossless DF11 and idx8
+compressed 42 unit(s) from 8 shard(s)
+  28168.3 MiB -> 19202.5 MiB  (0.682)
+  reads: device type unknown; defaulting to concurrent
+  wrote 43 -> /workspace/out/df11
+kernel can read it; it needs an idx8 decoder. It is stamped
+df11pack_index="idx8" and carries no dfloat11_config.
+See docs/INDEX_SCHEMES.md.
+compressed 42 unit(s) from 8 shard(s)
+  28168.3 MiB -> 19075.7 MiB  (0.677)
+  reads: device type unknown; defaulting to concurrent
+  wrote 43 -> /workspace/out/idx8
+[19:04:01] m4: round, compress (DF11 and idx8), repack
+rounded 14,767,882,240 weights to 4 mantissa bits
+  28168.3 MiB -> 19200.7 MiB  (0.682)
+  reads: device type unknown; defaulting to concurrent
+  wrote 43 -> /workspace/out/m4df11
+kernel can read it; it needs an idx8 decoder. It is stamped
+df11pack_index="idx8" and carries no dfloat11_config.
+See docs/INDEX_SCHEMES.md.
+compressed 42 unit(s) from 8 shard(s)
+  28168.3 MiB -> 19074.0 MiB  (0.677)
+  reads: device type unknown; defaulting to concurrent
+  wrote 43 -> /workspace/out/m4idx8
+{"sign_mantissa": 14767882240, "m4": 9229926400}
+[19:36:16] sizes
+{
+ "df11": {
+  "compressed_weights": 14767882240,
+  "unit_bytes": 20134338955,
+  "bits_per_weight": 10.907096157884856,
+  "uncompressed_other_bytes": 849920,
+  "vs_df11_pct": 0.0
+ },
+ "idx8": {
+  "compressed_weights": 14767882240,
+  "unit_bytes": 20001405403,
+  "bits_per_weight": 10.835083908686423,
+  "uncompressed_other_bytes": 849920,
+  "vs_df11_pct": -0.6602330093732148
+ },
+ "m4+df11": {
+  "compressed_weights": 14767882240,
+  "unit_bytes": 14594540553,
+  "bits_per_weight": 7.906098012330846,
+  "uncompressed_other_bytes": 849920,
+  "vs_df11_pct": -27.514180695881706
+ },
+ "m4+idx8": {
+  "compressed_weights": 14767882240,
+  "unit_bytes": 14461717817,
+  "bits_per_weight": 7.834145793946959,
+  "uncompressed_other_bytes": 849920,
+  "vs_df11_pct": -28.17386332214948
+ }
+}
+[19:36:28] benchmark (kernel v2 + m4)
+lm_head                      n=777,912,320  df11   3.762 ms  idx8   3.329 ms  x 1.13  ok=True  m4   3.804 ms ok=True
+model.embed_tokens           n=777,912,320  df11   3.876 ms  idx8   3.406 ms  x 1.14  ok=True  m4   3.802 ms ok=True
+model.layers.0               n=330,301,440  df11   1.600 ms  idx8   1.428 ms  x 1.12  ok=True  m4   1.639 ms ok=True
+model.layers.1               n=330,301,440  df11   1.649 ms  idx8   1.439 ms  x 1.15  ok=True  m4   1.641 ms ok=True
+model.layers.2               n=330,301,440  df11   1.669 ms  idx8   1.448 ms  x 1.15  ok=True  m4   1.634 ms ok=True
+model.layers.3               n=330,301,440  df11   1.656 ms  idx8   1.429 ms  x 1.16  ok=True  m4   1.626 ms ok=True
+model.layers.4               n=330,301,440  df11   1.633 ms  idx8   1.426 ms  x 1.15  ok=True  m4   1.636 ms ok=True
+model.layers.5               n=330,301,440  df11   1.649 ms  idx8   1.441 ms  x 1.14  ok=True  m4   1.637 ms ok=True
+model.layers.6               n=330,301,440  df11   1.678 ms  idx8   1.438 ms  x 1.17  ok=True  m4   1.639 ms ok=True
+model.layers.7               n=330,301,440  df11   1.670 ms  idx8   1.441 ms  x 1.16  ok=True  m4   1.637 ms ok=True
+model.layers.8               n=330,301,440  df11   1.663 ms  idx8   1.433 ms  x 1.16  ok=True  m4   1.637 ms ok=True
+model.layers.9               n=330,301,440  df11   1.656 ms  idx8   1.436 ms  x 1.15  ok=True  m4   1.641 ms ok=True
+model.layers.10              n=330,301,440  df11   1.652 ms  idx8   1.431 ms  x 1.15  ok=True  m4   1.632 ms ok=True
+model.layers.11              n=330,301,440  df11   1.668 ms  idx8   1.429 ms  x 1.17  ok=True  m4   1.640 ms ok=True
+model.layers.12              n=330,301,440  df11   1.656 ms  idx8   1.436 ms  x 1.15  ok=True  m4   1.635 ms ok=True
+model.layers.13              n=330,301,440  df11   1.656 ms  idx8   1.428 ms  x 1.16  ok=True  m4   1.636 ms ok=True
+model.layers.14              n=330,301,440  df11   1.656 ms  idx8   1.431 ms  x 1.16  ok=True  m4   1.636 ms ok=True
+model.layers.15              n=330,301,440  df11   1.660 ms  idx8   1.434 ms  x 1.16  ok=True  m4   1.634 ms ok=True
+model.layers.16              n=330,301,440  df11   1.663 ms  idx8   1.434 ms  x 1.16  ok=True  m4   1.636 ms ok=True
+model.layers.17              n=330,301,440  df11   1.663 ms  idx8   1.436 ms  x 1.16  ok=True  m4   1.636 ms ok=True
+model.layers.18              n=330,301,440  df11   1.668 ms  idx8   1.433 ms  x 1.16  ok=True  m4   1.636 ms ok=True
+model.layers.19              n=330,301,440  df11   1.666 ms  idx8   1.435 ms  x 1.16  ok=True  m4   1.635 ms ok=True
+model.layers.20              n=330,301,440  df11   1.674 ms  idx8   1.444 ms  x 1.16  ok=True  m4   1.635 ms ok=True
+model.layers.21              n=330,301,440  df11   1.662 ms  idx8   1.431 ms  x 1.16  ok=True  m4   1.637 ms ok=True
+model.layers.22              n=330,301,440  df11   1.663 ms  idx8   1.442 ms  x 1.15  ok=True  m4   1.635 ms ok=True
+model.layers.23              n=330,301,440  df11   1.663 ms  idx8   1.435 ms  x 1.16  ok=True  m4   1.638 ms ok=True
+model.layers.24              n=330,301,440  df11   1.662 ms  idx8   1.434 ms  x 1.16  ok=True  m4   1.634 ms ok=True
+model.layers.25              n=330,301,440  df11   1.658 ms  idx8   1.429 ms  x 1.16  ok=True  m4   1.638 ms ok=True
+model.layers.26              n=330,301,440  df11   1.660 ms  idx8   1.436 ms  x 1.16  ok=True  m4   1.635 ms ok=True
+model.layers.27              n=330,301,440  df11   1.660 ms  idx8   1.433 ms  x 1.16  ok=True  m4   1.631 ms ok=True
+model.layers.28              n=330,301,440  df11   1.659 ms  idx8   1.432 ms  x 1.16  ok=True  m4   1.635 ms ok=True
+model.layers.29              n=330,301,440  df11   1.658 ms  idx8   1.434 ms  x 1.16  ok=True  m4   1.635 ms ok=True
+model.layers.30              n=330,301,440  df11   1.658 ms  idx8   1.432 ms  x 1.16  ok=True  m4   1.634 ms ok=True
+model.layers.31              n=330,301,440  df11   1.654 ms  idx8   1.428 ms  x 1.16  ok=True  m4   1.634 ms ok=True
+model.layers.32              n=330,301,440  df11   1.656 ms  idx8   1.432 ms  x 1.16  ok=True  m4   1.636 ms ok=True
+model.layers.33              n=330,301,440  df11   1.655 ms  idx8   1.434 ms  x 1.15  ok=True  m4   1.636 ms ok=True
+model.layers.34              n=330,301,440  df11   1.654 ms  idx8   1.428 ms  x 1.16  ok=True  m4   1.636 ms ok=True
+model.layers.35              n=330,301,440  df11   1.655 ms  idx8   1.429 ms  x 1.16  ok=True  m4   1.633 ms ok=True
+model.layers.36              n=330,301,440  df11   1.658 ms  idx8   1.437 ms  x 1.15  ok=True  m4   1.633 ms ok=True
+model.layers.37              n=330,301,440  df11   1.659 ms  idx8   1.431 ms  x 1.16  ok=True  m4   1.635 ms ok=True
+model.layers.38              n=330,301,440  df11   1.660 ms  idx8   1.434 ms  x 1.16  ok=True  m4   1.636 ms ok=True
+model.layers.39              n=330,301,440  df11   1.661 ms  idx8   1.433 ms  x 1.16  ok=True  m4   1.639 ms ok=True
+{
+ "gpu": "NVIDIA H100 PCIe",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-25",
+ "idx8_kernel_version": 2,
+ "idx8_threads": 256,
+ "units": 42,
+ "weights": 14767882240,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 73.95699220895767,
+  "idx8": 64.08996778726578
+ },
+ "speedup_idx8_over_df11": 1.1539558336874747,
+ "GBps_out": {
+  "df11": 399.36405737742575,
+  "idx8": 460.8484837757798
+ },
+ "m4_total_ms": 73.03481614589691,
+ "m4_all_bit_identical_to_rounded": true,
+ "m4_speedup_over_df11": 1.0126265267953656
+}
+[19:41:36] perplexity, Qwen3-14B
+bf16                   ppl  11.0395   mean rel err 0.0000%   (45.3 s)
+mantissa_5             ppl  11.0532   mean rel err 0.5634%   (41.1 s)
+mantissa_4             ppl  11.0475   mean rel err 1.1266%   (40.5 s)
+mantissa_3             ppl  11.0931   mean rel err 2.2515%   (41.5 s)
+int8_per_channel       ppl  11.0684   mean rel err 5.7258%   (40.9 s)
+fp8_e4m3_per_channel   ppl  11.0693   mean rel err 2.2519%   (40.7 s)
+[19:46:22] ALL DONE

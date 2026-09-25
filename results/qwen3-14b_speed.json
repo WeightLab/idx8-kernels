@@ -1,0 +1,41 @@
+{
+ "gpu": "NVIDIA H100 PCIe",
+ "model": "/workspace/src",
+ "prompt_tokens": 512,
+ "new_tokens": 128,
+ "prefill_ms_bf16": 55.124917067587376,
+ "variants": {
+  "bf16 (control)": {
+   "ms_per_token": 45.497854582208674,
+   "decompress_ms": 0.0,
+   "weights_GB": 29.5366144,
+   "measured": true,
+   "tokens_per_s": 21.979058335445924
+  },
+  "df11": {
+   "ms_per_token": 119.45484679116635,
+   "decompress_ms": 73.95699220895767,
+   "weights_GB": 20.135188875,
+   "measured": false,
+   "note": "BF16 step + whole-model decompression (estimate)",
+   "tokens_per_s": 8.371363966070147
+  },
+  "idx8": {
+   "ms_per_token": 109.58782236947445,
+   "decompress_ms": 64.08996778726578,
+   "weights_GB": 20.002255323,
+   "measured": false,
+   "note": "BF16 step + whole-model decompression (estimate)",
+   "tokens_per_s": 9.125101479145266
+  },
+  "m4+idx8": {
+   "ms_per_token": 118.53267072810559,
+   "decompress_ms": 73.03481614589691,
+   "weights_GB": 14.462567737,
+   "measured": false,
+   "note": "BF16 step + whole-model decompression (estimate)",
+   "tokens_per_s": 8.4364926045903
+  }
+ },
+ "not_measured": "INT8/FP8 speed: simulated in the accuracy test; real speed needs dedicated kernels"
+}

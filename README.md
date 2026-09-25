@@ -51,6 +51,15 @@ per block edged out 128.
 launched exactly as `dfloat11` 0.5.0 launches it; it was not re-tuned. Data:
 `results/qwen3-8b_NVIDIA_A40.json` (v1) and `..._v2.json`, with the pod log.
 
+## Result 2: Qwen3-14B on an H100 PCIe
+
+idx8 decodes **15.4% faster than DF11** (64.1 ms against 74.0 ms for the whole
+model; on the A40 it was 3.4%), bit for bit. Four mantissa bits + idx8 put the
+weights in 49% of BF16 (14.5 GB) at +0.07% perplexity, better than INT8 (+0.26%)
+and FP8 (+0.27%). All compressed formats are about 2.5× slower than plain BF16 at
+batch 1, estimated, because the whole model is decompressed per token. Details,
+and a check of each prediction made before the run: `results/RESULTS_qwen3-14b.md`.
+
 ## Related work (checked 2026-09-25)
 
 Other systems also entropy-code the BF16 exponent and decode on the GPU: DFloat11

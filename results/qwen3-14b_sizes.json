@@ -1,0 +1,30 @@
+{
+ "df11": {
+  "compressed_weights": 14767882240,
+  "unit_bytes": 20134338955,
+  "bits_per_weight": 10.907096157884856,
+  "uncompressed_other_bytes": 849920,
+  "vs_df11_pct": 0.0
+ },
+ "idx8": {
+  "compressed_weights": 14767882240,
+  "unit_bytes": 20001405403,
+  "bits_per_weight": 10.835083908686423,
+  "uncompressed_other_bytes": 849920,
+  "vs_df11_pct": -0.6602330093732148
+ },
+ "m4+df11": {
+  "compressed_weights": 14767882240,
+  "unit_bytes": 14594540553,
+  "bits_per_weight": 7.906098012330846,
+  "uncompressed_other_bytes": 849920,
+  "vs_df11_pct": -27.514180695881706
+ },
+ "m4+idx8": {
+  "compressed_weights": 14767882240,
+  "unit_bytes": 14461717817,
+  "bits_per_weight": 7.834145793946959,
+  "uncompressed_other_bytes": 849920,
+  "vs_df11_pct": -28.17386332214948
+ }
+}
