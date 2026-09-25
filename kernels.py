@@ -262,6 +262,24 @@ def idx8_kernel(name="decode_idx8"):
     return _kernels[name]
 
 
+def _target(unit, out):
+    """Where to decode: the caller's buffer (any CUDA array of >= n uint16, e.g. a
+    torch tensor via DLPack), or the unit's own, allocated on first use only."""
+    if out is not None:
+        return out
+    if unit._out is None:
+        unit._out = cp.empty(unit.n, cp.uint16)
+    return unit._out
+
+
+def _launch(fn, grid, block, args, shared, stream):
+    if stream is None:
+        fn(grid, block, args, shared_mem=shared)
+    else:
+        with stream:
+            fn(grid, block, args, shared_mem=shared)
+
+
 class Idx8Unit:
     """An idx8 unit resident on the GPU, ready to decode.
 
@@ -284,20 +302,20 @@ class Idx8Unit:
         self.minlen, self.block = ix["minlen"], ix["block"]
         self.n_blocks = ix["lengths"].size
         self.n = t["sign_mantissa"].size
-        self.out = cp.empty(self.n, cp.uint16)
+        self._out = None
         self.grid = (math.ceil(self.n_blocks / self.THREADS),)
         stage = (self.block + 2) * 2 if version == 1 else (self.block + 1)
         self.shared = ((self.n_luts * 256 + 15) & ~15) + self.THREADS * stage
         self.name = "decode_idx8" if version == 1 else "decode_idx8_v2"
 
-    def decode(self):
-        idx8_kernel(self.name)(self.grid, (self.THREADS,),
-                      (self.luts, np.int32(self.n_luts), self.words, self.sm, self.lengths,
-                       self.superblocks, self.esc_blocks, self.esc_lens, np.int32(self.n_esc),
-                       np.int32(self.minlen), np.int32(self.block), np.int32(self.n_blocks),
-                       np.int64(self.n), self.out),
-                      shared_mem=self.shared)
-        return self.out
+    def decode(self, out=None, stream=None):
+        o = _target(self, out)
+        _launch(idx8_kernel(self.name), self.grid, (self.THREADS,),
+                (self.luts, np.int32(self.n_luts), self.words, self.sm, self.lengths,
+                 self.superblocks, self.esc_blocks, self.esc_lens, np.int32(self.n_esc),
+                 np.int32(self.minlen), np.int32(self.block), np.int32(self.n_blocks),
+                 np.int64(self.n), o), self.shared, stream)
+        return o
 
 
 class Idx8M4Unit(Idx8Unit):
@@ -310,15 +328,15 @@ class Idx8M4Unit(Idx8Unit):
         self.signs, self.nibbles = cp.asarray(signs), cp.asarray(nibbles)
         self.name = "decode_idx8_m4"
 
-    def decode(self):
-        idx8_kernel(self.name)(self.grid, (self.THREADS,),
-                               (self.luts, np.int32(self.n_luts), self.words, self.signs,
-                                self.nibbles, self.lengths, self.superblocks, self.esc_blocks,
-                                self.esc_lens, np.int32(self.n_esc), np.int32(self.minlen),
-                                np.int32(self.block), np.int32(self.n_blocks),
-                                np.int64(self.n), self.out),
-                               shared_mem=self.shared)
-        return self.out
+    def decode(self, out=None, stream=None):
+        o = _target(self, out)
+        _launch(idx8_kernel(self.name), self.grid, (self.THREADS,),
+                (self.luts, np.int32(self.n_luts), self.words, self.signs,
+                 self.nibbles, self.lengths, self.superblocks, self.esc_blocks,
+                 self.esc_lens, np.int32(self.n_esc), np.int32(self.minlen),
+                 np.int32(self.block), np.int32(self.n_blocks),
+                 np.int64(self.n), o), self.shared, stream)
+        return o
 
 
 class Df11Unit:
@@ -344,16 +362,17 @@ class Df11Unit:
         self.gaps = cp.asarray(t["gaps"])
         self.n = t["sign_mantissa"].size
         self.n_bytes = t["encoded_exponent"].size
-        self.out = cp.empty(self.n, cp.uint16)
+        self._out = None
         self.grid = (math.ceil(self.n_bytes / (self.THREADS * self.BYTES_PER_THREAD)),)
         self.shared = self.THREADS * 4 + 4 + int((op[1:].astype(np.int64) - op[:-1]).max()) * 2
 
-    def decode(self):
-        Df11Unit._decode(self.grid, (self.THREADS,),
-                         (self.luts, self.enc, self.sm, self.op, self.gaps, self.out,
-                          np.uint32(self.n_luts), np.uint32(self.n_bytes), np.uint32(self.n)),
-                         shared_mem=self.shared)
-        return self.out
+    def decode(self, out=None, stream=None):
+        o = _target(self, out)
+        _launch(Df11Unit._decode, self.grid, (self.THREADS,),
+                (self.luts, self.enc, self.sm, self.op, self.gaps, o,
+                 np.uint32(self.n_luts), np.uint32(self.n_bytes), np.uint32(self.n)),
+                self.shared, stream)
+        return o
 
 
 def time_kernel(fn, repeat=20, warmup=3):

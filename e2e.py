@@ -1,0 +1,99 @@
+"""End-to-end generation speed: the BF16 model against the compressed runtime in
+several configurations, measured, not estimated. Every configuration must produce
+exactly the reference tokens (greedy), since its weights are bit-identical.
+
+    python e2e.py --source DIR --df11 DIR --idx8 DIR --out results/X.json
+"""
+import argparse, gc, json, time
+from pathlib import Path
+
+import cupy as cp
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from runtime import CompressedModel
+
+TEXT = Path(__file__).resolve().parent.parent / "mantissa_compression/data/wikitext2_test.txt"
+
+
+def measure(model, ids, new, repeat):
+    def run(n):
+        torch.cuda.synchronize()
+        t = time.perf_counter()
+        out = model.generate(ids, max_new_tokens=n, min_new_tokens=n, do_sample=False, use_cache=True)
+        torch.cuda.synchronize()
+        return time.perf_counter() - t, out
+    with torch.no_grad():
+        run(4)                                              # warm-up
+        prefill = sorted(run(1)[0] for _ in range(repeat))[repeat // 2]
+        gens = [run(new) for _ in range(repeat)]
+    gen = sorted(g[0] for g in gens)[repeat // 2]
+    return {"prefill_ms": prefill * 1e3, "ms_per_token": (gen - prefill) / (new - 1) * 1e3,
+            "tokens": gens[0][1][0, ids.shape[1]:].tolist()}
+
+
+def free():
+    gc.collect()
+    torch.cuda.empty_cache()
+    cp.get_default_memory_pool().free_all_blocks()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--source", required=True)
+    ap.add_argument("--df11", required=True)
+    ap.add_argument("--idx8", required=True)
+    ap.add_argument("--prompt", type=int, default=512)
+    ap.add_argument("--new", type=int, default=128)
+    ap.add_argument("--repeat", type=int, default=3)
+    ap.add_argument("--cache-gb", type=float, nargs="*", default=[0.25, 0.5],
+                    help="cache budgets, as fractions of the BF16 weight size")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+
+    tok = AutoTokenizer.from_pretrained(a.source)
+    ids = tok(TEXT.read_text()[:40000], return_tensors="pt").input_ids[:, : a.prompt].cuda()
+    rows = {}
+
+    torch.cuda.reset_peak_memory_stats()
+    ref = AutoModelForCausalLM.from_pretrained(a.source, dtype=torch.bfloat16).cuda().eval()
+    bf16_bytes = sum(p.numel() * p.element_size() for p in ref.parameters())
+    r = measure(ref, ids, a.new, a.repeat)
+    reference = r.pop("tokens")
+    rows["bf16 (control)"] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
+                              "weights_GB": bf16_bytes / 1e9, "same_tokens": True}
+    print("bf16", json.dumps(rows["bf16 (control)"]), flush=True)
+    del ref
+    free()
+
+    configs = [("df11", False, 0.0), ("idx8", False, 0.0), ("df11", True, 0.0), ("idx8", True, 0.0)]
+    configs += [("idx8", True, f * bf16_bytes / 1e9) for f in a.cache_gb]
+    for fmt, pipe, cache in configs:
+        name = f"{fmt}{' pipelined' if pipe else ''}{f' cache {cache:.1f}GB' if cache else ''}"
+        torch.cuda.reset_peak_memory_stats()
+        cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe, cache_gb=cache)
+        r = measure(cm.model, ids, a.new, a.repeat)
+        toks = r.pop("tokens")
+        rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
+                      "compressed_GB": cm.compressed_bytes() / 1e9, "cached_units": len(cm.cached),
+                      "same_tokens": toks == reference,
+                      "first_divergence": next((i for i, (x, y) in enumerate(zip(toks, reference)) if x != y), None)}
+        print(name, json.dumps(rows[name]), flush=True)
+        del cm
+        free()
+
+    base = rows["bf16 (control)"]["ms_per_token"]
+    for v in rows.values():
+        v["tokens_per_s"] = 1e3 / v["ms_per_token"]
+        v["slowdown_vs_bf16"] = v["ms_per_token"] / base
+    res = {"gpu": torch.cuda.get_device_name(), "source": a.source, "prompt_tokens": int(ids.shape[1]),
+           "new_tokens": a.new, "configs": rows}
+    print(json.dumps({k: {"ms_per_token": round(v["ms_per_token"], 2), "x": round(v["slowdown_vs_bf16"], 2),
+                          "same": v["same_tokens"]} for k, v in rows.items()}, indent=1))
+    if a.out:
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    main()
