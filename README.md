@@ -51,6 +51,19 @@ per block edged out 128.
 launched exactly as `dfloat11` 0.5.0 launches it; it was not re-tuned. Data:
 `results/qwen3-8b_NVIDIA_A40.json` (v1) and `..._v2.json`, with the pod log.
 
+## Related work (checked 2026-09-25)
+
+Other systems also entropy-code the BF16 exponent and decode on the GPU: DFloat11
+(arXiv:2504.11651), NeuZip (arXiv:2410.20650, ANS, layer by layer), Huff-LLM
+(arXiv:2502.00922), ZipServ (arXiv:2603.17435) and Cloudflare's Unweight (2026).
+As far as their papers describe, each defines its own format. What is specific
+here: idx8 decodes **DF11's own bitstream and lookup tables**, so it is a
+drop-in index for files df11pack writes. It replaces only the index, which is
+0.66% smaller and, on the A40, 3.4% faster to decode, bit for bit. The lossy
+"idx8 + 4-bit mantissa" variant is not new as an idea: NeuZip already keeps only
+the top mantissa bits for inference (0, 1 or 3). What is measured here is its cost
+on this index and kernel.
+
 ## Reproduce
 
 - CPU reference (no GPU): `IDX8_DIR=... SOURCE_DIR=... python -m unittest -v`.
