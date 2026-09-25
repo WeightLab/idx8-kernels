@@ -13,7 +13,7 @@ from pathlib import Path
 import cupy as cp
 import numpy as np
 
-from kernels import Df11Unit, Idx8Unit, time_kernel
+from kernels import Df11Unit, Idx8M4Unit, Idx8Unit, time_kernel
 from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
@@ -36,9 +36,13 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--version", type=int, default=1, help="idx8 kernel version")
     ap.add_argument("--threads", type=int, default=256, help="idx8 threads per CUDA block")
+    ap.add_argument("--m4-idx8", help="idx8 output of the mantissa-rounded model (m4.py round)")
+    ap.add_argument("--m4-raw", help="its repacked 5-bit raw part (m4.py repack)")
+    ap.add_argument("--m4-source", help="the mantissa-rounded source model")
     a = ap.parse_args()
 
     d11, i8, src = Dir(a.df11), Dir(a.idx8), Dir(a.source)
+    m4 = (Dir(a.m4_idx8), Dir(a.m4_raw), Dir(a.m4_source)) if a.m4_idx8 else None
     units = d11.units()
     assert units == i8.units(), "the two outputs must hold the same units"
     if a.units:
@@ -59,16 +63,32 @@ def main():
         ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
         ms11, min11 = time_kernel(g11.decode, a.repeat)
         ms8, min8 = time_kernel(g8.decode, a.repeat)
+        m4row = None
+        if m4:
+            mi, mr, ms = m4
+            tm = load_unit(mi, u, IDX8_FIELDS)
+            ixm = idx8_index(tm)
+            gm = Idx8M4Unit(tm, ixm, words_be(tm["encoded_exponent"]),
+                            mr.read(f"{u}.m4_signs"), mr.read(f"{u}.m4_nibbles"), a.threads)
+            want_m4 = np.concatenate([ms.read(nm).view("<u2") for nm in source_names(u)])
+            okm = bool(np.array_equal(cp.asnumpy(gm.decode()), want_m4))
+            msm, _ = time_kernel(gm.decode, a.repeat)
+            m4row = {"bit_identical_to_rounded": okm, "ms": msm,
+                     "bytes": int(tm["encoded_exponent"].size + gm.signs.size + gm.nibbles.size
+                                  + sum(tm[k].size for k in IDX8_FIELDS if k.startswith("idx8")))}
+            del gm
         n = want.size
         idx_bytes = {"df11": int(t11["gaps"].size + t11["output_positions"].size),
                      "idx8": int(sum(t8[k].size for k in IDX8_FIELDS if k.startswith("idx8")))}
         row = {"unit": u, "weights": int(n), "bit_identical": {"df11": ok11, "idx8": ok8},
                "ms": {"df11": ms11, "idx8": ms8}, "ms_min": {"df11": min11, "idx8": min8},
                "GBps_out": {"df11": n * 2 / ms11 / 1e6, "idx8": n * 2 / ms8 / 1e6},
-               "index_bytes": idx_bytes, "idx8_escapes": int(ix["esc_blocks"].size)}
+               "index_bytes": idx_bytes, "idx8_escapes": int(ix["esc_blocks"].size),
+               "m4": m4row}
         rows.append(row)
+        extra = f"  m4 {m4row['ms']:7.3f} ms ok={m4row['bit_identical_to_rounded']}" if m4row else ""
         print(f"{u:28s} n={n:>11,}  df11 {ms11:7.3f} ms  idx8 {ms8:7.3f} ms  "
-              f"x{ms11 / ms8:5.2f}  ok={ok11 and ok8}", flush=True)
+              f"x{ms11 / ms8:5.2f}  ok={ok11 and ok8}{extra}", flush=True)
         del g11, g8
         cp.get_default_memory_pool().free_all_blocks()
 
@@ -85,6 +105,10 @@ def main():
         "total_ms": tot, "speedup_idx8_over_df11": tot["df11"] / tot["idx8"],
         "GBps_out": {k: n_all * 2 / v / 1e6 for k, v in tot.items()},
     }
+    if m4:
+        summary["m4_total_ms"] = sum(r["m4"]["ms"] for r in rows)
+        summary["m4_all_bit_identical_to_rounded"] = all(r["m4"]["bit_identical_to_rounded"] for r in rows)
+        summary["m4_speedup_over_df11"] = tot["df11"] / summary["m4_total_ms"]
     print(json.dumps(summary, indent=1))
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)

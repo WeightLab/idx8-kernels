@@ -172,6 +172,85 @@ extern "C" __global__ void decode_idx8_v2(
         }
     }
 }
+// v3: idx8 + 4-bit mantissa. Decode as v2; the write-out reads a sign bitmap
+// (bit 7-(g&7) of signs[g>>3]) and 4-bit nibbles (high half of nibbles[g>>1]
+// for even g) instead of one sign/mantissa byte per weight.
+extern "C" __global__ void decode_idx8_m4(
+    const u8*  __restrict__ luts, int n_luts,
+    const u32* __restrict__ words,
+    const u8*  __restrict__ signs,
+    const u8*  __restrict__ nibbles,
+    const u8*  __restrict__ lengths,
+    const u32* __restrict__ superblocks,
+    const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc,
+    int minlen, int block, int n_blocks, i64 n_elements,
+    u16* __restrict__ out)
+{
+    extern __shared__ u8 smem[];
+    const int lut_bytes = n_luts * 256;
+    u8* s_lut = smem;
+    u8* s_exp = smem + ((lut_bytes + 15) & ~15);
+    const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
+    for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
+
+    const int b = blockIdx.x * T + tid;
+    int len = 0;
+    if (b < n_blocks) {
+        u32 code = lengths[b];
+        if (code == 255u) {
+            int lo = 0, hi = n_esc - 1;
+            while (lo < hi) {
+                int mid = (lo + hi) >> 1;
+                if (esc_blocks[mid] < (u32)b) lo = mid + 1; else hi = mid;
+            }
+            len = (int)esc_lens[lo];
+        } else {
+            len = (int)code + minlen;
+        }
+    }
+    int sum = len;
+    #pragma unroll
+    for (int off = 1; off < 32; off <<= 1) {
+        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        if (lane >= off) sum += v;
+    }
+    __syncthreads();
+
+    const u8* s_lens = s_lut + lut_bytes - 256;
+    const int stride = block + 1;
+    if (b < n_blocks) {
+        i64 p = (i64)superblocks[b >> 5] + (i64)(sum - len);
+        const i64 start = (i64)b * block;
+        const int cnt = (int)min((i64)block, n_elements - start);
+        for (int i = 0; i < cnt; ++i) {
+            const u32 w = peek32(words, p);
+            int table = 0, shift = 24;
+            u8 v = s_lut[(w >> 24) & 0xFF];
+            while (v >= 240 && shift > 0) {
+                table = 256 - v;
+                shift -= 8;
+                v = s_lut[table * 256 + ((w >> shift) & 0xFF)];
+            }
+            s_exp[tid * stride + i] = v;
+            p += s_lens[v];
+        }
+    }
+    __syncthreads();
+
+    const i64 base = (i64)blockIdx.x * T * block;
+    const int total = T * block;
+    for (int k = tid; k < total; k += T) {
+        const i64 g = base + k;
+        if (g < n_elements) {
+            const u32 sgn = (signs[g >> 3] >> (7 - (int)(g & 7))) & 1u;
+            const u8 nb = nibbles[g >> 1];
+            const u32 q = (g & 1) ? (nb & 0x0F) : (nb >> 4);
+            const u8 e = s_exp[(k / block) * stride + (k % block)];
+            out[g] = (u16)((sgn << 15) | ((u32)e << 7) | (q << 3));
+        }
+    }
+}
 '''
 
 _kernels = {}
@@ -218,6 +297,27 @@ class Idx8Unit:
                        np.int32(self.minlen), np.int32(self.block), np.int32(self.n_blocks),
                        np.int64(self.n), self.out),
                       shared_mem=self.shared)
+        return self.out
+
+
+class Idx8M4Unit(Idx8Unit):
+    """idx8 + 4-bit mantissa: the exponent part of an idx8 unit, with the raw
+    part replaced by a sign bitmap and 4-bit nibbles (m4.py)."""
+
+    def __init__(self, t, ix, words, signs, nibbles, threads=256):
+        super().__init__(t, ix, words, version=2, threads=threads)
+        self.sm = None
+        self.signs, self.nibbles = cp.asarray(signs), cp.asarray(nibbles)
+        self.name = "decode_idx8_m4"
+
+    def decode(self):
+        idx8_kernel(self.name)(self.grid, (self.THREADS,),
+                               (self.luts, np.int32(self.n_luts), self.words, self.signs,
+                                self.nibbles, self.lengths, self.superblocks, self.esc_blocks,
+                                self.esc_lens, np.int32(self.n_esc), np.int32(self.minlen),
+                                np.int32(self.block), np.int32(self.n_blocks),
+                                np.int64(self.n), self.out),
+                               shared_mem=self.shared)
         return self.out
 
 
