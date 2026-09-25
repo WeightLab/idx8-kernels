@@ -16,18 +16,24 @@ log "gpu: $(nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 
 # System site packages: the image already has CUDA torch (for the side quest).
 python3 -m venv --system-site-packages $W/venv
-$W/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub 'dfloat11==0.5.0' --no-deps 2>&1 | tail -1
-$W/venv/bin/pip install -q fastrlock 2>&1 | tail -1           # cupy runtime dependency
+$W/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub 2>&1 | tail -1
+# Only for its decode.ptx: without deps, so it pulls in no second torch.
+$W/venv/bin/pip install -q 'dfloat11==0.5.0' --no-deps 2>&1 | tail -1
+$W/venv/bin/python -c "import cupy; cupy.zeros(1); print('cupy', cupy.__version__, 'ok')" | tee -a "$LOG" \
+    || { log "FATAL: cupy does not work"; exit 1; }
 
 [ -x "$HOME/.cargo/bin/cargo" ] || curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal > /dev/null
 [ -d $W/df11pack ] || git clone -q https://github.com/ArnauFerma/df11pack $W/df11pack
 (cd $W/df11pack && "$HOME/.cargo/bin/cargo" build -q --release -p df11pack)
 BIN=$W/df11pack/target/release/df11pack
 
-[ -f $W/src/config.json ] || $W/venv/bin/hf download Qwen/Qwen3-8B --revision $MODEL_REV --local-dir $W/src > /dev/null
+[ -f $W/src/config.json ] || $W/venv/bin/hf download Qwen/Qwen3-8B --revision $MODEL_REV --local-dir $W/src 2>&1 | tail -2
+[ -f $W/src/config.json ] || { log "FATAL: model download failed"; exit 1; }
 log "compress"
-$BIN compress $W/src --arch qwen3-8b -o $W/out/df11 | tee -a "$LOG"
-$BIN compress $W/src --arch qwen3-8b -o $W/out/idx8 --index idx8 --idx8-block 64 2>/dev/null | tee -a "$LOG"
+rm -rf $W/out
+$BIN compress $W/src --arch qwen3-8b -o $W/out/df11 2>&1 | tee -a "$LOG"
+$BIN compress $W/src --arch qwen3-8b -o $W/out/idx8 --index idx8 --idx8-block 64 2>&1 | grep -v -i warning | tee -a "$LOG"
+[ -d $W/out/df11 ] && [ -d $W/out/idx8 ] || { log "FATAL: compression failed"; exit 1; }
 
 log "benchmark"
 $W/venv/bin/python bench.py --df11 $W/out/df11 --idx8 $W/out/idx8 --source $W/src \
