@@ -1,0 +1,62 @@
+[20:57:16] gpu: NVIDIA A100-SXM4-80GB, 81920 MiB, disk 200G free
+torch 2.9.1+cu128
+[20:58:05] download
+[20:59:48] source 57G; compress idx8, one unit per expert
+  58235.4 MiB -> 39137.5 MiB  (0.672)
+  reads: device reports rotational=0
+  wrote 6195 -> /workspace/out/idx8
+[21:00:34] compressed 39G; e2e
+bf16 {"prefill_ms": 1484.8249796777964, "ms_per_token": 187.6757044242475, "gpu_peak_GB": 61.15080704, "weights_GB": 61.064245248, "same_tokens": true}
+Traceback (most recent call last):
+  File "/workspace/idx8-decode/e2e.py", line 125, in <module>
+    main()
+  File "/workspace/idx8-decode/e2e.py", line 85, in main
+    **({"experts": dict(cm.expert_stats)} if cm.moe else {}),
+                                             ^^
+UnboundLocalError: cannot access local variable 'cm' where it is not associated with a value
+[21:06:31] ALL DONE
+[21:06:49] gpu: NVIDIA A100-SXM4-80GB, 81920 MiB, disk 105G free
+torch 2.9.1+cu128
+[21:06:57] download
+[21:06:57] source 57G; compress idx8, one unit per expert
+[21:06:57] compressed 39G; e2e
+bf16 {"prefill_ms": 1488.8711255043745, "ms_per_token": 192.20859210527553, "gpu_peak_GB": 61.15080704, "weights_GB": 61.064245248, "same_tokens": true}
+bf16 default {"prefill_ms": 223.1962736696005, "ms_per_token": 64.31025755041698, "gpu_peak_GB": 61.213474304, "same_tokens": true, "experts_impl": "grouped_mm"}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8 {"prefill_ms": 1705.9164205566049, "ms_per_token": 223.92686284110536, "gpu_peak_GB": 1.451180544, "compressed_GB": 41.014838784, "cached_units": 0, "total_GB": 42.466019328, "same_tokens": true, "experts": {"hits": 0, "misses": 176716, "slots": 2}, "first_divergence": null}
+idx8 pipelined {"prefill_ms": 1754.590405151248, "ms_per_token": 226.14103755143682, "gpu_peak_GB": 1.459700224, "compressed_GB": 41.014838784, "cached_units": 0, "total_GB": 42.474539008, "same_tokens": true, "experts": {"hits": 0, "misses": 176716, "slots": 2}, "first_divergence": null}
+idx8 pipelined cache 6.1GB {"prefill_ms": 1761.0429301857948, "ms_per_token": 197.34792692190783, "gpu_peak_GB": 7.55625216, "compressed_GB": 41.014838784, "cached_units": 0, "total_GB": 48.571090944, "same_tokens": true, "experts": {"hits": 78987, "misses": 97729, "slots": 647}, "first_divergence": null}
+idx8 pipelined cache 15.3GB {"prefill_ms": 1812.2746776789427, "ms_per_token": 183.78606434970155, "gpu_peak_GB": 16.71884032, "compressed_GB": 41.014838784, "cached_units": 0, "total_GB": 57.733679104000004, "same_tokens": true, "experts": {"hits": 118575, "misses": 58141, "slots": 1617}, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 192.21,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16, default experts (speed only)": {
+  "ms_per_token": 64.31,
+  "x": 0.33,
+  "same": true
+ },
+ "idx8": {
+  "ms_per_token": 223.93,
+  "x": 1.17,
+  "same": true
+ },
+ "idx8 pipelined": {
+  "ms_per_token": 226.14,
+  "x": 1.18,
+  "same": true
+ },
+ "idx8 pipelined cache 6.1GB": {
+  "ms_per_token": 197.35,
+  "x": 1.03,
+  "same": true
+ },
+ "idx8 pipelined cache 15.3GB": {
+  "ms_per_token": 183.79,
+  "x": 0.96,
+  "same": true
+ }
+}
+[21:31:44] ALL DONE

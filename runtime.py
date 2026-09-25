@@ -10,11 +10,20 @@ Two options on top, to measure what they buy:
 - cache_gb: keep as many units as fit in this budget decompressed permanently.
 
 Formats: "df11" (official kernel) and "idx8" (this repo's v2 kernel).
+
+Mixture-of-experts models (Qwen3-MoE, compressed with arch/qwen3-moe.toml: one unit
+per expert) decompress only the experts the router picks. Their cache_gb is an LRU
+cache of decompressed experts, on top of the compressed ones. The expert forward is
+transformers' "eager" one with the weights fetched per expert, so it computes
+exactly what the eager BF16 model computes.
 """
+from collections import OrderedDict
+
 import math
 from pathlib import Path
 
 import cupy as cp
+import torch.nn.functional as F
 import numpy as np
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM
@@ -24,6 +33,7 @@ from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
          "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+ATTN = ["q_proj", "k_proj", "v_proj", "o_proj"]
 UNIT_SUFFIXES = set(DF11_FIELDS) | set(IDX8_FIELDS) | {"split_positions"}
 
 _TORCH = {"BF16": torch.bfloat16, "F16": torch.float16, "F32": torch.float32,
@@ -60,21 +70,31 @@ class CompressedModel:
         rot = model.model.rotary_emb
         model.model.rotary_emb = type(rot)(config=cfg, device=device)
 
-        # Units, in the order a forward pass uses them.
-        self.units = []                         # (name, [(module, shape)], decoder, n)
-        order = ["model.embed_tokens"] + [f"model.layers.{i}" for i in range(cfg.num_hidden_layers)] \
+        # Units, in the order a forward pass uses them. Experts are kept apart.
+        fields = IDX8_FIELDS if fmt == "idx8" else DF11_FIELDS
+
+        def decoder(u):
+            t = load_unit(d, u, fields)
+            return Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=2) \
+                if fmt == "idx8" else Df11Unit(t)
+        self.moe = getattr(cfg, "num_experts", 0) > 0
+        layer_unit = "model.layers.{}.self_attn" if self.moe else "model.layers.{}"
+        order = ["model.embed_tokens"] + [layer_unit.format(i) for i in range(cfg.num_hidden_layers)] \
             + ["lm_head"]
+        self.units = []                         # (name, [(module, shape)], decoder, n)
         for u in order:
             mods = self._modules(model, u)
             shapes = [tuple(m.weight.shape) for m in mods]
             for m in mods:
                 del m.weight                    # it becomes a plain attribute, set per use
-            fields = IDX8_FIELDS if fmt == "idx8" else DF11_FIELDS
-            t = load_unit(d, u, fields)
-            dec = Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=2) \
-                if fmt == "idx8" else Df11Unit(t)
+            dec = decoder(u)
             self.units.append((u, list(zip(mods, shapes)), dec, dec.n))
-        left = [k for k in missing if not any(k.startswith(u + ".") for u, *_ in self.units)]
+        done = [u for u, *_ in self.units]
+        if self.moe:
+            self._init_experts(model, cfg, decoder, cache_gb, device)
+            done += [f"model.layers.{i}.mlp.experts" for i in range(cfg.num_hidden_layers)]
+            cache_gb = 0.0                      # used by the expert cache instead
+        left = [k for k in missing if not any(k.startswith(u + ".") for u in done)]
         assert not left, f"weights neither loaded nor compressed: {left[:5]}"
         leftover_meta = [n for n, b in model.named_buffers() if b.device.type == "meta"]
         assert not leftover_meta, leftover_meta
@@ -122,8 +142,69 @@ class CompressedModel:
             return [model.lm_head]
         if unit == "model.embed_tokens":
             return [model.model.embed_tokens]
-        layer = model.get_submodule(unit)
-        return [layer.get_submodule(a) for a in ATTRS]
+        m = model.get_submodule(unit)
+        return [m.get_submodule(a) for a in (ATTN if unit.endswith("self_attn") else ATTRS)]
+
+    # --- mixture of experts -------------------------------------------------
+
+    def _init_experts(self, model, cfg, decoder, cache_gb, device):
+        E, H, I = cfg.num_experts, cfg.hidden_size, cfg.moe_intermediate_size
+        self.expert_shapes = ((2 * I, H), (H, I))   # gate and up stacked, as transformers does
+        self.experts = {}                           # (layer, expert) -> decoder
+        for i in range(cfg.num_hidden_layers):
+            mod = model.get_submodule(f"model.layers.{i}.mlp.experts")
+            del mod.gate_up_proj, mod.down_proj
+            mod.forward = self._experts_forward(i, mod)
+            for e in range(E):
+                self.experts[i, e] = decoder(f"model.layers.{i}.mlp.experts.{e}")
+        n = 3 * I * H
+        slots = max(2, int(cache_gb * 1e9 // (n * 2)))
+        self.pool = torch.empty(slots, n, dtype=torch.bfloat16, device=device)
+        self.lru = OrderedDict()                    # (layer, expert) -> slot, oldest first
+        self.free_slots = list(range(slots))
+        self.expert_stats = {"hits": 0, "misses": 0, "slots": slots}
+
+    def _expert(self, layer, e):
+        key = (layer, e)
+        if key in self.lru:
+            self.lru.move_to_end(key)
+            self.expert_stats["hits"] += 1
+            slot = self.lru[key]
+        else:
+            self.expert_stats["misses"] += 1
+            # Evicting is safe: everything runs on one stream, so the evicted
+            # expert's matmuls are queued before this decode overwrites its slot.
+            slot = self.free_slots.pop() if self.free_slots else self.lru.popitem(last=False)[1]
+            s = torch.cuda.current_stream()
+            self.experts[key].decode(out=_cupy_u16(self.pool[slot]), stream=cp.cuda.ExternalStream(s.cuda_stream))
+            self.lru[key] = slot
+        w = self.pool[slot]
+        (a, b), (c, dd) = self.expert_shapes
+        return w[:a * b].view(a, b), w[a * b:].view(c, dd)
+
+    def _experts_forward(self, layer, mod):
+        E = mod.num_experts
+
+        def forward(hidden_states, top_k_index, top_k_weights):
+            # transformers' eager Qwen3MoeExperts.forward, weights fetched per expert.
+            final_hidden_states = torch.zeros_like(hidden_states)
+            with torch.no_grad():
+                expert_mask = torch.nn.functional.one_hot(top_k_index, num_classes=E)
+                expert_mask = expert_mask.permute(2, 1, 0)
+                expert_hit = torch.greater(expert_mask.sum(dim=(-1, -2)), 0).nonzero()
+            for expert_idx in expert_hit[:, 0].tolist():   # one host sync per layer
+                if expert_idx == E:
+                    continue
+                gate_up_proj, down_proj = self._expert(layer, expert_idx)
+                top_k_pos, token_idx = torch.where(expert_mask[expert_idx])
+                current_state = hidden_states[token_idx]
+                gate, up = F.linear(current_state, gate_up_proj).chunk(2, dim=-1)
+                current_hidden_states = mod.act_fn(gate) * up
+                current_hidden_states = F.linear(current_hidden_states, down_proj)
+                current_hidden_states = current_hidden_states * top_k_weights[token_idx, top_k_pos, None]
+                final_hidden_states.index_add_(0, token_idx, current_hidden_states.to(final_hidden_states.dtype))
+            return final_hidden_states
+        return forward
 
     def _buffer(self, u):
         if u in self.cached:

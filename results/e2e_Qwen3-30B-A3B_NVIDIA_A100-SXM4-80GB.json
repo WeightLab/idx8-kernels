@@ -1,0 +1,95 @@
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "source": "/workspace/src",
+ "prompt_tokens": 512,
+ "experts_impl_control": "eager",
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 1488.8711255043745,
+   "ms_per_token": 192.20859210527553,
+   "gpu_peak_GB": 61.15080704,
+   "weights_GB": 61.064245248,
+   "same_tokens": true,
+   "tokens_per_s": 5.202681051075412,
+   "slowdown_vs_bf16": 1.0
+  },
+  "bf16, default experts (speed only)": {
+   "prefill_ms": 223.1962736696005,
+   "ms_per_token": 64.31025755041698,
+   "gpu_peak_GB": 61.213474304,
+   "same_tokens": true,
+   "experts_impl": "grouped_mm",
+   "tokens_per_s": 15.549618958002698,
+   "slowdown_vs_bf16": 0.33458575834733384
+  },
+  "idx8": {
+   "prefill_ms": 1705.9164205566049,
+   "ms_per_token": 223.92686284110536,
+   "gpu_peak_GB": 1.451180544,
+   "compressed_GB": 41.014838784,
+   "cached_units": 0,
+   "total_GB": 42.466019328,
+   "same_tokens": true,
+   "experts": {
+    "hits": 0,
+    "misses": 176716,
+    "slots": 2
+   },
+   "first_divergence": null,
+   "tokens_per_s": 4.465743802741446,
+   "slowdown_vs_bf16": 1.1650200461301816
+  },
+  "idx8 pipelined": {
+   "prefill_ms": 1754.590405151248,
+   "ms_per_token": 226.14103755143682,
+   "gpu_peak_GB": 1.459700224,
+   "compressed_GB": 41.014838784,
+   "cached_units": 0,
+   "total_GB": 42.474539008,
+   "same_tokens": true,
+   "experts": {
+    "hits": 0,
+    "misses": 176716,
+    "slots": 2
+   },
+   "first_divergence": null,
+   "tokens_per_s": 4.422019155955033,
+   "slowdown_vs_bf16": 1.1765396909393935
+  },
+  "idx8 pipelined cache 6.1GB": {
+   "prefill_ms": 1761.0429301857948,
+   "ms_per_token": 197.34792692190783,
+   "gpu_peak_GB": 7.55625216,
+   "compressed_GB": 41.014838784,
+   "cached_units": 0,
+   "total_GB": 48.571090944,
+   "same_tokens": true,
+   "experts": {
+    "hits": 78987,
+    "misses": 97729,
+    "slots": 647
+   },
+   "first_divergence": null,
+   "tokens_per_s": 5.067192828408621,
+   "slowdown_vs_bf16": 1.026738319865625
+  },
+  "idx8 pipelined cache 15.3GB": {
+   "prefill_ms": 1812.2746776789427,
+   "ms_per_token": 183.78606434970155,
+   "gpu_peak_GB": 16.71884032,
+   "compressed_GB": 41.014838784,
+   "cached_units": 0,
+   "total_GB": 57.733679104000004,
+   "same_tokens": true,
+   "experts": {
+    "hits": 118575,
+    "misses": 58141,
+    "slots": 1617
+   },
+   "first_divergence": null,
+   "tokens_per_s": 5.441108952076125,
+   "slowdown_vs_bf16": 0.9561802744439185
+  }
+ }
+}

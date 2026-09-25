@@ -26,6 +26,8 @@ measured on the same data; this repo measures it.
 - `pod/run.sh`: the whole run on a rented GPU, compression included.
 - `runtime.py`: runs a model from compressed weights (sync, pipelined, cached);
   `e2e.py` times generation against BF16, `diag.py` profiles one step.
+- `arch/qwen3-moe.toml`: df11pack definition with one unit per expert;
+  `pod/run_moe.sh` runs the MoE test.
 
 ## Result (2026-09-25): idx8 decodes 3.4% faster than DF11, bit for bit
 
@@ -91,6 +93,37 @@ it uses more memory than BF16, so it only pays up to there.
 
 The only way under the floor is not to write the BF16 weights at all: decompress
 inside the matmul, reading 11.1 GB per token instead of 16.4.
+
+## Result 4: mixture of experts, only the routed experts decompressed
+
+Qwen3-30B-A3B on an A100 SXM 80 GB, same test as Result 3. Compressed by df11pack
+with `arch/qwen3-moe.toml`: one unit per expert (6,144 of them), plus attention,
+embedding and LM head. The runtime decompresses only the 8 experts the router
+picks per layer, optionally keeping recent ones in an LRU cache. Its expert loop
+is transformers' "eager" one, so the control is BF16 with eager experts.
+Every configuration produced exactly the control's tokens.
+
+| configuration | ms/token | vs control | GPU memory, total |
+|---|---|---|---|
+| BF16, eager experts (control) | 192.2 | 1.00× | 61.2 GB |
+| BF16, default `grouped_mm` experts (speed only) | 64.3 | 0.33× | 61.2 GB |
+| idx8, routed experts only | 223.9 | 1.17× | 42.5 GB |
+| idx8, pipelined | 226.1 | 1.18× | 42.5 GB |
+| idx8 + 6.1 GB expert cache (45% hits) | 197.3 | 1.03× | 48.6 GB |
+| idx8 + 15.3 GB expert cache (67% hits) | 183.8 | 0.96× | 57.7 GB |
+
+On the same expert loop, compression costs 17% instead of the dense model's 2.8×,
+because a token touches about 3.3 B of the 30.5 B weights. With a 15 GB cache it is
+4% faster than the control while still using less memory. That last gap is most
+likely the loop, not the compression: the runtime reads the routed experts to the
+host once per layer, while transformers' eager loop synchronises once per expert
+(not measured separately). Hit rates include the prefills, which touch every expert.
+
+The real bar is the default `grouped_mm` path: 64 ms, 3.5× faster than both. Both
+eager loops are bound by launches and host synchronisation, not by decompression.
+Beating it needs the runtime to feed grouped_mm too: decompress the routed experts
+without a host round trip and run them as one grouped matmul.
+Predictions made before the run, and how they fared: `results/PREDICTIONS_qwen3-30b-a3b.md`.
 
 ## Related work (checked 2026-09-25)
 

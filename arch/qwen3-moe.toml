@@ -1,0 +1,26 @@
+# Qwen3 MoE (Qwen3-30B-A3B) with one unit per expert, so a runtime can decompress
+# only the experts the router picks. Not an official DFloat11 grouping: no DF11
+# release of this model was compared. Router, norms stay raw.
+
+name = "qwen3-moe-per-expert"
+layout = "transformers"
+format_version = "0.2.0"
+threads_per_block = [512]
+bytes_per_thread = 8
+source = "idx8-decode experiment: per-expert units, not an official DF11 release"
+
+[[unit]]
+pattern = "lm_head"
+attrs = []
+
+[[unit]]
+pattern = "model.embed_tokens"
+attrs = []
+
+[[unit]]
+pattern = 'model\.layers\.\d+\.self_attn'
+attrs = ["q_proj", "k_proj", "v_proj", "o_proj"]
+
+[[unit]]
+pattern = 'model\.layers\.\d+\.mlp\.experts\.\d+'
+attrs = ["gate_proj", "up_proj", "down_proj"]
