@@ -14,7 +14,8 @@ if [ -n "${RUNPOD_POD_ID:-}" ]; then
 fi
 log "gpu: $(nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader)"
 
-python3 -m venv $W/venv
+# System site packages: the image already has CUDA torch (for the side quest).
+python3 -m venv --system-site-packages $W/venv
 $W/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub 'dfloat11==0.5.0' --no-deps 2>&1 | tail -1
 $W/venv/bin/pip install -q fastrlock 2>&1 | tail -1           # cupy runtime dependency
 
@@ -34,9 +35,11 @@ $W/venv/bin/python bench.py --df11 $W/out/df11 --idx8 $W/out/idx8 --source $W/sr
 
 if [ -d $W/mantissa_compression ]; then
     log "perplexity side quest"
-    $W/venv/bin/pip install -q torch transformers 2>&1 | tail -1
+    $W/venv/bin/pip install -q 'transformers==5.17.0' 2>&1 | tail -1
+    [ -f $W/qwen3-0.6b/config.json ] || $W/venv/bin/hf download Qwen/Qwen3-0.6B --local-dir $W/qwen3-0.6b > /dev/null
     (cd $W/mantissa_compression && $W/venv/bin/python \
-        side_quests/eight_bits_twelve_bits_of_precision/ppl.py --windows 64 --ctx 512 2>&1 | tee -a "$LOG")
+        side_quests/eight_bits_twelve_bits_of_precision/ppl.py --windows 64 --ctx 512 \
+        --model $W/qwen3-0.6b --tokenizer $W/qwen3-0.6b 2>&1 | grep -v -E "Warning|Loading" | tee -a "$LOG")
 fi
 log "ALL DONE"
 touch $W/DONE
