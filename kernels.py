@@ -151,8 +151,11 @@ class Df11Unit:
 
     def __init__(self, t):
         if Df11Unit._decode is None:
-            import importlib.resources as r
-            ptx = str(r.files("dfloat11") / "decode.ptx")
+            # Locate the file without importing the package: importing
+            # dfloat11 pulls in torch and transformers, which are not needed.
+            import importlib.util, os
+            spec = importlib.util.find_spec("dfloat11")
+            ptx = os.path.join(os.path.dirname(spec.origin), "decode.ptx")
             Df11Unit._decode = cp.RawModule(path=ptx).get_function("decode")
         op = t["output_positions"].view("<u4")
         self.n_luts = t["luts"].size // 256
