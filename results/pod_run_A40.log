@@ -1,0 +1,81 @@
+[17:18:18] gpu: NVIDIA A40, 580.159.04, 46068 MiB
+cupy 14.2.0 ok
+[17:20:24] compress
+compressed 38 unit(s) from 5 shard(s)
+  15622.6 MiB -> 10639.7 MiB  (0.681)
+  reads: device type unknown; defaulting to concurrent
+  wrote 39 -> /workspace/out/df11
+kernel can read it; it needs an idx8 decoder. It is stamped
+df11pack_index="idx8" and carries no dfloat11_config.
+See docs/INDEX_SCHEMES.md.
+compressed 38 unit(s) from 5 shard(s)
+  15622.6 MiB -> 10569.8 MiB  (0.677)
+  reads: device type unknown; defaulting to concurrent
+  wrote 39 -> /workspace/out/idx8
+[17:21:30] benchmark
+lm_head                      n=622,329,856  df11   5.516 ms  idx8  12.747 ms  x 0.43  ok=True
+model.embed_tokens           n=622,329,856  df11   5.408 ms  idx8  12.924 ms  x 0.42  ok=True
+model.layers.0               n=192,937,984  df11   1.609 ms  idx8   3.939 ms  x 0.41  ok=True
+model.layers.1               n=192,937,984  df11   1.565 ms  idx8   4.537 ms  x 0.34  ok=True
+model.layers.2               n=192,937,984  df11   1.614 ms  idx8   4.607 ms  x 0.35  ok=True
+model.layers.3               n=192,937,984  df11   1.630 ms  idx8   4.490 ms  x 0.36  ok=True
+model.layers.4               n=192,937,984  df11   1.587 ms  idx8   4.165 ms  x 0.38  ok=True
+model.layers.5               n=192,937,984  df11   1.618 ms  idx8   4.001 ms  x 0.40  ok=True
+model.layers.6               n=192,937,984  df11   1.613 ms  idx8   3.989 ms  x 0.40  ok=True
+model.layers.7               n=192,937,984  df11   1.612 ms  idx8   3.982 ms  x 0.40  ok=True
+model.layers.8               n=192,937,984  df11   1.609 ms  idx8   3.982 ms  x 0.40  ok=True
+model.layers.9               n=192,937,984  df11   1.616 ms  idx8   3.981 ms  x 0.41  ok=True
+model.layers.10              n=192,937,984  df11   1.608 ms  idx8   3.965 ms  x 0.41  ok=True
+model.layers.11              n=192,937,984  df11   1.605 ms  idx8   3.942 ms  x 0.41  ok=True
+model.layers.12              n=192,937,984  df11   1.613 ms  idx8   3.974 ms  x 0.41  ok=True
+model.layers.13              n=192,937,984  df11   1.608 ms  idx8   3.932 ms  x 0.41  ok=True
+model.layers.14              n=192,937,984  df11   1.612 ms  idx8   3.956 ms  x 0.41  ok=True
+model.layers.15              n=192,937,984  df11   1.615 ms  idx8   3.983 ms  x 0.41  ok=True
+model.layers.16              n=192,937,984  df11   1.613 ms  idx8   3.991 ms  x 0.40  ok=True
+model.layers.17              n=192,937,984  df11   1.614 ms  idx8   3.970 ms  x 0.41  ok=True
+model.layers.18              n=192,937,984  df11   1.612 ms  idx8   3.993 ms  x 0.40  ok=True
+model.layers.19              n=192,937,984  df11   1.620 ms  idx8   3.976 ms  x 0.41  ok=True
+model.layers.20              n=192,937,984  df11   1.613 ms  idx8   3.992 ms  x 0.40  ok=True
+model.layers.21              n=192,937,984  df11   1.612 ms  idx8   3.992 ms  x 0.40  ok=True
+model.layers.22              n=192,937,984  df11   1.613 ms  idx8   3.989 ms  x 0.40  ok=True
+model.layers.23              n=192,937,984  df11   1.617 ms  idx8   3.968 ms  x 0.41  ok=True
+model.layers.24              n=192,937,984  df11   1.609 ms  idx8   3.946 ms  x 0.41  ok=True
+model.layers.25              n=192,937,984  df11   1.604 ms  idx8   3.954 ms  x 0.41  ok=True
+model.layers.26              n=192,937,984  df11   1.603 ms  idx8   3.954 ms  x 0.41  ok=True
+model.layers.27              n=192,937,984  df11   1.605 ms  idx8   3.963 ms  x 0.40  ok=True
+model.layers.28              n=192,937,984  df11   1.606 ms  idx8   3.990 ms  x 0.40  ok=True
+model.layers.29              n=192,937,984  df11   1.605 ms  idx8   3.949 ms  x 0.41  ok=True
+model.layers.30              n=192,937,984  df11   1.606 ms  idx8   3.970 ms  x 0.40  ok=True
+model.layers.31              n=192,937,984  df11   1.611 ms  idx8   3.943 ms  x 0.41  ok=True
+model.layers.32              n=192,937,984  df11   1.603 ms  idx8   3.937 ms  x 0.41  ok=True
+model.layers.33              n=192,937,984  df11   1.605 ms  idx8   3.920 ms  x 0.41  ok=True
+model.layers.34              n=192,937,984  df11   1.610 ms  idx8   3.969 ms  x 0.41  ok=True
+model.layers.35              n=192,937,984  df11   1.620 ms  idx8   3.986 ms  x 0.41  ok=True
+{
+ "gpu": "NVIDIA A40",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-25",
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 68.85502433776855,
+  "idx8": 170.44940745830536
+ },
+ "speedup_idx8_over_df11": 0.40396165269516465,
+ "GBps_out": {
+  "df11": 237.9035434167253,
+  "idx8": 96.10390858065621
+ }
+}
+[17:26:04] perplexity side quest
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
+bf16                   ppl  27.7408   mean rel err 0.0000%   (11.3 s)
+mantissa_5             ppl  27.7956   mean rel err 0.5634%   (64.1 s)
+mantissa_4             ppl  27.7960   mean rel err 1.1266%   (62.7 s)
+mantissa_3             ppl  28.1531   mean rel err 2.2515%   (60.1 s)
+int8_per_channel       ppl  27.9258   mean rel err 4.0525%   (48.8 s)
+fp8_e4m3_per_channel   ppl  28.1151   mean rel err 2.2481%   (56.6 s)
+[17:34:00] ALL DONE

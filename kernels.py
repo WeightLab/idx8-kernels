@@ -99,23 +99,99 @@ extern "C" __global__ void decode_idx8(
         if (g < n_elements) out[g] = s_out[(k / block) * stride + (k % block)];
     }
 }
+extern "C" __global__ void decode_idx8_v2(
+    const u8*  __restrict__ luts, int n_luts,
+    const u32* __restrict__ words,
+    const u8*  __restrict__ sign_mantissa,
+    const u8*  __restrict__ lengths,
+    const u32* __restrict__ superblocks,
+    const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc,
+    int minlen, int block, int n_blocks, i64 n_elements,
+    u16* __restrict__ out)
+{
+    extern __shared__ u8 smem[];
+    const int lut_bytes = n_luts * 256;
+    u8* s_lut = smem;
+    u8* s_exp = smem + ((lut_bytes + 15) & ~15);
+    const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
+    for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
+
+    const int b = blockIdx.x * T + tid;
+    int len = 0;
+    if (b < n_blocks) {
+        u32 code = lengths[b];
+        if (code == 255u) {
+            int lo = 0, hi = n_esc - 1;
+            while (lo < hi) {
+                int mid = (lo + hi) >> 1;
+                if (esc_blocks[mid] < (u32)b) lo = mid + 1; else hi = mid;
+            }
+            len = (int)esc_lens[lo];
+        } else {
+            len = (int)code + minlen;
+        }
+    }
+    int sum = len;
+    #pragma unroll
+    for (int off = 1; off < 32; off <<= 1) {
+        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        if (lane >= off) sum += v;
+    }
+    __syncthreads();
+
+    const u8* s_lens = s_lut + lut_bytes - 256;
+    const int stride = block + 1;           // bytes; odd stride spreads the banks
+    if (b < n_blocks) {
+        i64 p = (i64)superblocks[b >> 5] + (i64)(sum - len);
+        const i64 start = (i64)b * block;
+        const int cnt = (int)min((i64)block, n_elements - start);
+        for (int i = 0; i < cnt; ++i) {
+            const u32 w = peek32(words, p);
+            int table = 0, shift = 24;
+            u8 v = s_lut[(w >> 24) & 0xFF];
+            while (v >= 240 && shift > 0) {
+                table = 256 - v;
+                shift -= 8;
+                v = s_lut[table * 256 + ((w >> shift) & 0xFF)];
+            }
+            s_exp[tid * stride + i] = v;
+            p += s_lens[v];
+        }
+    }
+    __syncthreads();
+
+    const i64 base = (i64)blockIdx.x * T * block;
+    const int total = T * block;
+    for (int k = tid; k < total; k += T) {
+        const i64 g = base + k;
+        if (g < n_elements) {
+            const u8 sm = sign_mantissa[g];                // coalesced
+            const u8 e = s_exp[(k / block) * stride + (k % block)];
+            out[g] = (u16)(((u32)(sm & 0x80) << 8) | ((u32)e << 7) | (u32)(sm & 0x7F));
+        }
+    }
+}
 '''
 
-_idx8 = None
+_kernels = {}
 
 
-def idx8_kernel():
-    global _idx8
-    if _idx8 is None:
-        _idx8 = cp.RawKernel(IDX8_SRC, "decode_idx8", backend="nvrtc")
-    return _idx8
+def idx8_kernel(name="decode_idx8"):
+    if name not in _kernels:
+        _kernels[name] = cp.RawKernel(IDX8_SRC, name, backend="nvrtc")
+    return _kernels[name]
 
 
 class Idx8Unit:
-    """An idx8 unit resident on the GPU, ready to decode."""
-    THREADS = 256
+    """An idx8 unit resident on the GPU, ready to decode.
 
-    def __init__(self, t, ix, words):
+    version 1: output staged as BF16, sign/mantissa read per thread (strided).
+    version 2: exponents staged as bytes; sign/mantissa read and combined in the
+    coalesced write-out, the way the official DF11 kernel does it."""
+
+    def __init__(self, t, ix, words, version=1, threads=256):
+        self.version, self.THREADS = version, threads
         self.n_luts = t["luts"].size // 256
         self.luts = cp.asarray(t["luts"])
         self.words = cp.asarray(words)
@@ -131,10 +207,12 @@ class Idx8Unit:
         self.n = t["sign_mantissa"].size
         self.out = cp.empty(self.n, cp.uint16)
         self.grid = (math.ceil(self.n_blocks / self.THREADS),)
-        self.shared = ((self.n_luts * 256 + 15) & ~15) + self.THREADS * (self.block + 2) * 2
+        stage = (self.block + 2) * 2 if version == 1 else (self.block + 1)
+        self.shared = ((self.n_luts * 256 + 15) & ~15) + self.THREADS * stage
+        self.name = "decode_idx8" if version == 1 else "decode_idx8_v2"
 
     def decode(self):
-        idx8_kernel()(self.grid, (self.THREADS,),
+        idx8_kernel(self.name)(self.grid, (self.THREADS,),
                       (self.luts, np.int32(self.n_luts), self.words, self.sm, self.lengths,
                        self.superblocks, self.esc_blocks, self.esc_lens, np.int32(self.n_esc),
                        np.int32(self.minlen), np.int32(self.block), np.int32(self.n_blocks),

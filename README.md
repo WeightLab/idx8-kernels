@@ -25,15 +25,39 @@ measured on the same data; this repo measures it.
   bit for bit, and times them (CUDA events, median of 20 runs).
 - `pod/run.sh`: the whole run on a rented GPU, compression included.
 
-## Status (2026-09-25)
+## Result (2026-09-25): idx8 decodes 3.4% faster than DF11, bit for bit
 
-- The CPU reference decodes real idx8 units (Qwen3-0.6B) back to the source bit
-  for bit, including every escaped block; tests fail if the prefix sum, the
-  escapes or the LUT levels are broken:
+Qwen3-8B, all 38 units (8.19 billion weights), NVIDIA A40, compressed by df11pack
+both ways on the pod. Both kernels decode every unit back to the source weights
+bit for bit. Times are CUDA-event medians of 20 runs.
 
-      IDX8_DIR=... SOURCE_DIR=... python -m unittest -v
+| kernel | total decode | output throughput | vs DF11 |
+|---|---|---|---|
+| DF11, official `decode.ptx` | 68.9 ms | 237.7 GB/s | — |
+| idx8 v1 | 170.4 ms | 96.1 GB/s | 0.40× |
+| **idx8 v2** | **66.7 ms** | **245.7 GB/s** | **1.034×** |
 
-- The CUDA kernel transcribes that reference. It has not yet run on a GPU.
+idx8 files are also 0.66% smaller. v2 is faster on the embedding and `lm_head`
+units (622M weights, 1.09–1.15×) and level with DF11 on the layers (0.93–1.03×).
+
+**What v1 → v2 changed:** v1 read each thread's sign/mantissa bytes during the
+decode, 64 bytes apart across a warp, so every load was 32 separate transactions.
+v2 stages only the exponent symbols (bytes) in shared memory and reads the
+sign/mantissa bytes in the coalesced write-out, as the official kernel does. That
+also halves the shared memory per block. v2 is 2.6× faster than v1; 256 threads
+per block edged out 128.
+
+**Limits:** one GPU architecture (Ampere). The DF11 kernel is the official build,
+launched exactly as `dfloat11` 0.5.0 launches it; it was not re-tuned. Data:
+`results/qwen3-8b_NVIDIA_A40.json` (v1) and `..._v2.json`, with the pod log.
+
+## Reproduce
+
+- CPU reference (no GPU): `IDX8_DIR=... SOURCE_DIR=... python -m unittest -v`.
+  It decodes real idx8 units back to the source bit for bit, escapes included;
+  the tests fail if the prefix sum, the escapes or the LUT levels are broken.
+- GPU: `pod/run.sh` on a rented pod, then
+  `python bench.py --df11 ... --idx8 ... --source ... --version 2`.
 
 ## Licence
 

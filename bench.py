@@ -34,6 +34,8 @@ def main():
     ap.add_argument("--units", type=int, default=0, help="first N units only (0 = all)")
     ap.add_argument("--repeat", type=int, default=20)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--version", type=int, default=1, help="idx8 kernel version")
+    ap.add_argument("--threads", type=int, default=256, help="idx8 threads per CUDA block")
     a = ap.parse_args()
 
     d11, i8, src = Dir(a.df11), Dir(a.idx8), Dir(a.source)
@@ -51,7 +53,7 @@ def main():
         t8 = load_unit(i8, u, IDX8_FIELDS)
         ix = idx8_index(t8)
         g11 = Df11Unit(t11)
-        g8 = Idx8Unit(t8, ix, words_be(t8["encoded_exponent"]))
+        g8 = Idx8Unit(t8, ix, words_be(t8["encoded_exponent"]), a.version, a.threads)
 
         ok11 = bool(np.array_equal(cp.asnumpy(g11.decode()), want))
         ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
@@ -77,6 +79,7 @@ def main():
         "cuda_runtime": cp.cuda.runtime.runtimeGetVersion(),
         "cupy": cp.__version__, "python": platform.python_version(),
         "date": time.strftime("%Y-%m-%d"),
+        "idx8_kernel_version": a.version, "idx8_threads": a.threads,
         "units": len(rows), "weights": n_all,
         "all_bit_identical": all(r["bit_identical"]["df11"] and r["bit_identical"]["idx8"] for r in rows),
         "total_ms": tot, "speedup_idx8_over_df11": tot["df11"] / tot["idx8"],
