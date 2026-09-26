@@ -66,6 +66,8 @@ done
 run Qwen3-8B --source $W/src8 --idx8 $W/out/idx8_8b --control $R/control_Qwen3-8B.json \
     --configs idx8+pipelined idx8+v4+pipelined idx8+v4s4+pipelined bf16+graph idx8+v4+graph idx8+v4+pipelined+graph idx8+pipelined+graph
 
+rm -rf $W/src8 $W/out/idx8_8b $W/out/df11_8b     # room for the 30B in /dev/shm
+
 log "Qwen3-30B-A3B"
 fetch Qwen/Qwen3-30B-A3B ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 $W/src30
 [ -d $W/out/idx8_30b ] || $BIN compress $W/src30 --arch arch/qwen3-moe.toml -o $W/out/idx8_30b --index idx8 2>&1 | grep -v -i warn | tail -1 | tee -a "$LOG"
