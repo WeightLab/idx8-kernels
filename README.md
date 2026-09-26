@@ -255,6 +255,10 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
 
 ## Reproduce
 
+- Local test data (`work/`, not committed), made with df11pack 0.1.0 in its default
+  mode from Qwen3-0.6B (`../bf16-exponent-compression/real_model`), layers only:
+  `df11pack compress ../bf16-exponent-compression/real_model --arch qwen3-4b -o work/qwen3-0.6b-df11`,
+  and the same with `--index idx8 -o work/qwen3-0.6b-idx8`.
 - CPU reference (no GPU): `IDX8_DIR=... SOURCE_DIR=... python -m unittest -v`.
   It decodes blocks of real idx8 units (first, last, every escape and a random
   sample) back to the source bit for bit;
