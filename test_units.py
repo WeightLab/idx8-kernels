@@ -66,8 +66,9 @@ class FastTable(unittest.TestCase):
                 self.assertTrue(np.array_equal(decode_block_fast(t, ix, words, b, n, flut),
                                                decode_block(t, ix, words, b, n)), f"{u} block {b}")
             fast += int((flut != 0).sum()); total += flut.size
-        # Share of 12-bit prefixes resolved in one lookup: each prefix x stands for
-        # 2^-12 of the stream, so this is the share of symbols on the fast path.
+        # Share of 12-bit prefixes resolved in one lookup. An estimate of the share
+        # of symbols on the fast path, exact only if each code of length l had
+        # probability 2^-l (measured: 0.026% slow on 0.6B vs 0.024% estimated).
         print(f"\n  fast path covers {fast / total:.4%} of the stream")
         self.assertGreater(fast / total, 0.99)
 

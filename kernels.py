@@ -319,7 +319,7 @@ extern "C" __global__ void decode_idx8_rows(
                          esc_lens, n_esc, minlen, block, (int)(b0 + row_blocks), (b0 + row_blocks) * block,
                          out + blockIdx.y * row, (i64)1 << 62, out, blockIdx.x, 1, b0, b0 * block, 0);
 }
-// v3: idx8 + 4-bit mantissa. Decode as v2; the write-out reads a sign bitmap
+// m4: idx8 + 4-bit mantissa. Decode as v2; the write-out reads a sign bitmap
 // (bit 7-(g&7) of signs[g>>3]) and 4-bit nibbles (high half of nibbles[g>>1]
 // for even g) instead of one sign/mantissa byte per weight.
 extern "C" __global__ void decode_idx8_m4(
@@ -438,7 +438,8 @@ class Idx8Unit:
 
     version 1: output staged as BF16, sign/mantissa read per thread (strided).
     version 2: exponents staged as bytes; sign/mantissa read and combined in the
-    coalesced write-out, the way the official DF11 kernel does it."""
+    coalesced write-out, the way the official DF11 kernel does it.
+    version 3: as 2, decoding from a register bit buffer with units.fast_lut."""
 
     def __init__(self, t, ix, words, version=1, threads=256, tiles=1):
         self.version, self.THREADS, self.tiles = version, threads, tiles
@@ -582,7 +583,7 @@ class Df11Unit:
 
 
 def time_kernel(fn, repeat=20, warmup=3):
-    """Median kernel time in milliseconds, measured with CUDA events."""
+    """(median, minimum) kernel time in milliseconds, measured with CUDA events."""
     for _ in range(warmup):
         fn()
     cp.cuda.Device().synchronize()

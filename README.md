@@ -43,7 +43,7 @@ bit for bit. Times are CUDA-event medians of 20 runs.
 | **idx8 v2** | **66.7 ms** | **245.7 GB/s** | **1.034×** |
 
 idx8 files are also 0.66% smaller. v2 is faster on the embedding and `lm_head`
-units (622M weights, 1.09–1.15×) and level with DF11 on the layers (0.93–1.03×).
+units (622M weights each, 1.11–1.15×) and level with DF11 on the layers (0.92–1.04×).
 
 **What v1 → v2 changed:** v1 read each thread's sign/mantissa bytes during the
 decode, 64 bytes apart across a warp, so every load was 32 separate transactions.
@@ -121,8 +121,8 @@ likely the loop, not the compression: the runtime reads the routed experts to th
 host once per layer, while transformers' eager loop synchronises once per expert
 (not measured separately). Hit rates include the prefills, which touch every expert.
 
-The real bar is the default `grouped_mm` path: 64 ms, 3.5× faster than both. Both
-eager loops are bound by launches and host synchronisation, not by decompression.
+The real bar is the default `grouped_mm` path: 64 ms, 3.0× faster than the control and
+3.5× faster than idx8 without a cache. Both eager loops are bound by launches and host synchronisation, not by decompression.
 Beating it needs the runtime to feed grouped_mm too: decompress the routed experts
 without a host round trip and run them as one grouped matmul.
 Predictions made before the run, and how they fared: `results/PREDICTIONS_qwen3-30b-a3b.md`.
@@ -169,7 +169,7 @@ What limited the decoder was work per weight, not memory (Result 5). Three chang
 - v3: each thread keeps its bitstream in a 64-bit register and loads a word only
   every dozen or so symbols. It decodes with a 4,096-entry table (`units.py`
   `fast_lut`) that gives symbol and length in one lookup, and walks DF11's tables
-  only for codes longer than 12 bits (about 0.02% of the stream).
+  only for codes longer than 12 bits (under 0.1% of Qwen3-8B's stream).
 - 512 threads per CUDA block (swept 128 to 1,024).
 
 Whole Qwen3-8B decoded once, kernel time only, bit for bit against the source
@@ -179,7 +179,7 @@ Whole Qwen3-8B decoded once, kernel time only, bit for bit against the source
 |---|---|---|
 | DF11 (official) | 60.5 | 1.00× |
 | idx8 v2, as in Results 1-5 | 59.6 | 1.02× |
-| idx8 v2, new write-out | 45.3 | 1.33× |
+| idx8 v2, new write-out | 45.3 | 1.34× |
 | **idx8 v3, 512 threads** | **36.7** | **1.65×** |
 
 v3 at 256 threads was *slower* than v2 (66.9 ms) before the write-out change; the
@@ -224,7 +224,8 @@ what to build and measure, and decided what to publish. Every commit carries a
 ## Reproduce
 
 - CPU reference (no GPU): `IDX8_DIR=... SOURCE_DIR=... python -m unittest -v`.
-  It decodes real idx8 units back to the source bit for bit, escapes included;
+  It decodes blocks of real idx8 units (first, last, every escape and a random
+  sample) back to the source bit for bit;
   the tests fail if the prefix sum, the escapes or the LUT levels are broken.
 - GPU: `pod/run.sh` on a rented pod, then
   `python bench.py --df11 ... --idx8 ... --source ... --version 2`.
