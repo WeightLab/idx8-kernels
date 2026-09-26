@@ -23,6 +23,11 @@ per expert) decompress only the experts the router picks, in one of two ways:
 
 Either way the model computes exactly what BF16 with the same experts
 implementation computes.
+
+graph=True makes one forward pass capturable as a CUDA graph (e2e.py
+measure_graph): each pass starts from no pending events, the decode stream is
+forked from the model's stream at the first unit, and the last unit does not
+prefetch the next pass's first, so the decode stream is joined again at the end.
 """
 from collections import OrderedDict
 
@@ -54,8 +59,8 @@ def _cupy_u16(t):
 
 class CompressedModel:
     def __init__(self, source, packed, fmt, pipeline=False, cache_gb=0.0, device="cuda", experts="grouped",
-                 embed_rows=True, kernel=3):
-        self.fmt, self.pipeline, self.experts_mode = fmt, pipeline, experts
+                 embed_rows=True, kernel=3, syms=3, graph=False):
+        self.fmt, self.pipeline, self.experts_mode, self.graph = fmt, pipeline, experts, graph
         cfg = AutoConfig.from_pretrained(source)
         # Row decoding starts at a row, so a row must be whole superblocks (32 blocks
         # of 64 weights); otherwise (e.g. Qwen3-14B, hidden size 5,120) decode it all.
@@ -87,7 +92,7 @@ class CompressedModel:
         def decoder(u):
             t = load_unit(d, u, fields)
             return Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=kernel,
-                            threads=512 if kernel == 3 else 256) \
+                            threads=512 if kernel >= 3 else 256, syms=syms) \
                 if fmt == "idx8" else Df11Unit(t)
         self.moe = getattr(cfg, "num_experts", 0) > 0
         layer_unit = "model.layers.{}.self_attn" if self.moe else "model.layers.{}"
@@ -328,10 +333,21 @@ class CompressedModel:
         def hook(module, args):
             u = self.units[i][0]
             cur = torch.cuda.current_stream()
+            first = self.graph and i == 0
+            if first:
+                # A captured pass may not wait on events from outside it. Passes on
+                # one stream (or replays of one graph) run one after the other, so
+                # nothing from the previous pass is still pending.
+                self.ready.clear()
+                self.freed.clear()
+                if self.pipeline:
+                    fork = torch.cuda.Event()
+                    fork.record(cur)
+                    self.stream.wait_event(fork)
             # The unit that used this slot before us (two units back in its class)
             # has finished once everything already queued on this stream has run.
             prev = self.units[i - 1][0] if i else self.units[-1][0]
-            if prev in self.slot:               # cached units have no slot
+            if prev in self.slot and not first:  # cached units have no slot
                 done = torch.cuda.Event()
                 done.record(cur)
                 self.freed[self.slot[prev]] = done
@@ -342,7 +358,7 @@ class CompressedModel:
             if u in self.ready:
                 cur.wait_event(self.ready.pop(u))
             self._bind(i)
-            if self.pipeline:
+            if self.pipeline and not (self.graph and i == len(self.units) - 1):
                 self._decode((i + 1) % len(self.units), self.stream)   # prefetch the next
         return hook
 

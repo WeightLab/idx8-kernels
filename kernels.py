@@ -106,7 +106,14 @@ extern "C" __global__ void decode_idx8(
 // word only when fewer than 32 bits are left, and decodes with `flut` (units.py
 // fast_lut: 4096 entries of length << 8 | symbol) in one lookup, walking DF11's
 // tables only for codes longer than 12 bits.
-template <bool FAST>
+// MS (v4, 3 or 4; 0 = off): look up `mlut` (units.py multi_lut) instead of `flut`:
+// up to MS symbols per 12-bit window, walking DF11's tables only when the window
+// starts with a longer code. A lookup may run past the block's last symbol: the
+// row has MS - 1 spare bytes for that, and the extra symbols are never read.
+template <int MS> struct MEntry { typedef u32 T; };
+template <> struct MEntry<4> { typedef unsigned long long T; };
+
+template <bool FAST, int MS>
 __device__ __forceinline__ void idx8_body(
     const u8*  __restrict__ luts, int n_luts,
     const u32* __restrict__ words,
@@ -117,18 +124,23 @@ __device__ __forceinline__ void idx8_body(
     const u32* __restrict__ esc_lens, int n_esc,
     int minlen, int block_arg, int n_blocks, i64 n_elements,
     u16* __restrict__ out_a, i64 split, u16* __restrict__ out_b, int bx0, int nbx,
-    i64 b0, i64 out0, const u16* __restrict__ flut)
+    i64 b0, i64 out0, const u16* __restrict__ flut,
+    const typename MEntry<MS>::T* __restrict__ mlut)
 {
+    typedef typename MEntry<MS>::T ME;
     constexpr int block = 64;               // idx8's block; checked on the host
-    constexpr int stride = block + 1;       // bytes; odd stride spreads the banks
+    constexpr int stride = block + (MS ? MS - 1 : 1);   // bytes; spreads the banks
     extern __shared__ u8 smem[];
     const int lut_bytes = n_luts * 256;
     u8* s_lut = smem;
     u16* s_flut = (u16*)(smem + ((lut_bytes + 15) & ~15));
-    u8* s_exp = (u8*)s_flut + (FAST ? 4096 * 2 : 0);
+    ME* s_mlut = (ME*)s_flut;               // v4 uses mlut in flut's place
+    u8* s_exp = (u8*)s_flut + (MS ? 4096 * sizeof(ME) : FAST ? 4096 * 2 : 0);
     const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
     for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
-    if (FAST)
+    if (MS)
+        for (int k = tid; k < 4096; k += T) s_mlut[k] = mlut[k];
+    else if (FAST)
         for (int k = tid; k < 4096; k += T) s_flut[k] = flut[k];
     const u8* s_lens = s_lut + lut_bytes - 256;
 
@@ -170,9 +182,24 @@ __device__ __forceinline__ void idx8_body(
                 unsigned long long buf = (((unsigned long long)words[wi] << 32) | words[wi + 1]) << sh;
                 int nb = 64 - sh;
                 wi += 2;
-                for (int i = 0; i < cnt; ++i) {
+                for (int i = 0; i < cnt; ) {
                     if (nb < 32) { buf |= (unsigned long long)words[wi++] << (32 - nb); nb += 32; }
-                    const u32 e = s_flut[(u32)(buf >> 52)];
+                    u32 e = 0;
+                    if (MS) {
+                        const ME m = s_mlut[(u32)(buf >> 52)];
+                        const int k = (int)(m >> (8 * MS + 4));
+                        if (k) {            // bytes past the k-th are rewritten or unused
+                            #pragma unroll
+                            for (int j = 0; j < MS; ++j) s_exp[tid * stride + i + j] = (u8)(m >> (8 * j));
+                            const int l = (int)(m >> (8 * MS)) & 15;
+                            buf <<= l;
+                            nb -= l;
+                            i += k;
+                            continue;
+                        }
+                    } else {
+                        e = s_flut[(u32)(buf >> 52)];
+                    }
                     u8 v; int l;
                     if (e) { v = (u8)(e & 0xFF); l = (int)(e >> 8); }
                     else {
@@ -189,6 +216,7 @@ __device__ __forceinline__ void idx8_body(
                     s_exp[tid * stride + i] = v;
                     buf <<= l;
                     nb -= l;
+                    ++i;
                 }
             } else {
                 for (int i = 0; i < cnt; ++i) {
@@ -247,9 +275,9 @@ extern "C" __global__ void decode_idx8_v2(
     int minlen, int block, int n_blocks, i64 n_elements,
     u16* __restrict__ out, int tiles)
 {
-    idx8_body<false>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
-                     esc_lens, n_esc, minlen, block, n_blocks, n_elements,
-                     out, n_elements, out, blockIdx.x * tiles, tiles, 0, 0, 0);
+    idx8_body<false, 0>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
+                        esc_lens, n_esc, minlen, block, n_blocks, n_elements,
+                        out, n_elements, out, blockIdx.x * tiles, tiles, 0, 0, 0, 0);
 }
 
 extern "C" __global__ void decode_idx8_v3(
@@ -263,14 +291,36 @@ extern "C" __global__ void decode_idx8_v3(
     int minlen, int block, int n_blocks, i64 n_elements,
     u16* __restrict__ out, const u16* __restrict__ flut, int tiles)
 {
-    idx8_body<true>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
-                    esc_lens, n_esc, minlen, block, n_blocks, n_elements,
-                    out, n_elements, out, blockIdx.x * tiles, tiles, 0, 0, flut);
+    idx8_body<true, 0>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
+                       esc_lens, n_esc, minlen, block, n_blocks, n_elements,
+                       out, n_elements, out, blockIdx.x * tiles, tiles, 0, 0, flut, 0);
 }
 
+// v4: v3 plus the multi-symbol table, MS = 3 (u32 entries) or 4 (u64).
+#define DECODE_V4(MS)                                                                   \
+extern "C" __global__ void decode_idx8_v4s##MS(                                         \
+    const u8*  __restrict__ luts, int n_luts,                                           \
+    const u32* __restrict__ words,                                                      \
+    const u8*  __restrict__ sign_mantissa,                                              \
+    const u8*  __restrict__ lengths,                                                    \
+    const u32* __restrict__ superblocks,                                                \
+    const u32* __restrict__ esc_blocks,                                                 \
+    const u32* __restrict__ esc_lens, int n_esc,                                        \
+    int minlen, int block, int n_blocks, i64 n_elements,                                \
+    u16* __restrict__ out, const u16* __restrict__ flut /* unused */,                   \
+    const MEntry<MS>::T* __restrict__ mlut, int tiles)                                  \
+{                                                                                       \
+    idx8_body<true, MS>(luts, n_luts, words, sign_mantissa, lengths, superblocks,       \
+                        esc_blocks, esc_lens, n_esc, minlen, block, n_blocks, n_elements, \
+                        out, n_elements, out, blockIdx.x * tiles, tiles, 0, 0, flut, mlut); \
+}
+DECODE_V4(3)
+DECODE_V4(4)
+
 // Several units in one launch, chosen on the GPU: blockIdx.y picks sel[y], a row
-// of `table` (seven pointers, then n_luts, n_esc, minlen, n_blocks, n, and the
-// fast table's pointer, 0 for the v2 path). Unit u writes its first `split` elements to out_a + u * stride_a and the
+// of `table` (seven pointers, then n_luts, n_esc, minlen, n_blocks, n, the fast
+// table's pointer, 0 for the v2 path, and v4's multi-symbol table pointer and MS,
+// 0 and 0 without it). A table holds units of one kernel version only. Unit u writes its first `split` elements to out_a + u * stride_a and the
 // rest to out_b + u * stride_b. `sel` can be a router's top-k output, so no host
 // round trip is needed; a unit listed twice is written twice, with equal values.
 extern "C" __global__ void decode_idx8_multi(
@@ -279,20 +329,19 @@ extern "C" __global__ void decode_idx8_multi(
     u16* __restrict__ out_b, i64 stride_b, int tiles)
 {
     const i64 u = sel[blockIdx.y];
-    const i64* r = table + u * 13;
+    const i64* r = table + u * 15;
     const int n_blocks = (int)r[10];
     if ((i64)blockIdx.x * tiles * blockDim.x >= n_blocks) return;   // uniform per block
-    if (r[12])
-        idx8_body<true>((const u8*)r[0], (int)r[7], (const u32*)r[1], (const u8*)r[2],
-                        (const u8*)r[3], (const u32*)r[4], (const u32*)r[5], (const u32*)r[6],
-                        (int)r[8], (int)r[9], block, n_blocks, r[11],
-                        out_a + u * stride_a, split, out_b + u * stride_b, blockIdx.x * tiles, tiles, 0, 0,
-                        (const u16*)r[12]);
-    else
-        idx8_body<false>((const u8*)r[0], (int)r[7], (const u32*)r[1], (const u8*)r[2],
-                         (const u8*)r[3], (const u32*)r[4], (const u32*)r[5], (const u32*)r[6],
-                         (int)r[8], (int)r[9], block, n_blocks, r[11],
-                         out_a + u * stride_a, split, out_b + u * stride_b, blockIdx.x * tiles, tiles, 0, 0, 0);
+#define MULTI_BODY(FAST, MS, FL, ML)                                                     \
+        idx8_body<FAST, MS>((const u8*)r[0], (int)r[7], (const u32*)r[1], (const u8*)r[2], \
+                            (const u8*)r[3], (const u32*)r[4], (const u32*)r[5], (const u32*)r[6], \
+                            (int)r[8], (int)r[9], block, n_blocks, r[11],                 \
+                            out_a + u * stride_a, split, out_b + u * stride_b,            \
+                            blockIdx.x * tiles, tiles, 0, 0, FL, ML)
+    if (r[14] == 3)      MULTI_BODY(true, 3, 0, (const u32*)r[13]);
+    else if (r[14] == 4) MULTI_BODY(true, 4, 0, (const unsigned long long*)r[13]);
+    else if (r[12])      MULTI_BODY(true, 0, (const u16*)r[12], 0);
+    else                 MULTI_BODY(false, 0, 0, 0);
 }
 
 // Rows of a matrix unit (an embedding): blockIdx.y decodes row ids[y], of
@@ -306,18 +355,19 @@ extern "C" __global__ void decode_idx8_rows(
     const u32* __restrict__ esc_blocks,
     const u32* __restrict__ esc_lens, int n_esc,
     int minlen, int block, const i64* __restrict__ ids, int row_blocks,
-    u16* __restrict__ out, const u16* __restrict__ flut)
+    u16* __restrict__ out, const u16* __restrict__ flut, const void* __restrict__ mlut, int ms)
 {
     const i64 b0 = ids[blockIdx.y] * row_blocks;
     const i64 row = (i64)row_blocks * block;
-    if (flut)
-        idx8_body<true>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
-                        esc_lens, n_esc, minlen, block, (int)(b0 + row_blocks), (b0 + row_blocks) * block,
-                        out + blockIdx.y * row, (i64)1 << 62, out, blockIdx.x, 1, b0, b0 * block, flut);
-    else
-        idx8_body<false>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
-                         esc_lens, n_esc, minlen, block, (int)(b0 + row_blocks), (b0 + row_blocks) * block,
-                         out + blockIdx.y * row, (i64)1 << 62, out, blockIdx.x, 1, b0, b0 * block, 0);
+#define ROWS_BODY(FAST, MS, FL, ML)                                                      \
+        idx8_body<FAST, MS>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks, \
+                            esc_lens, n_esc, minlen, block, (int)(b0 + row_blocks),        \
+                            (b0 + row_blocks) * block, out + blockIdx.y * row, (i64)1 << 62, out, \
+                            blockIdx.x, 1, b0, b0 * block, FL, ML)
+    if (ms == 3)      ROWS_BODY(true, 3, 0, (const u32*)mlut);
+    else if (ms == 4) ROWS_BODY(true, 4, 0, (const unsigned long long*)mlut);
+    else if (flut)    ROWS_BODY(true, 0, flut, 0);
+    else              ROWS_BODY(false, 0, 0, 0);
 }
 // m4: idx8 + 4-bit mantissa. Decode as v2; the write-out reads a sign bitmap
 // (bit 7-(g&7) of signs[g>>3]) and 4-bit nibbles (high half of nibbles[g>>1]
@@ -439,10 +489,13 @@ class Idx8Unit:
     version 1: output staged as BF16, sign/mantissa read per thread (strided).
     version 2: exponents staged as bytes; sign/mantissa read and combined in the
     coalesced write-out, the way the official DF11 kernel does it.
-    version 3: as 2, decoding from a register bit buffer with units.fast_lut."""
+    version 3: as 2, decoding from a register bit buffer with units.fast_lut.
+    version 4: as 3, with units.multi_lut in place of fast_lut: up to `syms` (3 or 4)
+    symbols per lookup."""
 
-    def __init__(self, t, ix, words, version=1, threads=256, tiles=1):
+    def __init__(self, t, ix, words, version=1, threads=256, tiles=1, syms=3):
         self.version, self.THREADS, self.tiles = version, threads, tiles
+        self.syms = syms if version == 4 else 0
         self.n_luts = t["luts"].size // 256
         self.luts = cp.asarray(t["luts"])
         self.words = cp.asarray(words)
@@ -459,14 +512,20 @@ class Idx8Unit:
         self._out = None
         assert version == 1 or self.block == 64, "kernels v2/v3 are built for 64-weight blocks"
         self.grid = (math.ceil(self.n_blocks / (self.THREADS * (tiles if version >= 2 else 1))),)
-        stage = (self.block + 2) * 2 if version == 1 else (self.block + 1)
+        stage = (self.block + 2) * 2 if version == 1 else self.block + (syms - 1 if version == 4 else 1)
         self.shared = ((self.n_luts * 256 + 15) & ~15) + self.THREADS * stage
-        self.flut = None
+        self.flut = self.mlut = None
         if version == 3:
             from units import fast_lut
             self.flut = cp.asarray(fast_lut(t["luts"]))
             self.shared += 4096 * 2
-        self.name = {1: "decode_idx8", 2: "decode_idx8_v2", 3: "decode_idx8_v3"}[version]
+        if version == 4:
+            from units import multi_lut
+            assert syms in (3, 4)
+            self.mlut = cp.asarray(multi_lut(t["luts"], syms))
+            self.shared += self.mlut.nbytes
+        self.name = {1: "decode_idx8", 2: "decode_idx8_v2", 3: "decode_idx8_v3",
+                     4: f"decode_idx8_v4s{syms}"}[version]
 
     def decode_rows(self, ids, n_ids, row_len, out, stream=None):
         """Decode rows ids[0..n_ids) (device int64 address) of a [rows, row_len]
@@ -477,10 +536,14 @@ class Idx8Unit:
                 (self.luts, np.int32(self.n_luts), self.words, self.sm, self.lengths,
                  self.superblocks, self.esc_blocks, self.esc_lens, np.int32(self.n_esc),
                  np.int32(self.minlen), np.int32(self.block), np.uint64(ids), np.int32(rb),
-                 np.uint64(out), self._flut_arg()), self.shared, stream)
+                 np.uint64(out), self._flut_arg(), self._mlut_arg(), np.int32(self.syms)),
+                self.shared, stream)
 
     def _flut_arg(self):
         return self.flut if self.flut is not None else np.uint64(0)
+
+    def _mlut_arg(self):
+        return self.mlut if self.mlut is not None else np.uint64(0)
 
     def decode(self, out=None, stream=None):
         o = _target(self, out)
@@ -488,8 +551,10 @@ class Idx8Unit:
                 self.superblocks, self.esc_blocks, self.esc_lens, np.int32(self.n_esc),
                 np.int32(self.minlen), np.int32(self.block), np.int32(self.n_blocks),
                 np.int64(self.n), o)
-        if self.version == 3:
-            args += (self.flut,)
+        if self.version >= 3:
+            args += (self._flut_arg(),)
+        if self.version == 4:
+            args += (self.mlut,)
         if self.version >= 2:
             args += (np.int32(self.tiles),)
         _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
@@ -504,10 +569,12 @@ class Idx8Multi:
     def __init__(self, units, tiles=1):
         self.tiles = tiles
         assert len({u.n_blocks for u in units}) == 1 and len({u.block for u in units}) == 1
+        assert len({u.version for u in units}) == 1 and len({u.syms for u in units}) == 1
         rows = [[u.luts.data.ptr, u.words.data.ptr, u.sm.data.ptr, u.lengths.data.ptr,
                  u.superblocks.data.ptr, u.esc_blocks.data.ptr, u.esc_lens.data.ptr,
                  u.n_luts, u.n_esc, u.minlen, u.n_blocks, u.n,
-                 u.flut.data.ptr if u.flut is not None else 0] for u in units]
+                 u.flut.data.ptr if u.flut is not None else 0,
+                 u.mlut.data.ptr if u.mlut is not None else 0, u.syms] for u in units]
         self.units = units                      # keeps the pointed-to arrays alive
         self.table = cp.asarray(np.array(rows, dtype=np.int64))
         self.block, self.n, self.n_blocks = units[0].block, units[0].n, units[0].n_blocks

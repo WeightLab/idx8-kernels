@@ -36,7 +36,8 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--version", type=int, default=1, help="idx8 kernel version")
     ap.add_argument("--threads", type=int, default=256, help="idx8 threads per CUDA block")
-    ap.add_argument("--tiles", type=int, default=1, help="kernel v2/v3: tiles per CUDA block")
+    ap.add_argument("--tiles", type=int, default=1, help="kernel v2-v4: tiles per CUDA block")
+    ap.add_argument("--syms", type=int, default=3, help="kernel v4: symbols per lookup (3 or 4)")
     ap.add_argument("--m4-idx8", help="idx8 output of the mantissa-rounded model (m4.py round)")
     ap.add_argument("--m4-raw", help="its repacked 5-bit raw part (m4.py repack)")
     ap.add_argument("--m4-source", help="the mantissa-rounded source model")
@@ -58,7 +59,7 @@ def main():
         t8 = load_unit(i8, u, IDX8_FIELDS)
         ix = idx8_index(t8)
         g11 = Df11Unit(t11)
-        g8 = Idx8Unit(t8, ix, words_be(t8["encoded_exponent"]), a.version, a.threads, a.tiles)
+        g8 = Idx8Unit(t8, ix, words_be(t8["encoded_exponent"]), a.version, a.threads, a.tiles, a.syms)
 
         ok11 = bool(np.array_equal(cp.asnumpy(g11.decode()), want))
         ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
@@ -101,6 +102,7 @@ def main():
         "cupy": cp.__version__, "python": platform.python_version(),
         "date": time.strftime("%Y-%m-%d"),
         "idx8_kernel_version": a.version, "idx8_threads": a.threads, "idx8_tiles": a.tiles,
+        "idx8_syms": a.syms if a.version == 4 else None,
         "units": len(rows), "weights": n_all,
         "all_bit_identical": all(r["bit_identical"]["df11"] and r["bit_identical"]["idx8"] for r in rows),
         "total_ms": tot, "speedup_idx8_over_df11": tot["df11"] / tot["idx8"],

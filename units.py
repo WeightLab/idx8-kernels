@@ -118,6 +118,70 @@ def decode_block_fast(t, ix, words, b, n, flut):
     return out
 
 
+def multi_lut(luts, max_syms=3):
+    """Kernel v4's table: up to max_syms symbols per lookup. Entry x (the next
+    FAST_BITS bits of the stream) holds the codes that lie wholly inside x, at most
+    max_syms of them: symbol k in bits 8k..8k+7, their total length at bit
+    8 * max_syms (4 bits), their count above it (3 bits). Count 0: the first code is
+    longer than FAST_BITS. max_syms 3 fits in u32 entries, 4 needs u64."""
+    assert max_syms in (3, 4)
+    one = fast_lut(luts).astype(np.int64)       # length << 8 | symbol, or 0
+    mask = (1 << FAST_BITS) - 1
+    x = np.arange(1 << FAST_BITS, dtype=np.int64)
+    rest, used = x.copy(), np.zeros_like(x)
+    count, syms = np.zeros_like(x), np.zeros_like(x)
+    live = np.ones(x.size, bool)
+    for k in range(max_syms):
+        e = one[rest]                           # the code at the top of what is left
+        ln = e >> 8
+        ok = live & (e != 0) & (used + ln <= FAST_BITS)
+        syms |= np.where(ok, (e & 0xFF) << (8 * k), 0)
+        used = np.where(ok, used + ln, used)
+        count += ok
+        rest = np.where(ok, (rest << ln) & mask, rest)
+        live &= ok
+    lsh = 8 * max_syms
+    table = syms | (used << lsh) | (count << (lsh + 4))
+    return table.astype(np.uint32 if max_syms == 3 else np.uint64)
+
+
+def decode_block_multi(t, ix, words, b, n, mlut, max_syms):
+    """decode_block through multi_lut, as kernel v4 does; must agree with it. A
+    lookup may decode past the block's last symbol (the kernel writes those into
+    spare bytes); they are dropped."""
+    luts = t["luts"].reshape(-1, 256)
+    ls = block_lengths_for_warp(ix, b)
+    p = int(ix["superblocks"][b // SUPERBLOCK]) + sum(ls[:-1])
+    start, end = b * ix["block"], min((b + 1) * ix["block"], n)
+    cnt = end - start
+    exps = np.zeros(cnt + max_syms - 1, np.int64)
+    lsh = 8 * max_syms
+    i = 0
+    while i < cnt:
+        w = peek32(words, p)
+        e = int(mlut[w >> (32 - FAST_BITS)])
+        k = e >> (lsh + 4)
+        if k:
+            for j in range(max_syms):
+                exps[i + j] = (e >> (8 * j)) & 0xFF
+            i += k
+            p += (e >> lsh) & 15
+            continue
+        table, shift = 0, 24
+        while True:
+            v = int(luts[table, (w >> shift) & 0xFF])
+            if v >= 240:
+                table, shift = 256 - v, shift - 8
+                continue
+            break
+        exps[i] = v
+        i += 1
+        p += int(luts[-1][v])
+    exps = exps[:cnt]
+    sm = t["sign_mantissa"][start:end].astype(np.int64)
+    return (((sm & 0x80) << 8) | (exps << 7) | (sm & 0x7F)).astype(np.uint16)
+
+
 def source_bf16(src, unit, tensors):
     """The unit's source weights, concatenated in the definition's order, as u16."""
     return np.concatenate([src.read(f"{unit}.{a}.weight").view("<u2") for a in tensors])

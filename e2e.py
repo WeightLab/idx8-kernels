@@ -7,13 +7,18 @@ exactly the reference tokens (greedy), since its weights are bit-identical.
 For a mixture-of-experts model the control runs transformers' "eager" experts,
 which the runtime reproduces exactly; --also-default adds a speed-only row for
 the default experts implementation.
+
+Configurations with "graph" (e.g. bf16+graph, idx8+pipelined+graph) run the
+generation loop of measure_graph instead of generate(): a static KV cache and one
+decode step captured as a CUDA graph and replayed per token. Their tokens are
+checked against bf16+graph, which must then run first.
 """
 import argparse, gc, json, time
 from pathlib import Path
 
 import cupy as cp
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, StaticCache
 
 from runtime import CompressedModel
 
@@ -35,6 +40,72 @@ def measure(model, ids, new, repeat, stream=None):
     gen = sorted(g[0] for g in gens)[repeat // 2]
     return {"prefill_ms": prefill * 1e3, "ms_per_token": (gen - prefill) / (new - 1) * 1e3,
             "tokens": gens[0][1][0, ids.shape[1]:].tolist()}
+
+
+def measure_graph(model, ids, new, repeat, graph=True):
+    """Greedy generation of `new` tokens with a static cache: the prompt as one
+    eager forward, then each token by replaying one captured decode step (argmax,
+    position and token bookkeeping included, so a token costs one graph launch).
+    graph=False runs the same steps eagerly (for testing without a GPU)."""
+    dev, L = ids.device, ids.shape[1]
+    cache = StaticCache(config=model.config, max_cache_len=L + new)
+    tok = torch.zeros(1, 1, dtype=torch.long, device=dev)
+    pos = torch.zeros(1, dtype=torch.long, device=dev)
+    toks = torch.zeros(new, dtype=torch.long, device=dev)
+    prompt_pos = torch.arange(L, device=dev)
+
+    def prefill():
+        cache.reset()
+        logits = model(input_ids=ids, past_key_values=cache, cache_position=prompt_pos, use_cache=True).logits
+        tok.copy_(logits[:, -1].argmax(-1, keepdim=True))
+        pos.fill_(L)
+        toks.zero_()
+        toks[0] = tok[0, 0]
+
+    def step():
+        logits = model(input_ids=tok, past_key_values=cache, cache_position=pos, use_cache=True).logits
+        tok.copy_(logits[:, -1].argmax(-1, keepdim=True))
+        pos.add_(1)
+        toks.index_copy_(0, pos - L, tok.view(1))
+
+    def sync():
+        if dev.type == "cuda":
+            torch.cuda.synchronize()
+
+    with torch.no_grad():
+        run_step = step
+        if graph:
+            prefill()
+            # Warm-up (lazy initialisation, cuBLAS workspaces) on a side stream, as
+            # capture requires; it advances the state, which prefill() resets.
+            side = torch.cuda.Stream()
+            side.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(side):
+                for _ in range(2):
+                    step()
+            torch.cuda.current_stream().wait_stream(side)
+            prefill()
+            g = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(g):
+                step()
+            run_step = g.replay
+        prefills, gens = [], []
+        for _ in range(repeat + 1):              # the first is a warm-up
+            sync()
+            t0 = time.perf_counter()
+            prefill()
+            sync()
+            t1 = time.perf_counter()
+            for _ in range(new - 1):
+                run_step()
+            sync()
+            t2 = time.perf_counter()
+            prefills.append(t1 - t0)
+            gens.append(t2 - t1)
+        out = toks.tolist()
+    prefills, gens = sorted(prefills[1:]), sorted(gens[1:])
+    return {"prefill_ms": prefills[repeat // 2] * 1e3, "ms_per_token": gens[repeat // 2] / (new - 1) * 1e3,
+            "tokens": out, "graph": graph}
 
 
 def free():
@@ -104,40 +175,82 @@ def main():
         del ref
         free()
 
+    graph_ref = None
     configs = a.configs or (["df11", "idx8", "df11+pipelined", "idx8+pipelined"]
                             + [f"idx8+pipelined+cache{f}" for f in a.cache_gb])
     for name in configs:
         fmt, *opts = name.split("+")
         pipe = "pipelined" in opts
+        graph = "graph" in opts
         cache = next((float(o[5:]) * bf16_bytes / 1e9 for o in opts if o.startswith("cache")), 0.0)
+        kernel = next((int(o[1]) for o in opts if o in ("v2", "v3", "v4", "v4s4")), 3)
         kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts,
-              "kernel": 2 if "v2" in opts else 3}
+              "kernel": kernel, "syms": 4 if "v4s4" in opts else 3, "graph": graph}
         if a.only and not any(o in name for o in a.only) or (fmt == "df11" and not a.df11):
             continue
         torch.cuda.reset_peak_memory_stats()
+        if fmt == "bf16":                       # the control again, through measure_graph
+            assert graph, "bf16 configs are for the graph loop; the eager control always runs"
+            kwc = {"experts_implementation": a.experts_impl} if a.experts_impl else {}
+            m = AutoModelForCausalLM.from_pretrained(a.source, dtype=torch.bfloat16, device_map="cuda", **kwc).eval()
+            try:
+                r = measure_graph(m, ids, a.new, a.repeat)
+            except Exception as e:              # recorded, not fatal: later configs still run
+                rows[name] = {"error": repr(e)[:2000]}
+                print(name, "FAILED", repr(e)[:2000], flush=True)
+                continue
+            finally:
+                for t in list(m.parameters()) + list(m.buffers()):
+                    t.data = torch.empty(0, dtype=t.dtype)
+                del m
+                free()
+            graph_ref = r.pop("tokens")
+            rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
+                          "same_tokens": graph_ref == reference,
+                          "first_divergence": next((i for i, (x, y) in enumerate(zip(graph_ref, reference))
+                                                    if x != y), None)}
+            print(name, json.dumps(rows[name]), flush=True)
+            continue
         cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe, cache_gb=cache, **kw)
-        r = measure(cm.model, ids, a.new, a.repeat, cm.compute_stream if pipe else None)
+        try:
+            if graph:
+                assert graph_ref is not None, "run bf16+graph first: graph tokens are checked against it"
+                r = measure_graph(cm.model, ids, a.new, a.repeat)
+            else:
+                r = measure(cm.model, ids, a.new, a.repeat, cm.compute_stream if pipe else None)
+        except Exception as e:
+            rows[name] = {"error": repr(e)[:2000]}
+            print(name, "FAILED", repr(e)[:2000], flush=True)
+            del cm
+            free()
+            continue
         toks = r.pop("tokens")
+        want = graph_ref if graph else reference
         rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
                       "compressed_GB": cm.compressed_bytes() / 1e9, "cached_units": len(cm.cached),
                       "total_GB": torch.cuda.max_memory_allocated() / 1e9 + cm.compressed_bytes() / 1e9,
-                      "same_tokens": toks == reference, "cache_GB": cache,
+                      "same_tokens": toks == want, "cache_GB": cache, "kernel": kernel if fmt == "idx8" else None,
                       "experts_impl": cm.model.config._experts_implementation if cm.moe else None,
                       **({"experts": dict(cm.expert_stats)} if cm.moe else {}),
-                      "first_divergence": next((i for i, (x, y) in enumerate(zip(toks, reference)) if x != y), None)}
+                      "first_divergence": next((i for i, (x, y) in enumerate(zip(toks, want)) if x != y), None)}
         print(name, json.dumps(rows[name]), flush=True)
         del cm
         free()
 
     base = rows["bf16 (control)"]["ms_per_token"]
-    for v in rows.values():
+    gbase = rows.get("bf16+graph", {}).get("ms_per_token")
+    for k, v in rows.items():
+        if "error" in v:
+            continue
         v["tokens_per_s"] = 1e3 / v["ms_per_token"]
         v["slowdown_vs_bf16"] = v["ms_per_token"] / base
+        if gbase and "graph" in k.split("+"):
+            v["slowdown_vs_bf16_graph"] = v["ms_per_token"] / gbase
     res = {"gpu": torch.cuda.get_device_name(), "source": a.source, "prompt_tokens": int(ids.shape[1]),
            "experts_impl_control": a.experts_impl,
            "new_tokens": a.new, "configs": rows}
     print(json.dumps({k: {"ms_per_token": round(v["ms_per_token"], 2), "x": round(v["slowdown_vs_bf16"], 2),
-                          "same": v["same_tokens"]} for k, v in rows.items()}, indent=1))
+                          "same": v["same_tokens"]} if "error" not in v else v for k, v in rows.items()}, indent=1))
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(res, indent=1))
