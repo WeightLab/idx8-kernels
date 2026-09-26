@@ -8,7 +8,7 @@
 # 2. e2e.py, Qwen3-8B and Qwen3-30B-A3B: the eager runtime with v3 and v4, then the
 #    CUDA-graph loop (measure_graph) for BF16 and idx8, tokens checked.
 set -uo pipefail
-W=/workspace
+W=${W:-/workspace}   # models and venv; W=/dev/shm/w when /workspace is a network volume
 R=results/v4
 mkdir -p $R
 GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '_')
