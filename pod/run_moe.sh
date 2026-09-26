@@ -2,6 +2,11 @@
 # Mixture of experts on one GPU pod: Qwen3-30B-A3B compressed with one unit per
 # expert (arch/qwen3-moe.toml), BF16 control vs the runtime decompressing only the
 # routed experts (synchronous, pipelined, LRU expert cache).
+#
+# The configs are those of README Result 4: transformers' eager expert loop
+# ("loop"), kernel v2, whole embedding decoded, LRU caches of 10% and 25% of the
+# BF16 size. That run used the code of commit 7113f4e. The grouped path of Results
+# 5 and 6 is in pod/run_speed.sh.
 set -uo pipefail
 W=/workspace
 MODEL=Qwen/Qwen3-30B-A3B
@@ -32,7 +37,9 @@ mkdir -p $W/out
     | grep -v -i warn | tail -3 | tee -a "$LOG"
 [ -d $W/out/idx8 ] || die "compress"
 log "compressed $(du -sh $W/out/idx8 | cut -f1); e2e"
-$PY e2e.py --source $W/src --idx8 $W/out/idx8 --experts-impl eager --also-default --cache-gb 0.1 0.25 \
-    --only "idx8" --out results/e2e_$(basename $MODEL)_${GPU}.json 2>&1 \
+$PY e2e.py --source $W/src --idx8 $W/out/idx8 --experts-impl eager --also-default \
+    --configs idx8+loop+fullembed+v2 idx8+loop+pipelined+fullembed+v2 \
+    idx8+loop+pipelined+cache0.1+fullembed+v2 idx8+loop+pipelined+cache0.25+fullembed+v2 \
+    --out results/e2e_$(basename $MODEL)_${GPU}.json 2>&1 \
     | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" | tee -a "$LOG"
 log "ALL DONE"; touch $W/DONE

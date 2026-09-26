@@ -13,22 +13,31 @@ sign/mantissa bytes; only the index differs:
   weights, a u32 base per 32 blocks, and an escape table for the rare overlong
   block. One pass; each thread finds its start with a warp prefix sum.
 
-On Qwen3-8B idx8 files are 0.66% smaller. Which decodes faster has never been
-measured on the same data; this repo measures it.
+On Qwen3-8B idx8 files are 0.66% smaller. We found no measurement of which
+decodes faster on the same data; this repo measures it.
 
 ## Files
 
-- `units.py`: reads df11pack units, plus a CPU reference of the idx8 kernel.
+- `units.py`: reads df11pack units, plus a CPU reference of the idx8 kernel;
+  `test_units.py` checks it against real units.
 - `kernels.py`: the idx8 CUDA kernels (v1, v2, v3; one unit, several units in one
   launch, or chosen rows), and the official `decode.ptx` launched as `dfloat11`
   0.5.0 launches it.
 - `bench.py`: decodes every unit with both kernels, checks both against the source
   bit for bit, and times them (CUDA events, median of 20 runs).
 - `pod/run.sh`: the whole run on a rented GPU, compression included.
+- `m4.py`: the lossy idx8 + 4-bit mantissa variant (round, repack, CPU decode);
+  `test_m4.py` checks it. `sizes.py`: bits per weight of each variant.
+  `speed.py`: BF16 generation speed and per-format estimates.
+  `pod/run14b.sh`: the Qwen3-14B run (Result 2).
 - `runtime.py`: runs a model from compressed weights (sync, pipelined, cached);
   `e2e.py` times generation against BF16, `diag.py` profiles one step.
+  `pod/run_e2e.sh`: the dense end-to-end run (Result 3).
 - `arch/qwen3-moe.toml`: df11pack definition with one unit per expert;
-  `pod/run_moe.sh` runs the MoE test.
+  `pod/run_moe.sh` runs the MoE test (Result 4).
+- `pod/run_speed.sh`: the A100 runs of Results 5 (`STEP=rows`) and 6 (`STEP=v3`).
+- `results/`: the measurements. `results/SESSION_OUTPUTS.md` is a transcription
+  of terminal output that was printed on the pods but not saved as files.
 
 ## Result (2026-09-25): idx8 decodes 3.4% faster than DF11, bit for bit
 
@@ -49,12 +58,13 @@ units (622M weights each, 1.11–1.15×) and level with DF11 on the layers (0.92
 decode, 64 bytes apart across a warp, so every load was 32 separate transactions.
 v2 stages only the exponent symbols (bytes) in shared memory and reads the
 sign/mantissa bytes in the coalesced write-out, as the official kernel does. That
-also halves the shared memory per block. v2 is 2.6× faster than v1; 256 threads
-per block edged out 128.
+also halves the shared memory per block. v2 is 2.6× faster than v1. It runs 256
+threads per block; it was compared with 128, but that run's output was not saved.
 
 **Limits:** one GPU architecture (Ampere). The DF11 kernel is the official build,
 launched exactly as `dfloat11` 0.5.0 launches it; it was not re-tuned. Data:
-`results/qwen3-8b_NVIDIA_A40.json` (v1) and `..._v2.json`, with the pod log.
+`results/qwen3-8b_NVIDIA_A40.json` (v1) and `..._v2.json`. The pod log,
+`results/pod_run_A40.log`, is saved for the v1 run only.
 
 ## Result 2: Qwen3-14B on an H100 PCIe
 
@@ -85,12 +95,18 @@ Why pipelining barely helps here (`diag.py`, profiler timeline of one step,
 decode kernels then take 91 ms instead of 59, so the two compete for the GPU. We
 first read this as a memory-bandwidth limit (per token: 11.1 GB in, 16.4 GB of
 BF16 out and read back, 44 GB at the 560-600 GB/s measured on this A40, a floor of
-73-78 ms). Result 5 corrects that: on an A100, with 3× the bandwidth, the decode
-kernel takes about as long as here, so it is limited by computation, not memory.
+73-78 ms; the bandwidth figures are in `results/SESSION_OUTPUTS.md`, a
+transcription of terminal output). Result 5 corrects that: on an A100, with 3× the
+bandwidth, the decode kernel takes about as long as here, so it is limited by computation, not memory.
 The two halves compete for the SMs.
 
-A cache trades memory for speed almost linearly. Past about a quarter of the model
-it uses more memory than BF16, so it only pays up to there.
+A cache trades memory for speed almost linearly. In total GPU memory (compressed
+weights + the rest, `results/e2e_Qwen3-8B_NVIDIA_A40_priority.json`) no cache took
+14.5 GB, a quarter of the model cached 15.8 GB and half 17.0 GB, against 16.5 GB
+for BF16: it crosses BF16 near 40%. These cache rows were measured with a runtime
+that also allocated working buffers for the cached embedding and LM head, about
+2.5 GB never used; the runtime now allocates buffers only for uncached units. The
+rows have not been re-measured (that needs a GPU run).
 
 The bandwidth floor still holds once the kernel is fast enough: past it, the only
 way down is not to write the BF16 weights at all, and decompress inside the
@@ -132,7 +148,9 @@ Predictions made before the run, and how they fared: `results/PREDICTIONS_qwen3-
 Two new kernels (`kernels.py`), each checked at load time against the existing one:
 
 - `decode_idx8_rows`: decodes only the embedding rows of the tokens in the batch.
-  idx8 can start at any row, since a row is a whole number of superblocks.
+  idx8 can start at any row when a row is a whole number of superblocks (32
+  blocks of 64 weights): Qwen3-8B's 4,096 and Qwen3-30B-A3B's 2,048 are. For
+  other hidden sizes (Qwen3-14B: 5,120) the runtime decodes the whole embedding.
 - `decode_idx8_multi`: decodes several units in one launch, picked by indices
   that stay on the GPU. For a MoE layer the indices are the router's top-k, and
   the experts land in transformers' own layout, so its default `grouped_mm`
@@ -153,12 +171,18 @@ than this control with the per-expert loop (Result 4); now it is 1.19×.
 Pipelining helps on the A100 (12% on the 8B), where BF16 is bound by Python
 overhead and leaves the GPU idle part of each step.
 
-Where the time goes (profiler, one step): the 8B's decode kernels take 52.6 ms
-for 7.9 B weights, about 500 GB/s of traffic, a quarter of what the A100 can move;
+Where the time goes (profiler, one step; per-kernel times in
+`results/SESSION_OUTPUTS.md`, a transcription of terminal output): the 8B's decode
+kernels take 52.6 ms for 7.57 B weights (36 layers and the LM head), about 480 GB/s of traffic
+(1.35 bytes read and 2 written per weight), a quarter of what the A100 can move;
 on the A40, with a third of the bandwidth, they took 59 ms. The kernel is bound by
 computation, so the next gain is in the kernel itself, not in scheduling around it.
 On the MoE, a step spends 15.2 ms in the 48 expert launches and 11.3 ms decoding
-attention and the LM head, against about 23 ms of compute.
+attention and the LM head, against about 23 ms of compute (`compute_busy_ms` in
+`results/diag_moe.json`). That file's first row, "all cached (compute only)", is
+not compute only: the runtime caches no unit of a MoE model, so it decodes like the
+others (`diag.py` now skips that row for MoE models). Its `step_ms` times one
+`model()` call outside `generate`, not the per-token time of `e2e.py`.
 
 ## Result 6: a faster kernel (v3), A100 SXM 80 GB
 
@@ -170,10 +194,12 @@ What limited the decoder was work per weight, not memory (Result 5). Three chang
   every dozen or so symbols. It decodes with a 4,096-entry table (`units.py`
   `fast_lut`) that gives symbol and length in one lookup, and walks DF11's tables
   only for codes longer than 12 bits (under 0.1% of Qwen3-8B's stream).
-- 512 threads per CUDA block (swept 128 to 1,024).
+- 512 threads per CUDA block (swept 256 to 1,024 in `results/kernel_v3/`; 128 was
+  tried only before the write-out change, in `results/SESSION_OUTPUTS.md`).
 
 Whole Qwen3-8B decoded once, kernel time only, bit for bit against the source
-(`bench.py`, `results/kernel_v3/`):
+(`bench.py`, `results/kernel_v3/`; the "as in Results 1-5" row is from before
+the write-out change and is in `results/SESSION_OUTPUTS.md`, a transcription):
 
 | kernel | ms | vs DF11 |
 |---|---|---|
@@ -182,8 +208,8 @@ Whole Qwen3-8B decoded once, kernel time only, bit for bit against the source
 | idx8 v2, new write-out | 45.3 | 1.34× |
 | **idx8 v3, 512 threads** | **36.7** | **1.65×** |
 
-v3 at 256 threads was *slower* than v2 (66.9 ms) before the write-out change; the
-thread count matters more than anything else here.
+v3 at 256 threads was *slower* than v2 (66.9 ms) before the write-out change
+(`results/SESSION_OUTPUTS.md`); the thread count matters more than anything else here.
 
 End to end (same test as before, tokens identical to the control in every row):
 
@@ -198,14 +224,17 @@ End to end (same test as before, tokens identical to the control in every row):
 
 On the MoE the faster kernel changes nothing end to end. A profiled step spends
 37 ms on the GPU (16.7 ms decoding, down from 26.5 with v2), out of 75: the rest
-is Python and kernel launches, about 5,000 per step. The next gain there is in
+is Python and kernel launches, about 5,000 per step (profiles in
+`results/SESSION_OUTPUTS.md`, a transcription). The next gain there is in
 launch overhead (CUDA graphs, fewer launches), not in decompression.
 
 ## Related work (checked 2026-09-25)
 
 Other systems also entropy-code the BF16 exponent and decode on the GPU: DFloat11
 (arXiv:2504.11651), NeuZip (arXiv:2410.20650, ANS, layer by layer), Huff-LLM
-(arXiv:2502.00922), ZipServ (arXiv:2603.17435) and Cloudflare's Unweight (2026).
+(arXiv:2502.00922) and Cloudflare's Unweight (2026). ZipServ (arXiv:2603.17435)
+also compresses BF16 weights losslessly for GPU inference, but with a fixed-length
+bitmap format instead of entropy coding.
 As far as their papers describe, each defines its own format. What is specific
 here: idx8 decodes **DF11's own bitstream and lookup tables**, so it is a
 drop-in index for files df11pack writes. It replaces only the index, which is
@@ -221,14 +250,24 @@ wrote most of the code, the CUDA kernels and the documentation and ran the tests
 what to build and measure, and decided what to publish. Every commit carries a
 `Co-Authored-By` trailer, so who did what can be checked in the git history.
 
+The rules the work follows (evidence, wording, logs, tests, publishing) are in
+[NORMS.md](NORMS.md), shared by all the repos of this project.
+
 ## Reproduce
 
 - CPU reference (no GPU): `IDX8_DIR=... SOURCE_DIR=... python -m unittest -v`.
   It decodes blocks of real idx8 units (first, last, every escape and a random
   sample) back to the source bit for bit;
   the tests fail if the prefix sum, the escapes or the LUT levels are broken.
-- GPU: `pod/run.sh` on a rented pod, then
-  `python bench.py --df11 ... --idx8 ... --source ... --version 2`.
+- GPU, on a rented pod, from this directory. The headers of `pod/run_e2e.sh`,
+  `pod/run_moe.sh` and `pod/run_speed.sh` name the commit whose code produced
+  Results 3-6; today's code runs the same configurations, with the differences
+  noted there.
+  - Result 1: `pod/run.sh` (kernel v1), then
+    `python bench.py --df11 ... --idx8 ... --source ... --version 2`.
+  - Result 2: `pod/run14b.sh`. Result 3: `pod/run_e2e.sh`. Result 4: `pod/run_moe.sh`.
+  - Result 5: `STEP=rows bash pod/run_speed.sh`. Result 6: `STEP=v3 bash pod/run_speed.sh`;
+    its headline kernel alone: `python bench.py ... --version 3 --threads 512`.
 
 ## Licence
 

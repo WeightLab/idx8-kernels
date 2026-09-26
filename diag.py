@@ -11,7 +11,7 @@ from torch.profiler import ProfilerActivity, profile
 
 from e2e import TEXT, free
 from runtime import CompressedModel
-from transformers import AutoTokenizer
+from transformers import AutoConfig, AutoTokenizer
 
 
 def step_ms(model, ids, stream, n=16):
@@ -52,8 +52,7 @@ def timeline(model, past, tok, stream):
     d, c, both = union(dec), union(comp), union(dec + comp)
     return {"span_ms": span / 1e3, "decode_busy_ms": d / 1e3, "compute_busy_ms": c / 1e3,
             "overlap_ms": (d + c - both) / 1e3, "gpu_idle_ms": (span - both) / 1e3,
-            "decode_kernels": len(dec), "compute_kernels": len(comp),
-            "streams": sorted({e.device_index * 0 + getattr(e, "stream", -1) for e in ks if hasattr(e, "stream")})}
+            "decode_kernels": len(dec), "compute_kernels": len(comp)}
 
 
 def main():
@@ -65,8 +64,13 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.source)
     ids = tok(TEXT.read_text()[:40000], return_tensors="pt").input_ids[:, :512].cuda()
     rows = {}
-    for name, pipe, cache in [("all cached (compute only)", True, 100.0), ("sync", False, 0.0),
-                              ("pipelined", True, 0.0)]:
+    configs = [("sync", False, 0.0), ("pipelined", True, 0.0)]
+    # The runtime caches no unit of a mixture-of-experts model (its cache is for
+    # experts, and only in the "loop" mode), so there the compute-only row would
+    # still decode everything: run it for dense models only.
+    if not getattr(AutoConfig.from_pretrained(a.source), "num_experts", 0):
+        configs.insert(0, ("all cached (compute only)", True, 100.0))
+    for name, pipe, cache in configs:
         cm = CompressedModel(a.source, a.idx8, "idx8", pipeline=pipe, cache_gb=cache)
         stream = cm.compute_stream if pipe else torch.cuda.current_stream()
         ms, past, t = step_ms(cm.model, ids, stream)

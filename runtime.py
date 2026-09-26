@@ -56,8 +56,10 @@ class CompressedModel:
     def __init__(self, source, packed, fmt, pipeline=False, cache_gb=0.0, device="cuda", experts="grouped",
                  embed_rows=True, kernel=3):
         self.fmt, self.pipeline, self.experts_mode = fmt, pipeline, experts
-        self.embed_rows = embed_rows and fmt == "idx8"
         cfg = AutoConfig.from_pretrained(source)
+        # Row decoding starts at a row, so a row must be whole superblocks (32 blocks
+        # of 64 weights); otherwise (e.g. Qwen3-14B, hidden size 5,120) decode it all.
+        self.embed_rows = embed_rows and fmt == "idx8" and kernel >= 2 and cfg.hidden_size % (32 * 64) == 0
         with torch.device("meta"):
             model = AutoModelForCausalLM.from_config(cfg, dtype=torch.bfloat16)
         d = Dir(packed)
@@ -127,12 +129,15 @@ class CompressedModel:
         self.units = [(u, mods, None if u in self.cached else dec, n) for u, mods, dec, n in self.units]
         cp.get_default_memory_pool().free_all_blocks()
 
-        # Working buffers: two per size class (layers; embedding/LM head).
-        big = max(n for u, *_, n in self.units if not u.startswith("model.layers."))
-        layer = max((n for u, *_, n in self.units if u.startswith("model.layers.")), default=0)
-        self.slot = {}                          # unit -> (class, index)
+        # Working buffers: two per size class (layers; embedding/LM head), for the
+        # units that are not cached. Consecutive uncached units of a class alternate
+        # between its two buffers, so a prefetch never overwrites the unit in use.
+        live = [(u, n) for u, *_, n in self.units if u not in self.cached]
+        big = max((n for u, n in live if not u.startswith("model.layers.")), default=0)
+        layer = max((n for u, n in live if u.startswith("model.layers.")), default=0)
+        self.slot = {}                          # uncached unit -> (class, index)
         counts = {"big": 0, "layer": 0}
-        for u, *_ in self.units:
+        for u, _ in live:
             c = "layer" if u.startswith("model.layers.") else "big"
             self.slot[u] = (c, counts[c] % 2)
             counts[c] += 1
@@ -326,9 +331,10 @@ class CompressedModel:
             # The unit that used this slot before us (two units back in its class)
             # has finished once everything already queued on this stream has run.
             prev = self.units[i - 1][0] if i else self.units[-1][0]
-            done = torch.cuda.Event()
-            done.record(cur)
-            self.freed[self.slot[prev]] = done
+            if prev in self.slot:               # cached units have no slot
+                done = torch.cuda.Event()
+                done.record(cur)
+                self.freed[self.slot[prev]] = done
             if not self.pipeline:
                 self._decode(i, None)
             elif u not in self.ready and u not in self.cached:

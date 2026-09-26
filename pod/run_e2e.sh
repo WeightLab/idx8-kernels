@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # End-to-end generation on one GPU pod: BF16 control vs the compressed runtime
 # (DF11, idx8; synchronous, pipelined, cached). Qwen3-8B by default.
+#
+# The default CONFIGS are those of README Result 3 (A40): kernel v2, whole
+# embedding decoded, caches of 25% and 50% of the BF16 size. That run used the code
+# of commit feaab63 (its first file, results/e2e_Qwen3-8B_NVIDIA_A40.json, e11ca3e:
+# no stream priorities yet); the runtime has changed since (working buffers only for
+# uncached units), so memory with a cache will differ. CONFIGS="..." overrides.
 set -uo pipefail
 W=/workspace
 MODEL=${MODEL:-Qwen/Qwen3-8B}
@@ -27,7 +33,8 @@ snapshot_download('$MODEL', revision='$REV', local_dir='$W/src')" 2>&1 | tail -1
 mkdir -p $W/out
 [ -d $W/out/df11 ] || $BIN compress $W/src --arch qwen3-8b -o $W/out/df11 2>&1 | tail -2 | tee -a "$LOG"
 [ -d $W/out/idx8 ] || $BIN compress $W/src --arch qwen3-8b -o $W/out/idx8 --index idx8 2>&1 | grep -v -i warn | tail -2 | tee -a "$LOG"
-log "e2e"
-$PY e2e.py --source $W/src --df11 $W/out/df11 --idx8 $W/out/idx8 \
+CONFIGS=${CONFIGS:-"df11 idx8+fullembed+v2 df11+pipelined idx8+pipelined+fullembed+v2 idx8+pipelined+cache0.25+fullembed+v2 idx8+pipelined+cache0.5+fullembed+v2"}
+log "e2e: $CONFIGS"
+$PY e2e.py --source $W/src --df11 $W/out/df11 --idx8 $W/out/idx8 --configs $CONFIGS \
     --out results/e2e_$(basename $MODEL)_${GPU}.json 2>&1 | grep -v -E "Warning|Loading|generation flags|Setting" | tee -a "$LOG"
 log "ALL DONE"; touch $W/DONE

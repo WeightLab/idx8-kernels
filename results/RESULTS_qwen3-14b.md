@@ -40,7 +40,10 @@ idx8 to the rounded model. Time per token for the compressed formats is the
 measured BF16 step plus the whole-model decompression, which is what a DF11-style
 runtime pays at batch 1: an estimate, not a measurement.
 
-The BF16 step (45.5 ms, via transformers `generate`) is far above the bandwidth
+The BF16 step (45.5 ms, via transformers `generate`) divides the generation time,
+less the prefill, by the 128 new tokens; the prefill already yields the first
+token, so the right divisor is the 127 decode steps (`speed.py` now uses it). That
+makes the step 0.8% longer, about 45.9 ms; not re-run. It is far above the bandwidth
 floor (29.5 GB at 2 TB/s is about 15 ms). With an optimised runtime the BF16 step
 would shrink and the relative cost of decompression would grow.
 
@@ -58,7 +61,10 @@ would shrink and the relative cost of decompression would grow.
 | 4 bits + idx8 faster than idx8 | ❌ **wrong**: 14% slower than idx8, level with DF11 |
 | memory: DF11 ~68%, 4 bits ~half | ✅ 68% / 49% |
 
-The miss: the 4-bit kernel reads a sign bitmap and 4-bit nibbles, so each output
-weight needs bit and nibble extraction from bytes shared by 8 and 2 threads,
-instead of one whole byte. Less data read did not make it faster. Not investigated
-further.
+The miss is not explained; our hypothesis, not measured: at the time of this run
+the 4-bit kernel was v2 with only the write-out changed, which reads a sign bitmap
+and 4-bit nibbles, two loads per weight with bit and nibble extraction from bytes
+shared by 8 and 2 threads, instead of one whole byte. Less data read did not make
+it faster. Not investigated further. (Since then v2 and v3 have a faster
+write-out, Result 6 in the README, while `decode_idx8_m4` keeps the old
+per-weight stores and runtime block size; they did not differ at the time.)

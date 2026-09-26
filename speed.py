@@ -19,7 +19,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
-def timed(fn, sync=True):
+def timed(fn):
     torch.cuda.synchronize()
     t = time.perf_counter()
     r = fn()
@@ -53,7 +53,8 @@ def main():
                                                   do_sample=False, use_cache=True))
             gen_times.append(t)
         gen = sorted(gen_times)[a.repeat // 2]
-    step_ms = (gen - prefill) / a.new_tokens * 1e3            # generation minus its own prefill
+    # generate(n) is the prefill plus n - 1 decode steps (the prefill yields the first token).
+    step_ms = (gen - prefill) / (a.new_tokens - 1) * 1e3
 
     bench = json.loads(Path(a.bench).read_text())["summary"]
     sizes = json.loads(Path(a.sizes).read_text())

@@ -1,6 +1,7 @@
 # Predictions before the MoE run (Qwen3-30B-A3B, A100 SXM 80 GB)
 
-Written before any result, 2026-09-25.
+Written before any result, 2026-09-25. It was committed together with the
+results (commit 7113f4e), so git cannot show that it predates them.
 
 - Every compressed configuration produces exactly the eager BF16 tokens.
 - BF16, eager experts (the control): about 55 ms/token. The Python loop over
@@ -21,5 +22,5 @@ Written before any result, 2026-09-25.
 | BF16 eager ~55 ms/token | 192.2 | wrong by 3.5×: the eager loop is far slower than guessed |
 | BF16 grouped_mm ~35 ms/token | 64.3 | wrong, same direction |
 | idx8 no cache ~1.3× eager | 1.17× | about right |
-| LRU hit rates ~25% / ~45% | 45% / 67% (prefills included) | too pessimistic |
+| LRU hit rates ~25% / ~45% | 45% / 67% (prefills included) | too pessimistic; not like for like: the prediction was for decode steps only |
 | pipelining changes nothing | 223.9 → 226.1 | right |

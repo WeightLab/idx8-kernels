@@ -2,6 +2,14 @@
 # Kernel-tuning step, on one A100 80 GB pod. STEP=rows (default): embedding rows
 # and routed-expert launches. STEP=v3: kernel v3 against v2, in isolation
 # (bench.py, bit for bit against the source) and end to end, 8B and 30B-A3B.
+#
+# STEP=rows is README Result 5 (code of commit 74159af, results/*_tuned.json).
+# STEP=v3 is Result 6 (code of commit 43f1054): the kernel sweep below writes the
+# files in results/kernel_v3/, and the e2e runs results/*_v3.json. The committed
+# v3 run read the models and units from copies in /dev/shm/m (the JSON "source"
+# field shows it); the paths do not change the results. The kernel runs from before
+# the write-out change (Result 6's 59.6 and 66.9 ms rows) used code that was never
+# committed; their output is in results/SESSION_OUTPUTS.md.
 set -uo pipefail
 W=/workspace
 GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '_')
@@ -44,10 +52,12 @@ fetch Qwen/Qwen3-8B b968826d9c46dd6066d109eabc6255188de91218 $W/src8
 [ -d $W/out/idx8_8b ] || $BIN compress $W/src8 --arch qwen3-8b -o $W/out/idx8_8b --index idx8 2>&1 | grep -v -i warn | tail -1 | tee -a "$LOG"
 if [ $STEP = v3 ]; then
     [ -d $W/out/df11_8b ] || $BIN compress $W/src8 --arch qwen3-8b -o $W/out/df11_8b 2>&1 | tail -1 | tee -a "$LOG"
-    for v in "2 256" "3 256" "3 128" "3 512"; do set -- $v
-        log "bench: kernel v$1, $2 threads"
-        $PY bench.py --df11 $W/out/df11_8b --idx8 $W/out/idx8_8b --source $W/src8 --version $1 --threads $2 \
-            --out results/bench_qwen3-8b_${GPU}_v$1_t$2.json 2>&1 | sed -n "/^{/,/^}/p;/Error/p;/assert/p" | tee -a "$LOG"
+    G=$(echo $GPU | sed 's/^NVIDIA_//; s/-[0-9]*GB$//')        # NVIDIA_A100-SXM4-80GB -> A100-SXM4
+    for v in "2 256 1" "2 256 2" "2 256 4" "2 512 2" "3 256 4" "3 512 1" "3 512 2" "3 512 4" "3 768 1" "3 1024 1"; do
+        set -- $v
+        log "bench: kernel v$1, $2 threads, $3 tiles"
+        $PY bench.py --df11 $W/out/df11_8b --idx8 $W/out/idx8_8b --source $W/src8 --version $1 --threads $2 --tiles $3 \
+            --out results/kernel_v3/bench_qwen3-8b_${G}_v$1_t$2_x$3.json 2>&1 | sed -n "/^{/,/^}/p;/Error/p;/assert/p" | tee -a "$LOG"
     done
     run Qwen3-8B --source $W/src8 --idx8 $W/out/idx8_8b --configs idx8+v2 idx8 idx8+v2+pipelined idx8+pipelined
 else
