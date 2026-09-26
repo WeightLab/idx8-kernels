@@ -9,7 +9,7 @@ Two options on top, to measure what they buy:
   overwritten while its previous user may still be reading it.
 - cache_gb: keep as many units as fit in this budget decompressed permanently.
 
-Formats: "df11" (official kernel) and "idx8" (this repo's v2 kernel).
+Formats: "df11" (official kernel) and "idx8" (this repo's kernel, v3 by default).
 
 Mixture-of-experts models (Qwen3-MoE, compressed with arch/qwen3-moe.toml: one unit
 per expert) decompress only the experts the router picks, in one of two ways:
@@ -54,7 +54,7 @@ def _cupy_u16(t):
 
 class CompressedModel:
     def __init__(self, source, packed, fmt, pipeline=False, cache_gb=0.0, device="cuda", experts="grouped",
-                 embed_rows=True):
+                 embed_rows=True, kernel=3):
         self.fmt, self.pipeline, self.experts_mode = fmt, pipeline, experts
         self.embed_rows = embed_rows and fmt == "idx8"
         cfg = AutoConfig.from_pretrained(source)
@@ -84,7 +84,8 @@ class CompressedModel:
 
         def decoder(u):
             t = load_unit(d, u, fields)
-            return Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=2) \
+            return Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=kernel,
+                            threads=512 if kernel == 3 else 256) \
                 if fmt == "idx8" else Df11Unit(t)
         self.moe = getattr(cfg, "num_experts", 0) > 0
         layer_unit = "model.layers.{}.self_attn" if self.moe else "model.layers.{}"

@@ -19,8 +19,9 @@ measured on the same data; this repo measures it.
 ## Files
 
 - `units.py`: reads df11pack units, plus a CPU reference of the idx8 kernel.
-- `kernels.py`: the idx8 CUDA kernel, and the official `decode.ptx` launched as
-  `dfloat11` 0.5.0 launches it.
+- `kernels.py`: the idx8 CUDA kernels (v1, v2, v3; one unit, several units in one
+  launch, or chosen rows), and the official `decode.ptx` launched as `dfloat11`
+  0.5.0 launches it.
 - `bench.py`: decodes every unit with both kernels, checks both against the source
   bit for bit, and times them (CUDA events, median of 20 runs).
 - `pod/run.sh`: the whole run on a rented GPU, compression included.
@@ -158,6 +159,47 @@ on the A40, with a third of the bandwidth, they took 59 ms. The kernel is bound 
 computation, so the next gain is in the kernel itself, not in scheduling around it.
 On the MoE, a step spends 15.2 ms in the 48 expert launches and 11.3 ms decoding
 attention and the LM head, against about 23 ms of compute.
+
+## Result 6: a faster kernel (v3), A100 SXM 80 GB
+
+What limited the decoder was work per weight, not memory (Result 5). Three changes:
+
+- The block size is a compile-time 64, not a runtime value: the write-out no
+  longer divides per weight. It also writes four weights per 8-byte store.
+- v3: each thread keeps its bitstream in a 64-bit register and loads a word only
+  every dozen or so symbols. It decodes with a 4,096-entry table (`units.py`
+  `fast_lut`) that gives symbol and length in one lookup, and walks DF11's tables
+  only for codes longer than 12 bits (about 0.02% of the stream).
+- 512 threads per CUDA block (swept 128 to 1,024).
+
+Whole Qwen3-8B decoded once, kernel time only, bit for bit against the source
+(`bench.py`, `results/kernel_v3/`):
+
+| kernel | ms | vs DF11 |
+|---|---|---|
+| DF11 (official) | 60.5 | 1.00× |
+| idx8 v2, as in Results 1-5 | 59.6 | 1.02× |
+| idx8 v2, new write-out | 45.3 | 1.33× |
+| **idx8 v3, 512 threads** | **36.7** | **1.65×** |
+
+v3 at 256 threads was *slower* than v2 (66.9 ms) before the write-out change; the
+thread count matters more than anything else here.
+
+End to end (same test as before, tokens identical to the control in every row):
+
+| model | configuration | ms/token | vs BF16 | GPU memory |
+|---|---|---|---|---|
+| Qwen3-8B | BF16 (control) | 37.1 | 1.00× | 16.5 GB |
+| | idx8 v2, pipelined | 50.8 | 1.37× | 13.2 GB |
+| | **idx8 v3, pipelined** | **47.9** | **1.29×** | 13.3 GB |
+| Qwen3-30B-A3B | BF16, `grouped_mm` (control) | 60.3 | 1.00× | 61.9 GB |
+| | idx8 v2, pipelined | 75.0 | 1.24× | 43.1 GB |
+| | idx8 v3, pipelined | 75.0 | 1.24× | 43.2 GB |
+
+On the MoE the faster kernel changes nothing end to end. A profiled step spends
+37 ms on the GPU (16.7 ms decoding, down from 26.5 with v2), out of 75: the rest
+is Python and kernel launches, about 5,000 per step. The next gain there is in
+launch overhead (CUDA graphs, fewer launches), not in decompression.
 
 ## Related work (checked 2026-09-25)
 

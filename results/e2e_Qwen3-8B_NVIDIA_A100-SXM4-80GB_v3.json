@@ -1,0 +1,74 @@
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "source": "/dev/shm/m/src8",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 51.84164457023144,
+   "ms_per_token": 37.06099928217375,
+   "gpu_peak_GB": 16.522421248,
+   "weights_GB": 16.38147072,
+   "same_tokens": true,
+   "tokens_per_s": 26.982542817753902,
+   "slowdown_vs_bf16": 1.0
+  },
+  "idx8+v2": {
+   "prefill_ms": 94.22822203487158,
+   "ms_per_token": 60.21061596849302,
+   "gpu_peak_GB": 2.156929536,
+   "compressed_GB": 11.08257024,
+   "cached_units": 0,
+   "total_GB": 13.239499776,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 16.60836687874576,
+   "slowdown_vs_bf16": 1.6246355234532
+  },
+  "idx8": {
+   "prefill_ms": 84.60663352161646,
+   "ms_per_token": 51.81613030630773,
+   "gpu_peak_GB": 2.156929536,
+   "compressed_GB": 11.082881536,
+   "cached_units": 0,
+   "total_GB": 13.239811072,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 19.299009673021978,
+   "slowdown_vs_bf16": 1.398130954640264
+  },
+  "idx8+v2+pipelined": {
+   "prefill_ms": 90.10906051844358,
+   "ms_per_token": 50.784106476335076,
+   "gpu_peak_GB": 2.165449216,
+   "compressed_GB": 11.08257024,
+   "cached_units": 0,
+   "total_GB": 13.248019456000002,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 19.69120005027539,
+   "slowdown_vs_bf16": 1.3702843274590846
+  },
+  "idx8+pipelined": {
+   "prefill_ms": 80.00990655273199,
+   "ms_per_token": 47.91621478846458,
+   "gpu_peak_GB": 2.173968896,
+   "compressed_GB": 11.082881536,
+   "cached_units": 0,
+   "total_GB": 13.256850432,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 20.8697620297157,
+   "slowdown_vs_bf16": 1.2929013171944383
+  }
+ }
+}

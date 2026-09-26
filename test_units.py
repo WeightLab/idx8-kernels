@@ -7,7 +7,7 @@ import os, unittest
 
 import numpy as np
 
-from units import Dir, decode_block, idx8_index, load_unit, source_bf16, words_be, IDX8_FIELDS, ESCAPE
+from units import Dir, decode_block, decode_block_fast, fast_lut, idx8_index, load_unit, source_bf16, words_be, IDX8_FIELDS, ESCAPE
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
          "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
@@ -46,6 +46,30 @@ class ReferenceDecoder(unittest.TestCase):
             total_esc += e
         # At least one real escape must have been exercised.
         self.assertGreater(total_esc, 0, "no escaped block in the units checked")
+
+
+@unittest.skipUnless(os.environ.get("IDX8_DIR"), "set IDX8_DIR")
+class FastTable(unittest.TestCase):
+    """Kernel v3's one-lookup table must decode exactly what DF11's tables decode
+    (decode_block, checked against the source above), escapes included."""
+
+    def test_same_as_reference(self):
+        d = Dir(os.environ["IDX8_DIR"])
+        rng = np.random.default_rng(1)
+        fast = total = 0
+        for u in d.units()[:6]:
+            t = load_unit(d, u, IDX8_FIELDS)
+            ix, words, flut = idx8_index(t), words_be(t["encoded_exponent"]), fast_lut(t["luts"])
+            n, nb = t["sign_mantissa"].size, ix["lengths"].size
+            esc = [int(b) for b in ix["esc_blocks"]]
+            for b in sorted({0, nb - 1, *esc[:20], *rng.integers(0, nb, 100).tolist()}):
+                self.assertTrue(np.array_equal(decode_block_fast(t, ix, words, b, n, flut),
+                                               decode_block(t, ix, words, b, n)), f"{u} block {b}")
+            fast += int((flut != 0).sum()); total += flut.size
+        # Share of 12-bit prefixes resolved in one lookup: each prefix x stands for
+        # 2^-12 of the stream, so this is the share of symbols on the fast path.
+        print(f"\n  fast path covers {fast / total:.4%} of the stream")
+        self.assertGreater(fast / total, 0.99)
 
 
 if __name__ == "__main__":

@@ -55,8 +55,11 @@ def main():
                     help="default configs' cache budgets, as fractions of the BF16 weight size")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--configs", nargs="*", help='e.g. idx8 idx8+pipelined idx8+pipelined+cache0.25 '
-                    'idx8+fullembed (decode the whole embedding) idx8+loop (MoE: eager expert loop)')
+                    'idx8+fullembed (decode the whole embedding) idx8+loop (MoE: eager expert loop) '
+                    'idx8+v2 (kernel v2 instead of v3)')
     ap.add_argument("--only", nargs="*", help="run only configs whose name contains one of these")
+    ap.add_argument("--control", type=Path,
+                    help="reuse a control saved by an earlier run (its row and tokens), if it exists")
     ap.add_argument("--experts-impl", help="transformers experts implementation for the control (MoE)")
     ap.add_argument("--also-default", action="store_true",
                     help="MoE: also time BF16 with the default experts implementation")
@@ -66,17 +69,29 @@ def main():
     ids = tok(TEXT.read_text()[:40000], return_tensors="pt").input_ids[:, : a.prompt].cuda()
     rows = {}
 
-    torch.cuda.reset_peak_memory_stats()
-    kw = {"experts_implementation": a.experts_impl} if a.experts_impl else {}
-    ref = AutoModelForCausalLM.from_pretrained(a.source, dtype=torch.bfloat16, **kw).cuda().eval()
-    bf16_bytes = sum(p.numel() * p.element_size() for p in ref.parameters())
-    r = measure(ref, ids, a.new, a.repeat)
-    reference = r.pop("tokens")
-    rows["bf16 (control)"] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
-                              "weights_GB": bf16_bytes / 1e9, "same_tokens": True}
-    print("bf16", json.dumps(rows["bf16 (control)"]), flush=True)
-    del ref
-    free()
+    if a.control and a.control.exists():
+        saved = json.loads(a.control.read_text())
+        assert saved["prompt_tokens"] == int(ids.shape[1]) and saved["new"] == a.new
+        rows["bf16 (control)"], reference, bf16_bytes = saved["row"], saved["tokens"], saved["bf16_bytes"]
+        print("bf16 (reused)", json.dumps(rows["bf16 (control)"]), flush=True)
+    else:
+        torch.cuda.reset_peak_memory_stats()
+        kw = {"experts_implementation": a.experts_impl} if a.experts_impl else {}
+        ref = AutoModelForCausalLM.from_pretrained(a.source, dtype=torch.bfloat16, device_map="cuda", **kw).eval()
+        bf16_bytes = sum(p.numel() * p.element_size() for p in ref.parameters())
+        r = measure(ref, ids, a.new, a.repeat)
+        reference = r.pop("tokens")
+        rows["bf16 (control)"] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
+                                  "weights_GB": bf16_bytes / 1e9, "same_tokens": True}
+        print("bf16", json.dumps(rows["bf16 (control)"]), flush=True)
+        if a.control:
+            a.control.write_text(json.dumps({"row": rows["bf16 (control)"], "tokens": reference,
+                                             "bf16_bytes": bf16_bytes, "prompt_tokens": int(ids.shape[1]),
+                                             "new": a.new}))
+        for t in list(ref.parameters()) + list(ref.buffers()):
+            t.data = torch.empty(0, dtype=t.dtype)   # device_map hooks may keep the model alive
+        del ref
+        free()
     if a.also_default:
         torch.cuda.reset_peak_memory_stats()
         ref = AutoModelForCausalLM.from_pretrained(a.source, dtype=torch.bfloat16).cuda().eval()
@@ -95,7 +110,8 @@ def main():
         fmt, *opts = name.split("+")
         pipe = "pipelined" in opts
         cache = next((float(o[5:]) * bf16_bytes / 1e9 for o in opts if o.startswith("cache")), 0.0)
-        kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts}
+        kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts,
+              "kernel": 2 if "v2" in opts else 3}
         if a.only and not any(o in name for o in a.only) or (fmt == "df11" and not a.df11):
             continue
         torch.cuda.reset_peak_memory_stats()
