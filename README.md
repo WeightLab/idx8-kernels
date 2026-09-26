@@ -138,6 +138,13 @@ drop-in index for files df11pack writes. It replaces only the index, which is
 the top mantissa bits for inference (0, 1 or 3). What is measured here is its cost
 on this index and kernel.
 
+## How this was made
+
+Written with Claude Code (Anthropic), under the author's direction. Claude Code
+wrote most of the code, the CUDA kernels and the documentation and ran the tests and measurements; the author chose
+what to build and measure, and decided what to publish. Every commit carries a
+`Co-Authored-By` trailer, so who did what can be checked in the git history.
+
 ## Reproduce
 
 - CPU reference (no GPU): `IDX8_DIR=... SOURCE_DIR=... python -m unittest -v`.
