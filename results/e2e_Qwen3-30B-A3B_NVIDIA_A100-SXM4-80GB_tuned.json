@@ -1,0 +1,48 @@
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "source": "/workspace/src30",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 216.0082422196865,
+   "ms_per_token": 67.33757811121818,
+   "gpu_peak_GB": 61.213474304,
+   "weights_GB": 61.064245248,
+   "same_tokens": true,
+   "tokens_per_s": 14.8505489512609,
+   "slowdown_vs_bf16": 1.0
+  },
+  "idx8": {
+   "prefill_ms": 428.94460912793875,
+   "ms_per_token": 81.01691018174013,
+   "gpu_peak_GB": 2.080079872,
+   "compressed_GB": 41.015428608,
+   "cached_units": 0,
+   "total_GB": 43.09550848,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "experts_impl": "grouped_mm",
+   "experts": {},
+   "first_divergence": null,
+   "tokens_per_s": 12.343102171593104,
+   "slowdown_vs_bf16": 1.2031455905338393
+  },
+  "idx8+pipelined": {
+   "prefill_ms": 427.71069053560495,
+   "ms_per_token": 79.82116116313485,
+   "gpu_peak_GB": 2.088599552,
+   "compressed_GB": 41.015428608,
+   "cached_units": 0,
+   "total_GB": 43.10402816,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "experts_impl": "grouped_mm",
+   "experts": {},
+   "first_divergence": null,
+   "tokens_per_s": 12.528006175658678,
+   "slowdown_vs_bf16": 1.1853880611996195
+  }
+ }
+}

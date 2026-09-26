@@ -99,7 +99,10 @@ extern "C" __global__ void decode_idx8(
         if (g < n_elements) out[g] = s_out[(k / block) * stride + (k % block)];
     }
 }
-extern "C" __global__ void decode_idx8_v2(
+// The v2 kernel's body, for thread block `bx`, over blocks b0 .. n_blocks-1 (b0 a
+// multiple of 32, so warps stay aligned to superblocks). Element g goes to
+// out_a[g - out0] below `split`, else to out_b[g - split].
+__device__ __forceinline__ void idx8_v2_body(
     const u8*  __restrict__ luts, int n_luts,
     const u32* __restrict__ words,
     const u8*  __restrict__ sign_mantissa,
@@ -108,7 +111,8 @@ extern "C" __global__ void decode_idx8_v2(
     const u32* __restrict__ esc_blocks,
     const u32* __restrict__ esc_lens, int n_esc,
     int minlen, int block, int n_blocks, i64 n_elements,
-    u16* __restrict__ out)
+    u16* __restrict__ out_a, i64 split, u16* __restrict__ out_b, int bx,
+    i64 b0, i64 out0)
 {
     extern __shared__ u8 smem[];
     const int lut_bytes = n_luts * 256;
@@ -117,7 +121,7 @@ extern "C" __global__ void decode_idx8_v2(
     const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
     for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
 
-    const int b = blockIdx.x * T + tid;
+    const i64 b = b0 + (i64)bx * T + tid;
     int len = 0;
     if (b < n_blocks) {
         u32 code = lengths[b];
@@ -161,16 +165,73 @@ extern "C" __global__ void decode_idx8_v2(
     }
     __syncthreads();
 
-    const i64 base = (i64)blockIdx.x * T * block;
+    const i64 base = (b0 + (i64)bx * T) * block;
     const int total = T * block;
     for (int k = tid; k < total; k += T) {
         const i64 g = base + k;
         if (g < n_elements) {
             const u8 sm = sign_mantissa[g];                // coalesced
             const u8 e = s_exp[(k / block) * stride + (k % block)];
-            out[g] = (u16)(((u32)(sm & 0x80) << 8) | ((u32)e << 7) | (u32)(sm & 0x7F));
+            const u16 v = (u16)(((u32)(sm & 0x80) << 8) | ((u32)e << 7) | (u32)(sm & 0x7F));
+            if (g < split) out_a[g - out0] = v; else out_b[g - split] = v;
         }
     }
+}
+
+extern "C" __global__ void decode_idx8_v2(
+    const u8*  __restrict__ luts, int n_luts,
+    const u32* __restrict__ words,
+    const u8*  __restrict__ sign_mantissa,
+    const u8*  __restrict__ lengths,
+    const u32* __restrict__ superblocks,
+    const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc,
+    int minlen, int block, int n_blocks, i64 n_elements,
+    u16* __restrict__ out)
+{
+    idx8_v2_body(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
+                 esc_lens, n_esc, minlen, block, n_blocks, n_elements,
+                 out, n_elements, out, blockIdx.x, 0, 0);
+}
+
+// Several units in one launch, chosen on the GPU: blockIdx.y picks sel[y], a row
+// of `table` (MULTI_FIELDS: seven pointers, then n_luts, n_esc, minlen, n_blocks,
+// n). Unit u writes its first `split` elements to out_a + u * stride_a and the
+// rest to out_b + u * stride_b. `sel` can be a router's top-k output, so no host
+// round trip is needed; a unit listed twice is written twice, with equal values.
+extern "C" __global__ void decode_idx8_multi(
+    const i64* __restrict__ table, const i64* __restrict__ sel, int block,
+    u16* __restrict__ out_a, i64 stride_a, i64 split,
+    u16* __restrict__ out_b, i64 stride_b)
+{
+    const i64 u = sel[blockIdx.y];
+    const i64* r = table + u * 12;
+    const int n_blocks = (int)r[10];
+    if ((i64)blockIdx.x * blockDim.x >= n_blocks) return;   // uniform per block
+    idx8_v2_body((const u8*)r[0], (int)r[7], (const u32*)r[1], (const u8*)r[2],
+                 (const u8*)r[3], (const u32*)r[4], (const u32*)r[5], (const u32*)r[6],
+                 (int)r[8], (int)r[9], block, n_blocks, r[11],
+                 out_a + u * stride_a, split, out_b + u * stride_b, blockIdx.x, 0, 0);
+}
+
+// Rows of a matrix unit (an embedding): blockIdx.y decodes row ids[y], of
+// row_blocks idx8 blocks (a multiple of 32), into out + y * row_blocks * block.
+extern "C" __global__ void decode_idx8_rows(
+    const u8*  __restrict__ luts, int n_luts,
+    const u32* __restrict__ words,
+    const u8*  __restrict__ sign_mantissa,
+    const u8*  __restrict__ lengths,
+    const u32* __restrict__ superblocks,
+    const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc,
+    int minlen, int block, const i64* __restrict__ ids, int row_blocks,
+    u16* __restrict__ out)
+{
+    const i64 b0 = ids[blockIdx.y] * row_blocks;
+    const i64 row = (i64)row_blocks * block;
+    idx8_v2_body(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
+                 esc_lens, n_esc, minlen, block, (int)(b0 + row_blocks), (b0 + row_blocks) * block,
+                 out + blockIdx.y * row, (i64)1 << 62, out, blockIdx.x, b0, b0 * block);
 }
 // v3: idx8 + 4-bit mantissa. Decode as v2; the write-out reads a sign bitmap
 // (bit 7-(g&7) of signs[g>>3]) and 4-bit nibbles (high half of nibbles[g>>1]
@@ -308,6 +369,17 @@ class Idx8Unit:
         self.shared = ((self.n_luts * 256 + 15) & ~15) + self.THREADS * stage
         self.name = "decode_idx8" if version == 1 else "decode_idx8_v2"
 
+    def decode_rows(self, ids, n_ids, row_len, out, stream=None):
+        """Decode rows ids[0..n_ids) (device int64 address) of a [rows, row_len]
+        unit into out (device address), row after row."""
+        rb = row_len // self.block
+        assert rb * self.block == row_len and rb % 32 == 0 and self.version == 2
+        _launch(idx8_kernel("decode_idx8_rows"), (math.ceil(rb / self.THREADS), n_ids), (self.THREADS,),
+                (self.luts, np.int32(self.n_luts), self.words, self.sm, self.lengths,
+                 self.superblocks, self.esc_blocks, self.esc_lens, np.int32(self.n_esc),
+                 np.int32(self.minlen), np.int32(self.block), np.uint64(ids), np.int32(rb),
+                 np.uint64(out)), self.shared, stream)
+
     def decode(self, out=None, stream=None):
         o = _target(self, out)
         _launch(idx8_kernel(self.name), self.grid, (self.THREADS,),
@@ -316,6 +388,30 @@ class Idx8Unit:
                  np.int32(self.minlen), np.int32(self.block), np.int32(self.n_blocks),
                  np.int64(self.n), o), self.shared, stream)
         return o
+
+
+class Idx8Multi:
+    """Decode several idx8 units of equal size in one launch (decode_idx8_multi),
+    the units picked by a device array of indices."""
+    THREADS = 256
+
+    def __init__(self, units):
+        assert len({u.n_blocks for u in units}) == 1 and len({u.block for u in units}) == 1
+        rows = [[u.luts.data.ptr, u.words.data.ptr, u.sm.data.ptr, u.lengths.data.ptr,
+                 u.superblocks.data.ptr, u.esc_blocks.data.ptr, u.esc_lens.data.ptr,
+                 u.n_luts, u.n_esc, u.minlen, u.n_blocks, u.n] for u in units]
+        self.units = units                      # keeps the pointed-to arrays alive
+        self.table = cp.asarray(np.array(rows, dtype=np.int64))
+        self.block, self.n, self.n_blocks = units[0].block, units[0].n, units[0].n_blocks
+        self.shared = ((max(u.n_luts for u in units) * 256 + 15) & ~15) + self.THREADS * (self.block + 1)
+
+    def decode(self, sel_ptr, n_sel, out_a, stride_a, split, out_b, stride_b, stream=None):
+        """sel_ptr: device address of n_sel int64 unit indices; outputs as addresses."""
+        grid = (math.ceil(self.n_blocks / self.THREADS), n_sel)
+        _launch(idx8_kernel("decode_idx8_multi"), grid, (self.THREADS,),
+                (self.table, np.uint64(sel_ptr), np.int32(self.block), np.uint64(out_a),
+                 np.int64(stride_a), np.int64(split), np.uint64(out_b), np.int64(stride_b)),
+                self.shared, stream)
 
 
 class Idx8M4Unit(Idx8Unit):

@@ -79,20 +79,21 @@ with the weights compressed on the GPU and each unit decompressed just before us
 | idx8, pipelined, 4.1 GB decompressed cache | 79.4 | 8.3 + 7.5 GB |
 | idx8, pipelined, 8.2 GB decompressed cache | 67.4 | 5.7 + 11.3 GB |
 
-Why pipelining barely helps (`diag.py`, profiler timeline of one step,
+Why pipelining barely helps here (`diag.py`, profiler timeline of one step,
 `results/diag.json`): decompression and compute do overlap completely, but the
-decode kernels then take 91 ms instead of 59. Both halves are limited by memory
-bandwidth. Per token, this design moves 11.1 GB of compressed weights in, 16.4 GB
-of BF16 out, and the same 16.4 GB back into the matmuls: 44 GB, at 560-600 GB/s
-measured on this A40, **73-78 ms**. That is the floor for decompress-then-matmul,
-however well it is pipelined; BF16 needs only 16.4 GB. The decode kernel alone
-already runs at 466 GB/s, about 80% of that bandwidth.
+decode kernels then take 91 ms instead of 59, so the two compete for the GPU. We
+first read this as a memory-bandwidth limit (per token: 11.1 GB in, 16.4 GB of
+BF16 out and read back, 44 GB at the 560-600 GB/s measured on this A40, a floor of
+73-78 ms). Result 5 corrects that: on an A100, with 3× the bandwidth, the decode
+kernel takes about as long as here, so it is limited by computation, not memory.
+The two halves compete for the SMs.
 
 A cache trades memory for speed almost linearly. Past about a quarter of the model
 it uses more memory than BF16, so it only pays up to there.
 
-The only way under the floor is not to write the BF16 weights at all: decompress
-inside the matmul, reading 11.1 GB per token instead of 16.4.
+The bandwidth floor still holds once the kernel is fast enough: past it, the only
+way down is not to write the BF16 weights at all, and decompress inside the
+matmul, reading 11.1 GB per token instead of 16.4.
 
 ## Result 4: mixture of experts, only the routed experts decompressed
 
@@ -124,6 +125,39 @@ eager loops are bound by launches and host synchronisation, not by decompression
 Beating it needs the runtime to feed grouped_mm too: decompress the routed experts
 without a host round trip and run them as one grouped matmul.
 Predictions made before the run, and how they fared: `results/PREDICTIONS_qwen3-30b-a3b.md`.
+
+## Result 5: kernel work, measured on an A100 SXM 80 GB
+
+Two new kernels (`kernels.py`), each checked at load time against the existing one:
+
+- `decode_idx8_rows`: decodes only the embedding rows of the tokens in the batch.
+  idx8 can start at any row, since a row is a whole number of superblocks.
+- `decode_idx8_multi`: decodes several units in one launch, picked by indices
+  that stay on the GPU. For a MoE layer the indices are the router's top-k, and
+  the experts land in transformers' own layout, so its default `grouped_mm`
+  forward runs unchanged, with no host round trip.
+
+| model | configuration | ms/token | vs BF16 | GPU memory |
+|---|---|---|---|---|
+| Qwen3-8B | BF16 (control) | 39.3 | 1.00× | 16.5 GB |
+| | idx8, whole embedding decoded | 76.0 | 1.93× | 14.5 GB |
+| | idx8, embedding rows only | 71.9 | 1.83× | 13.2 GB |
+| | idx8, rows, pipelined | **63.2** | **1.61×** | 13.2 GB |
+| Qwen3-30B-A3B | BF16, default `grouped_mm` (control) | 67.3 | 1.00× | 61.2 GB |
+| | idx8, routed experts, one launch per layer | 81.0 | 1.20× | 43.1 GB |
+| | the same, pipelined | **79.8** | **1.19×** | 43.1 GB |
+
+Every configuration produced exactly the control's tokens. The MoE was 3.3× slower
+than this control with the per-expert loop (Result 4); now it is 1.19×.
+Pipelining helps on the A100 (12% on the 8B), where BF16 is bound by Python
+overhead and leaves the GPU idle part of each step.
+
+Where the time goes (profiler, one step): the 8B's decode kernels take 52.6 ms
+for 7.9 B weights, about 500 GB/s of traffic, a quarter of what the A100 can move;
+on the A40, with a third of the bandwidth, they took 59 ms. The kernel is bound by
+computation, so the next gain is in the kernel itself, not in scheduling around it.
+On the MoE, a step spends 15.2 ms in the 48 expert launches and 11.3 ms decoding
+attention and the LM head, against about 23 ms of compute.
 
 ## Related work (checked 2026-09-25)
 

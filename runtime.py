@@ -12,10 +12,17 @@ Two options on top, to measure what they buy:
 Formats: "df11" (official kernel) and "idx8" (this repo's v2 kernel).
 
 Mixture-of-experts models (Qwen3-MoE, compressed with arch/qwen3-moe.toml: one unit
-per expert) decompress only the experts the router picks. Their cache_gb is an LRU
-cache of decompressed experts, on top of the compressed ones. The expert forward is
-transformers' "eager" one with the weights fetched per expert, so it computes
-exactly what the eager BF16 model computes.
+per expert) decompress only the experts the router picks, in one of two ways:
+
+- experts="grouped" (idx8 only): one kernel launch per layer decodes the routed
+  experts, read from the router's output on the GPU, into a layer-sized buffer in
+  transformers' layout; transformers' own grouped_mm forward then runs unchanged.
+  No host round trip. The prefill, which routes to every expert, decodes all.
+- experts="loop": transformers' "eager" loop with the weights fetched per expert;
+  cache_gb is then an LRU cache of decompressed experts.
+
+Either way the model computes exactly what BF16 with the same experts
+implementation computes.
 """
 from collections import OrderedDict
 
@@ -28,7 +35,7 @@ import numpy as np
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM
 
-from kernels import Df11Unit, Idx8Unit
+from kernels import Df11Unit, Idx8Multi, Idx8Unit
 from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
@@ -46,8 +53,10 @@ def _cupy_u16(t):
 
 
 class CompressedModel:
-    def __init__(self, source, packed, fmt, pipeline=False, cache_gb=0.0, device="cuda"):
-        self.fmt, self.pipeline = fmt, pipeline
+    def __init__(self, source, packed, fmt, pipeline=False, cache_gb=0.0, device="cuda", experts="grouped",
+                 embed_rows=True):
+        self.fmt, self.pipeline, self.experts_mode = fmt, pipeline, experts
+        self.embed_rows = embed_rows and fmt == "idx8"
         cfg = AutoConfig.from_pretrained(source)
         with torch.device("meta"):
             model = AutoModelForCausalLM.from_config(cfg, dtype=torch.bfloat16)
@@ -79,8 +88,8 @@ class CompressedModel:
                 if fmt == "idx8" else Df11Unit(t)
         self.moe = getattr(cfg, "num_experts", 0) > 0
         layer_unit = "model.layers.{}.self_attn" if self.moe else "model.layers.{}"
-        order = ["model.embed_tokens"] + [layer_unit.format(i) for i in range(cfg.num_hidden_layers)] \
-            + ["lm_head"]
+        order = ([] if self.embed_rows else ["model.embed_tokens"]) \
+            + [layer_unit.format(i) for i in range(cfg.num_hidden_layers)] + ["lm_head"]
         self.units = []                         # (name, [(module, shape)], decoder, n)
         for u in order:
             mods = self._modules(model, u)
@@ -90,6 +99,9 @@ class CompressedModel:
             dec = decoder(u)
             self.units.append((u, list(zip(mods, shapes)), dec, dec.n))
         done = [u for u, *_ in self.units]
+        if self.embed_rows:
+            self._init_embed_rows(model.model.embed_tokens, decoder("model.embed_tokens"), device)
+            done.append("model.embed_tokens")
         if self.moe:
             self._init_experts(model, cfg, decoder, cache_gb, device)
             done += [f"model.layers.{i}.mlp.experts" for i in range(cfg.num_hidden_layers)]
@@ -117,14 +129,15 @@ class CompressedModel:
         # Working buffers: two per size class (layers; embedding/LM head).
         big = max(n for u, *_, n in self.units if not u.startswith("model.layers."))
         layer = max((n for u, *_, n in self.units if u.startswith("model.layers.")), default=0)
-        self.buffers = {"big": [torch.empty(big, dtype=torch.bfloat16, device=device) for _ in range(2)],
-                        "layer": [torch.empty(layer, dtype=torch.bfloat16, device=device) for _ in range(2)]}
         self.slot = {}                          # unit -> (class, index)
         counts = {"big": 0, "layer": 0}
         for u, *_ in self.units:
             c = "layer" if u.startswith("model.layers.") else "big"
             self.slot[u] = (c, counts[c] % 2)
             counts[c] += 1
+        self.buffers = {c: [torch.empty(size, dtype=torch.bfloat16, device=device)
+                            for _ in range(min(2, counts[c]))]
+                        for c, size in (("big", big), ("layer", layer))}
 
         lo, hi = torch.cuda.Stream.priority_range() if hasattr(torch.cuda.Stream, "priority_range") else (0, -1)
         self.stream = torch.cuda.Stream(device=device, priority=lo)          # decoding
@@ -145,24 +158,95 @@ class CompressedModel:
         m = model.get_submodule(unit)
         return [m.get_submodule(a) for a in (ATTN if unit.endswith("self_attn") else ATTRS)]
 
+    def _init_embed_rows(self, emb, dec, device):
+        """The embedding decodes only the rows of the tokens it is asked for."""
+        V, H = emb.weight.shape
+        del emb.weight
+        emb.weight = torch.empty(V, H, dtype=torch.bfloat16, device="meta")   # shape and dtype only
+        self.embed_dec = dec
+
+        def forward(input_ids):
+            ids = input_ids.reshape(-1).contiguous()
+            out = torch.empty(ids.numel(), H, dtype=torch.bfloat16, device=ids.device)
+            s = torch.cuda.current_stream()
+            dec.decode_rows(ids.data_ptr(), ids.numel(), H, out.data_ptr(),
+                            stream=cp.cuda.ExternalStream(s.cuda_stream))
+            return out.view(*input_ids.shape, H)
+        emb.forward = forward
+
+        # Check against a full decode, once: first, last and a middle row.
+        ids = torch.tensor([0, V // 2 + 1, V - 1], dtype=torch.int64, device=device)
+        full = torch.empty(V * H, dtype=torch.bfloat16, device=device)
+        dec.decode(out=_cupy_u16(full))
+        rows = forward(ids)
+        torch.cuda.synchronize()
+        assert torch.equal(rows.view(torch.int16), full.view(V, H)[ids].view(torch.int16)), "row decode differs"
+        del full
+
     # --- mixture of experts -------------------------------------------------
 
     def _init_experts(self, model, cfg, decoder, cache_gb, device):
         E, H, I = cfg.num_experts, cfg.hidden_size, cfg.moe_intermediate_size
         self.expert_shapes = ((2 * I, H), (H, I))   # gate and up stacked, as transformers does
         self.experts = {}                           # (layer, expert) -> decoder
+        grouped = self.experts_mode == "grouped"
+        assert not grouped or self.fmt == "idx8", "grouped experts need the idx8 multi kernel"
+        if grouped:
+            self.gate_up = torch.empty(E, 2 * I, H, dtype=torch.bfloat16, device=device)
+            self.down = torch.empty(E, H, I, dtype=torch.bfloat16, device=device)
+            self.all_experts = torch.arange(E, dtype=torch.int64, device=device)
+            self.multi = []
         for i in range(cfg.num_hidden_layers):
             mod = model.get_submodule(f"model.layers.{i}.mlp.experts")
             del mod.gate_up_proj, mod.down_proj
-            mod.forward = self._experts_forward(i, mod)
             for e in range(E):
                 self.experts[i, e] = decoder(f"model.layers.{i}.mlp.experts.{e}")
+            if grouped:
+                mod.gate_up_proj, mod.down_proj = self.gate_up, self.down
+                self.multi.append(Idx8Multi([self.experts[i, e] for e in range(E)]))
+                mod.register_forward_pre_hook(self._grouped_hook(i, cfg.num_experts_per_tok))
+            else:
+                mod.forward = self._experts_forward(i, mod)
+        self.expert_stats = {}
+        if grouped:
+            self._check_multi()
+            return
         n = 3 * I * H
         slots = max(2, int(cache_gb * 1e9 // (n * 2)))
         self.pool = torch.empty(slots, n, dtype=torch.bfloat16, device=device)
         self.lru = OrderedDict()                    # (layer, expert) -> slot, oldest first
         self.free_slots = list(range(slots))
         self.expert_stats = {"hits": 0, "misses": 0, "slots": slots}
+
+    def _decode_routed(self, layer, sel, n_sel):
+        E, n2 = self.gate_up.shape[0], self.gate_up[0].numel()
+        s = torch.cuda.current_stream()
+        self.multi[layer].decode(sel.data_ptr(), n_sel, self.gate_up.data_ptr(), n2, n2,
+                                 self.down.data_ptr(), self.down[0].numel(),
+                                 stream=cp.cuda.ExternalStream(s.cuda_stream))
+
+    def _grouped_hook(self, layer, top_k):
+        E = self.gate_up.shape[0]
+
+        def hook(module, args):
+            top_k_index = args[1]
+            if top_k_index.shape[0] * top_k >= E:          # prefill: every expert is likely used
+                self._decode_routed(layer, self.all_experts, E)
+            else:
+                sel = top_k_index.reshape(-1).contiguous()
+                self._decode_routed(layer, sel, sel.numel())
+        return hook
+
+    def _check_multi(self):
+        """The multi kernel against the single-unit one, on the first layer."""
+        self._decode_routed(0, self.all_experts, self.all_experts.numel())
+        ref = torch.empty(self.gate_up[0].numel() + self.down[0].numel(), dtype=torch.bfloat16,
+                          device=self.gate_up.device)
+        for e in (0, self.gate_up.shape[0] - 1):
+            self.experts[0, e].decode(out=_cupy_u16(ref))
+            torch.cuda.synchronize()
+            got = torch.cat([self.gate_up[e].reshape(-1), self.down[e].reshape(-1)])
+            assert torch.equal(got.view(torch.int16), ref.view(torch.int16)), f"multi kernel differs, expert {e}"
 
     def _expert(self, layer, e):
         key = (layer, e)

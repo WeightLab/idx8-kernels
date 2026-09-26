@@ -1,0 +1,35 @@
+{
+ "all cached (compute only)": {
+  "step_ms": 147.35380094498396,
+  "span_ms": 189.912314,
+  "decode_busy_ms": 30.752409999999966,
+  "compute_busy_ms": 23.21875099999918,
+  "overlap_ms": 4.0266659999997065,
+  "gpu_idle_ms": 139.96781900000056,
+  "decode_kernels": 98,
+  "compute_kernels": 4724,
+  "streams": []
+ },
+ "sync": {
+  "step_ms": 175.34096911549568,
+  "span_ms": 188.77389,
+  "decode_busy_ms": 28.91237500000006,
+  "compute_busy_ms": 21.887424999999833,
+  "overlap_ms": 0.0,
+  "gpu_idle_ms": 137.97409000000007,
+  "decode_kernels": 97,
+  "compute_kernels": 4723,
+  "streams": []
+ },
+ "pipelined": {
+  "step_ms": 173.1547573581338,
+  "span_ms": 186.678212,
+  "decode_busy_ms": 30.77044299999993,
+  "compute_busy_ms": 23.308460999999983,
+  "overlap_ms": 4.0863119999999835,
+  "gpu_idle_ms": 136.68562000000006,
+  "decode_kernels": 97,
+  "compute_kernels": 4721,
+  "streams": []
+ }
+}

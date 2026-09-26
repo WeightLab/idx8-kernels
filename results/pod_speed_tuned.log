@@ -1,0 +1,55 @@
+[06:42:11] gpu: NVIDIA A100-SXM4-80GB, 81920 MiB, disk 200G free
+torch 2.9.1+cu128
+[06:42:59] Qwen3-8B
+  wrote 39 -> /workspace/out/idx8_8b
+bf16 {"prefill_ms": 51.79231893271208, "ms_per_token": 39.34148130718413, "gpu_peak_GB": 16.522421248, "weights_GB": 16.38147072, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+fullembed {"prefill_ms": 109.18892361223698, "ms_per_token": 75.98993131582897, "gpu_peak_GB": 3.402637824, "compressed_GB": 11.08257024, "cached_units": 0, "total_GB": 14.485208064000002, "same_tokens": true, "cache_GB": 0.0, "experts_impl": null, "first_divergence": null}
+idx8 {"prefill_ms": 104.83288206160069, "ms_per_token": 71.90939574319077, "gpu_peak_GB": 2.156929536, "compressed_GB": 11.08257024, "cached_units": 0, "total_GB": 13.239499776, "same_tokens": true, "cache_GB": 0.0, "experts_impl": null, "first_divergence": null}
+idx8+pipelined {"prefill_ms": 100.69208964705467, "ms_per_token": 63.18939932600015, "gpu_peak_GB": 2.165449216, "compressed_GB": 11.08257024, "cached_units": 0, "total_GB": 13.248019456000002, "same_tokens": true, "cache_GB": 0.0, "experts_impl": null, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 39.34,
+  "x": 1.0,
+  "same": true
+ },
+ "idx8+fullembed": {
+  "ms_per_token": 75.99,
+  "x": 1.93,
+  "same": true
+ },
+ "idx8": {
+  "ms_per_token": 71.91,
+  "x": 1.83,
+  "same": true
+ },
+ "idx8+pipelined": {
+  "ms_per_token": 63.19,
+  "x": 1.61,
+  "same": true
+ }
+}
+[06:46:19] Qwen3-30B-A3B
+  wrote 6195 -> /workspace/out/idx8_30b
+bf16 {"prefill_ms": 216.0082422196865, "ms_per_token": 67.33757811121818, "gpu_peak_GB": 61.213474304, "weights_GB": 61.064245248, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8 {"prefill_ms": 428.94460912793875, "ms_per_token": 81.01691018174013, "gpu_peak_GB": 2.080079872, "compressed_GB": 41.015428608, "cached_units": 0, "total_GB": 43.09550848, "same_tokens": true, "cache_GB": 0.0, "experts_impl": "grouped_mm", "experts": {}, "first_divergence": null}
+idx8+pipelined {"prefill_ms": 427.71069053560495, "ms_per_token": 79.82116116313485, "gpu_peak_GB": 2.088599552, "compressed_GB": 41.015428608, "cached_units": 0, "total_GB": 43.10402816, "same_tokens": true, "cache_GB": 0.0, "experts_impl": "grouped_mm", "experts": {}, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 67.34,
+  "x": 1.0,
+  "same": true
+ },
+ "idx8": {
+  "ms_per_token": 81.02,
+  "x": 1.2,
+  "same": true
+ },
+ "idx8+pipelined": {
+  "ms_per_token": 79.82,
+  "x": 1.19,
+  "same": true
+ }
+}
+[06:54:20] ALL DONE

@@ -52,8 +52,10 @@ def main():
     ap.add_argument("--new", type=int, default=128)
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--cache-gb", type=float, nargs="*", default=[0.25, 0.5],
-                    help="cache budgets, as fractions of the BF16 weight size")
+                    help="default configs' cache budgets, as fractions of the BF16 weight size")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--configs", nargs="*", help='e.g. idx8 idx8+pipelined idx8+pipelined+cache0.25 '
+                    'idx8+fullembed (decode the whole embedding) idx8+loop (MoE: eager expert loop)')
     ap.add_argument("--only", nargs="*", help="run only configs whose name contains one of these")
     ap.add_argument("--experts-impl", help="transformers experts implementation for the control (MoE)")
     ap.add_argument("--also-default", action="store_true",
@@ -87,20 +89,24 @@ def main():
         del ref
         free()
 
-    configs = [("df11", False, 0.0), ("idx8", False, 0.0), ("df11", True, 0.0), ("idx8", True, 0.0)]
-    configs += [("idx8", True, f * bf16_bytes / 1e9) for f in a.cache_gb]
-    for fmt, pipe, cache in configs:
-        name = f"{fmt}{' pipelined' if pipe else ''}{f' cache {cache:.1f}GB' if cache else ''}"
+    configs = a.configs or (["df11", "idx8", "df11+pipelined", "idx8+pipelined"]
+                            + [f"idx8+pipelined+cache{f}" for f in a.cache_gb])
+    for name in configs:
+        fmt, *opts = name.split("+")
+        pipe = "pipelined" in opts
+        cache = next((float(o[5:]) * bf16_bytes / 1e9 for o in opts if o.startswith("cache")), 0.0)
+        kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts}
         if a.only and not any(o in name for o in a.only) or (fmt == "df11" and not a.df11):
             continue
         torch.cuda.reset_peak_memory_stats()
-        cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe, cache_gb=cache)
+        cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe, cache_gb=cache, **kw)
         r = measure(cm.model, ids, a.new, a.repeat, cm.compute_stream if pipe else None)
         toks = r.pop("tokens")
         rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
                       "compressed_GB": cm.compressed_bytes() / 1e9, "cached_units": len(cm.cached),
                       "total_GB": torch.cuda.max_memory_allocated() / 1e9 + cm.compressed_bytes() / 1e9,
-                      "same_tokens": toks == reference,
+                      "same_tokens": toks == reference, "cache_GB": cache,
+                      "experts_impl": cm.model.config._experts_implementation if cm.moe else None,
                       **({"experts": dict(cm.expert_stats)} if cm.moe else {}),
                       "first_divergence": next((i for i, (x, y) in enumerate(zip(toks, reference)) if x != y), None)}
         print(name, json.dumps(rows[name]), flush=True)
