@@ -8,7 +8,9 @@
 # 2. e2e.py, Qwen3-8B and Qwen3-30B-A3B: the eager runtime with v3 and v4, then the
 #    CUDA-graph loop (measure_graph) for BF16 and idx8, tokens checked.
 set -uo pipefail
-W=${W:-/workspace}   # models and venv; W=/dev/shm/w when /workspace is a network volume
+W=${W:-/workspace}   # models; W=/dev/shm/w when /workspace is a network volume
+X=${X:-$W}           # venv and df11pack binary (not /dev/shm: mounted noexec on RunPod)
+mkdir -p $W $X
 R=results/v4
 mkdir -p $R
 GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '_')
@@ -22,18 +24,18 @@ nvidia-smi -q > $R/nvidia_smi_q.txt 2>&1
 # Clocks, temperature and power during the whole run, every 2 s (norm 1.4).
 nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,temperature.gpu,power.draw,utilization.gpu \
     --format=csv -l 2 > $R/gpu_monitor.csv 2>&1 &
-[ -x $W/venv/bin/python ] || python3 -m venv --system-site-packages $W/venv
-$W/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub accelerate 'transformers==5.17.0' 2>&1 | tail -1
-$W/venv/bin/pip install -q "dfloat11==0.5.0" --no-deps 2>&1 | tail -1   # decode.ptx for bench.py
-PY=$W/venv/bin/python
+[ -x $X/venv/bin/python ] || python3 -m venv --system-site-packages $X/venv
+$X/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub accelerate 'transformers==5.17.0' 2>&1 | tail -1
+$X/venv/bin/pip install -q "dfloat11==0.5.0" --no-deps 2>&1 | tail -1   # decode.ptx for bench.py
+PY=$X/venv/bin/python
 $PY -c "import cupy, torch; cupy.zeros(1); assert torch.cuda.is_available(); print('torch', torch.__version__, 'cupy', cupy.__version__)" \
     | tee -a "$LOG" || die "cupy/torch"
-$W/venv/bin/pip freeze > $R/pip_freeze.txt
+$X/venv/bin/pip freeze > $R/pip_freeze.txt
 # The released binary, as in run_speed.sh.
-BIN=$W/bin/df11pack
-[ -x $BIN ] || { mkdir -p $W/bin && curl -sSfL https://github.com/ArnauFerma/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz \
-    | tar xz -C $W/bin --strip-components=1 --wildcards '*/df11pack' 2>/dev/null || tar -C $W/bin -xzf <(curl -sSfL https://github.com/ArnauFerma/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz); }
-[ -x $BIN ] || BIN=$(find $W/bin -name df11pack -type f | head -1)
+BIN=$X/bin/df11pack
+[ -x $BIN ] || { mkdir -p $X/bin && curl -sSfL https://github.com/ArnauFerma/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz \
+    | tar xz -C $X/bin --strip-components=1 --wildcards '*/df11pack' 2>/dev/null || tar -C $X/bin -xzf <(curl -sSfL https://github.com/ArnauFerma/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz); }
+[ -x $BIN ] || BIN=$(find $X/bin -name df11pack -type f | head -1)
 [ -x "$BIN" ] || die "df11pack binary"
 log "df11pack: $($BIN --version)"
 
