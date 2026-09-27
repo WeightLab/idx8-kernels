@@ -30,3 +30,13 @@ predictions above stand. The speed ones, for the A40:
   the A100's, so about the A100's 29 ms; about 1.2x cuBLAS.
 - End to end, CUDA graph: BF16 27 ms/token; idx8 v4 pipelined 55; idx8 v4 fused
   34 (1.25x BF16).
+
+## Added 2026-09-27 08:58 UTC, before the first run of fused variant 3 (same A40 pod)
+
+Written after the first run on this pod (variant 2: 33.6 ms against cuBLAS 29.5 ms;
+end to end 38.5 against BF16 34.3 ms/token, graph) and before any run of variant 3.
+
+- Variant 3 is correct by the same checks (all within 2^-8, same on rerun, mutant caught).
+- Variant 3: 27 ms (range 22-33) on the 36 layers + LM head: three CUDA blocks per
+  SM instead of one, if the staging rows were what limited occupancy.
+- End to end, graph, variant 3: 33 ms/token, within 5% of BF16's graph run.
