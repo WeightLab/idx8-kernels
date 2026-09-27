@@ -24,7 +24,7 @@ per expert) decompress only the experts the router picks, in one of two ways:
 Either way the model computes exactly what BF16 with the same experts
 implementation computes.
 
-fused=True (idx8, kernel v4, 3 symbols; no pipelining, no cache): a step that feeds
+fused=2 or 3 (the kernel variant; idx8, kernel v4, 3 symbols; no pipelining, no cache): a step that feeds
 one token runs each linear layer as kernels.FusedMatvec2, which decodes the weights
 inside the matvec and never writes them; longer inputs (the prompt) decode the unit
 and use F.linear as before. Its outputs are rounded differently from cuBLAS', so
@@ -170,7 +170,7 @@ class CompressedModel:
                 first = 0
                 for m, (o, k) in mods:
                     assert m.bias is None
-                    self._fuse(m, FusedMatvec2(dec, first, o, k), o, k)
+                    self._fuse(m, FusedMatvec2(dec, first, o, k, variant=int(fused)), o, k)
                     first += o * k // 64
         self.model = model.eval()
 

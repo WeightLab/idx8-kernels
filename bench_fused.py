@@ -6,7 +6,7 @@ fused kernel's largest error, relative to the largest |y|, must stay below 1e-4
 (it accumulates in fp32), and cuBLAS' own error (BF16 output) is shown beside it.
 A deliberately wrong decode (every sign flipped) must fail the same check.
 
---kernel 2 times fused_matvec2_idx8_v4 instead: one launch per matrix, rows summed
+--kernel 2 (or 3, the chunked variant) times fused_matvec2_idx8_v4 instead: one launch per matrix, rows summed
 in a fixed order, BF16 out. Its outputs are also compared, value by value, with the
 float64 result rounded to BF16 and with cuBLAS' BF16 output.
 
@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--source", required=True)
     ap.add_argument("--units", type=int, default=0)
     ap.add_argument("--threads", type=int, default=256, help="kernel 1 only")
-    ap.add_argument("--kernel", type=int, default=1, choices=(1, 2))
+    ap.add_argument("--kernel", type=int, default=1, choices=(1, 2, 3))
     ap.add_argument("--repeat", type=int, default=20)
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
@@ -73,7 +73,7 @@ def main():
         else:
             mats, first = [], 0
             for w in ws:
-                mats.append(FusedMatvec2(g, first, w.shape[0], w.shape[1]))
+                mats.append(FusedMatvec2(g, first, w.shape[0], w.shape[1], variant=a.kernel))
                 first += w.numel() // 64
             yb = torch.empty(ref.numel(), dtype=torch.bfloat16, device="cuda")
             offs = [0]
@@ -89,7 +89,7 @@ def main():
                 for m, w, o in zip(mats, ws, offs):
                     m(xs[w.shape[1]].data_ptr(), yb[o:].data_ptr())
         err = (run() - ref).abs().max().item() / scale
-        if a.kernel == 2:
+        if a.kernel >= 2:
             again = yb.clone()
             run()
             rounded = ref.to(torch.bfloat16)          # float64 -> BF16, round to nearest even
@@ -125,7 +125,7 @@ def main():
                "all_ok": all(r["ok"] for r in rows), "mutant_caught": mutant_caught,
                "fused_ms": tot("fused_ms"), "cublas_matvec_ms": tot("cublas_matvec_ms"),
                "v4_decode_ms": tot("v4_decode_ms")}
-    if a.kernel == 2:
+    if a.kernel >= 2:
         summary["all_same_on_rerun"] = all(r["same_on_rerun"] for r in rows)
         for k in ("frac_equal_to_rounded_ref", "frac_equal_to_cublas", "frac_cublas_equal_to_rounded_ref"):
             summary["min_" + k] = min(r[k] for r in rows)

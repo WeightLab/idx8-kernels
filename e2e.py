@@ -194,7 +194,7 @@ def main():
         kernel = next((int(o[1]) for o in opts if o in ("v2", "v3", "v4", "v4s4")), 3)
         kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts,
               "kernel": kernel, "syms": 4 if "v4s4" in opts else 3, "graph": graph,
-              "fused": "fused" in opts}
+              "fused": 3 if "fused3" in opts else 2 if "fused" in opts else 0}
         if a.only and not any(o in name for o in a.only) or (fmt == "df11" and not a.df11):
             continue
         torch.cuda.reset_peak_memory_stats()
