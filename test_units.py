@@ -7,7 +7,7 @@ import os, unittest
 
 import numpy as np
 
-from units import Dir, decode_block, decode_block_fast, decode_block_multi, fast_lut, multi_lut, idx8_index, load_unit, source_bf16, words_be, IDX8_FIELDS, ESCAPE
+from units import Dir, decode_block, decode_block_fast, decode_block_multi, fast_lut, multi_lut, idx8_index, load_unit, source_bf16, words_be, IDX8_FIELDS
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
          "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]

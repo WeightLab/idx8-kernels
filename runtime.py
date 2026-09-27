@@ -24,6 +24,12 @@ per expert) decompress only the experts the router picks, in one of two ways:
 Either way the model computes exactly what BF16 with the same experts
 implementation computes.
 
+fused=True (idx8, kernel v4, 3 symbols; no pipelining, no cache): a step that feeds
+one token runs each linear layer as kernels.FusedMatvec2, which decodes the weights
+inside the matvec and never writes them; longer inputs (the prompt) decode the unit
+and use F.linear as before. Its outputs are rounded differently from cuBLAS', so
+its tokens may differ from BF16's.
+
 graph=True makes one forward pass capturable as a CUDA graph (e2e.py
 measure_graph): each pass starts from no pending events, the decode stream is
 forked from the model's stream at the first unit, and the last unit does not
@@ -32,15 +38,13 @@ prefetch the next pass's first, so the decode stream is joined again at the end.
 from collections import OrderedDict
 
 import math
-from pathlib import Path
 
 import cupy as cp
 import torch.nn.functional as F
-import numpy as np
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM
 
-from kernels import Df11Unit, Idx8Multi, Idx8Unit
+from kernels import Df11Unit, FusedMatvec2, Idx8Multi, Idx8Unit
 from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
@@ -59,8 +63,11 @@ def _cupy_u16(t):
 
 class CompressedModel:
     def __init__(self, source, packed, fmt, pipeline=False, cache_gb=0.0, device="cuda", experts="grouped",
-                 embed_rows=True, kernel=3, syms=3, graph=False):
+                 embed_rows=True, kernel=3, syms=3, graph=False, fused=False):
         self.fmt, self.pipeline, self.experts_mode, self.graph = fmt, pipeline, experts, graph
+        self.fused = fused
+        assert not fused or (fmt == "idx8" and kernel == 4 and syms == 3 and not pipeline and cache_gb == 0), \
+            "fused needs idx8, kernel v4 with 3 symbols, no pipelining and no cache"
         cfg = AutoConfig.from_pretrained(source)
         # Row decoding starts at a row, so a row must be whole superblocks (32 blocks
         # of 64 weights); otherwise (e.g. Qwen3-14B, hidden size 5,120) decode it all.
@@ -159,6 +166,12 @@ class CompressedModel:
         self.index = {u: i for i, (u, *_) in enumerate(self.units)}
         for i, (u, mods, dec, n) in enumerate(self.units):
             mods[0][0].register_forward_pre_hook(self._hook(i))
+            if fused:
+                first = 0
+                for m, (o, k) in mods:
+                    assert m.bias is None
+                    self._fuse(m, FusedMatvec2(dec, first, o, k), o, k)
+                    first += o * k // 64
         self.model = model.eval()
 
     @staticmethod
@@ -231,7 +244,7 @@ class CompressedModel:
         self.expert_stats = {"hits": 0, "misses": 0, "slots": slots}
 
     def _decode_routed(self, layer, sel, n_sel):
-        E, n2 = self.gate_up.shape[0], self.gate_up[0].numel()
+        n2 = self.gate_up[0].numel()
         s = torch.cuda.current_stream()
         self.multi[layer].decode(sel.data_ptr(), n_sel, self.gate_up.data_ptr(), n2, n2,
                                  self.down.data_ptr(), self.down[0].numel(),
@@ -331,6 +344,20 @@ class CompressedModel:
             ev.record(s)
         self.ready[u] = ev
 
+    @staticmethod
+    def _fuse(mod, fm, out_f, in_f):
+        """One token: fused decode + matvec. More: F.linear on the bound weight."""
+        def forward(x):
+            if x.numel() == in_f:
+                assert x.dtype == torch.bfloat16
+                xc = x.contiguous()
+                out = torch.empty(*x.shape[:-1], out_f, dtype=torch.bfloat16, device=x.device)
+                s = torch.cuda.current_stream()
+                fm(xc.data_ptr(), out.data_ptr(), stream=cp.cuda.ExternalStream(s.cuda_stream))
+                return out
+            return F.linear(x, mod.weight)
+        mod.forward = forward
+
     def _bind(self, i):
         u, mods, dec, n = self.units[i]
         buf, off = self._buffer(u), 0
@@ -341,6 +368,8 @@ class CompressedModel:
 
     def _hook(self, i):
         def hook(module, args):
+            if self.fused and args[0].numel() == args[0].shape[-1]:
+                return                          # one token: the fused matvecs need no decode
             u = self.units[i][0]
             cur = torch.cuda.current_stream()
             first = self.graph and i == 0

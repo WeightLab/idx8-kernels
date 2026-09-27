@@ -127,7 +127,7 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--configs", nargs="*", help='e.g. idx8 idx8+pipelined idx8+pipelined+cache0.25 '
                     'idx8+fullembed (decode the whole embedding) idx8+loop (MoE: eager expert loop) '
-                    'idx8+v2 (kernel v2 instead of v3)')
+                    'idx8+v2 (kernel v2 instead of v3) idx8+v4+fused+graph (fused decode + matvec)')
     ap.add_argument("--only", nargs="*", help="run only configs whose name contains one of these")
     ap.add_argument("--control", type=Path,
                     help="reuse a control saved by an earlier run (its row and tokens), if it exists")
@@ -193,7 +193,8 @@ def main():
         cache = next((float(o[5:]) * bf16_bytes / 1e9 for o in opts if o.startswith("cache")), 0.0)
         kernel = next((int(o[1]) for o in opts if o in ("v2", "v3", "v4", "v4s4")), 3)
         kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts,
-              "kernel": kernel, "syms": 4 if "v4s4" in opts else 3, "graph": graph}
+              "kernel": kernel, "syms": 4 if "v4s4" in opts else 3, "graph": graph,
+              "fused": "fused" in opts}
         if a.only and not any(o in name for o in a.only) or (fmt == "df11" and not a.df11):
             continue
         torch.cuda.reset_peak_memory_stats()
