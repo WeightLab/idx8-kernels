@@ -153,6 +153,7 @@ class CompressedModel:
         lo, hi = torch.cuda.Stream.priority_range() if hasattr(torch.cuda.Stream, "priority_range") else (0, -1)
         self.stream = torch.cuda.Stream(device=device, priority=lo)          # decoding
         self.compute_stream = torch.cuda.Stream(device=device, priority=hi)  # the model
+        self.views = {}                         # slot or cached unit -> cupy view of its buffer
         self.ready = {}                         # unit -> event: decoded into its slot
         self.freed = {}                         # (class, index) -> event: last user done
         self.index = {u: i for i, (u, *_) in enumerate(self.units)}
@@ -307,6 +308,15 @@ class CompressedModel:
         c, k = self.slot[u]
         return self.buffers[c][k]
 
+    def _view(self, u):
+        """The cupy view of u's buffer, made once: exporting a torch tensor through
+        DLPack synchronises streams, which invalidates a CUDA-graph capture, so a
+        captured step must only reuse views made by the eager passes before it."""
+        key = u if u in self.cached else self.slot[u]
+        if key not in self.views:
+            self.views[key] = _cupy_u16(self._buffer(u))
+        return self.views[key]
+
     def _decode(self, i, stream):
         u, mods, dec, n = self.units[i]
         if u in self.cached:
@@ -316,7 +326,7 @@ class CompressedModel:
             stream.wait_event(self.freed[slot])  # previous user of this buffer is done
         with torch.cuda.stream(stream or torch.cuda.current_stream()):
             s = torch.cuda.current_stream()
-            dec.decode(out=_cupy_u16(self._buffer(u)), stream=cp.cuda.ExternalStream(s.cuda_stream))
+            dec.decode(out=self._view(u), stream=cp.cuda.ExternalStream(s.cuda_stream))
             ev = torch.cuda.Event()
             ev.record(s)
         self.ready[u] = ev
