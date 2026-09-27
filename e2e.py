@@ -11,7 +11,8 @@ the default experts implementation.
 Configurations with "graph" (e.g. bf16+graph, idx8+pipelined+graph) run the
 generation loop of measure_graph instead of generate(): a static KV cache and one
 decode step captured as a CUDA graph and replayed per token. Their tokens are
-checked against bf16+graph, which must then run first.
+checked against bf16+graph when it ran first and succeeded, else against the
+eager control; each row names its reference ("compared_with").
 """
 import argparse, gc, json, time
 from pathlib import Path
@@ -230,7 +231,6 @@ def main():
         r, err = None, None
         try:
             if graph:
-                assert graph_ref is not None, "run bf16+graph first: graph tokens are checked against it"
                 r = measure_graph(cm.model, ids, a.new, a.repeat)
             else:
                 r = measure(cm.model, ids, a.new, a.repeat, cm.compute_stream if pipe else None)
@@ -244,11 +244,14 @@ def main():
             save(rows)
             continue
         toks = r.pop("tokens")
-        want = graph_ref if graph else reference
+        # Graph rows are checked against the BF16 graph run; where BF16 cannot be
+        # captured (MoE with grouped_mm), against the eager control, and the row says so.
+        want = graph_ref if graph and graph_ref is not None else reference
+        compared_with = "bf16+graph" if graph and graph_ref is not None else "bf16 (control)"
         rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
                       "compressed_GB": cm.compressed_bytes() / 1e9, "cached_units": len(cm.cached),
                       "total_GB": torch.cuda.max_memory_allocated() / 1e9 + cm.compressed_bytes() / 1e9,
-                      "same_tokens": toks == want, "cache_GB": cache, "kernel": kernel if fmt == "idx8" else None,
+                      "same_tokens": toks == want, "compared_with": compared_with, "cache_GB": cache, "kernel": kernel if fmt == "idx8" else None,
                       "experts_impl": cm.model.config._experts_implementation if cm.moe else None,
                       **({"experts": dict(cm.expert_stats)} if cm.moe else {}),
                       "first_divergence": next((i for i, (x, y) in enumerate(zip(toks, want)) if x != y), None)}

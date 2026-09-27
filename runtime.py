@@ -28,7 +28,10 @@ fused=2 or 3 (the kernel variant; idx8, kernel v4, 3 symbols; no pipelining, no 
 one token runs each linear layer as kernels.FusedMatvec2, which decodes the weights
 inside the matvec and never writes them; longer inputs (the prompt) decode the unit
 and use F.linear as before. Its outputs are rounded differently from cuBLAS', so
-its tokens may differ from BF16's.
+its tokens may differ from BF16's. On a mixture-of-experts model (grouped experts)
+the routed experts of a one-token step run as kernels.FusedMoE, picked on the GPU
+from the router's output; that path never calls transformers' grouped_mm, so the
+step can be captured as a CUDA graph.
 
 graph=True makes one forward pass capturable as a CUDA graph (e2e.py
 measure_graph): each pass starts from no pending events, the decode stream is
@@ -44,7 +47,7 @@ import torch.nn.functional as F
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM
 
-from kernels import Df11Unit, FusedMatvec2, Idx8Multi, Idx8Unit
+from kernels import Df11Unit, FusedMatvec2, FusedMoE, Idx8Multi, Idx8Unit
 from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
@@ -230,11 +233,17 @@ class CompressedModel:
                 mod.gate_up_proj, mod.down_proj = self.gate_up, self.down
                 self.multi.append(Idx8Multi([self.experts[i, e] for e in range(E)]))
                 mod.register_forward_pre_hook(self._grouped_hook(i, cfg.num_experts_per_tok))
+                if self.fused:
+                    self._fuse_experts(mod, self.multi[-1], H, I)
+                    if i == 0:
+                        self.fused_check = (mod, H, I)
             else:
                 mod.forward = self._experts_forward(i, mod)
         self.expert_stats = {}
         if grouped:
             self._check_multi()
+            if self.fused:
+                self._check_fused_experts(*self.fused_check)
             return
         n = 3 * I * H
         slots = max(2, int(cache_gb * 1e9 // (n * 2)))
@@ -242,6 +251,33 @@ class CompressedModel:
         self.lru = OrderedDict()                    # (layer, expert) -> slot, oldest first
         self.free_slots = list(range(slots))
         self.expert_stats = {"hits": 0, "misses": 0, "slots": slots}
+
+    @staticmethod
+    def _fuse_experts(mod, multi, H, I):
+        """One token: gate+up for the k routed experts in one launch, the gate, then
+        down in one launch; the outputs weighted and summed as transformers'
+        grouped_mm forward does. More tokens: transformers' forward unchanged."""
+        gate_up = FusedMoE(multi, 0, 2 * I, H)
+        down = FusedMoE(multi, 2 * I * H // 64, H, I)
+        orig = mod.forward
+        gate = getattr(mod, "_apply_gate", None) or (lambda gu: mod.act_fn(gu[..., :I]) * gu[..., I:])
+
+        def forward(hidden_states, top_k_index, top_k_weights):
+            if hidden_states.shape[0] != 1:
+                return orig(hidden_states, top_k_index, top_k_weights)
+            k = top_k_index.shape[-1]
+            sel = top_k_index.reshape(-1).contiguous()
+            x = hidden_states.contiguous()
+            assert x.dtype == torch.bfloat16
+            s = cp.cuda.ExternalStream(torch.cuda.current_stream().cuda_stream)
+            gu = torch.empty(k, 2 * I, dtype=torch.bfloat16, device=x.device)
+            gate_up(sel.data_ptr(), k, x.data_ptr(), 0, gu.data_ptr(), 2 * I, stream=s)
+            h = gate(gu).contiguous()
+            out = torch.empty(k, H, dtype=torch.bfloat16, device=x.device)
+            down(sel.data_ptr(), k, h.data_ptr(), I, out.data_ptr(), H, stream=s)
+            weighted = out * top_k_weights.reshape(k, 1).to(out.dtype)
+            return weighted.view(1, k, H).sum(dim=1)
+        mod.forward = forward
 
     def _decode_routed(self, layer, sel, n_sel):
         n2 = self.gate_up[0].numel()
@@ -255,6 +291,8 @@ class CompressedModel:
 
         def hook(module, args):
             top_k_index = args[1]
+            if self.fused and top_k_index.shape[0] == 1:
+                return                                     # one token: the fused experts decode themselves
             if top_k_index.shape[0] * top_k >= E:          # prefill: every expert is likely used
                 self._decode_routed(layer, self.all_experts, E)
             else:
@@ -272,6 +310,27 @@ class CompressedModel:
             torch.cuda.synchronize()
             got = torch.cat([self.gate_up[e].reshape(-1), self.down[e].reshape(-1)])
             assert torch.equal(got.view(torch.int16), ref.view(torch.int16)), f"multi kernel differs, expert {e}"
+
+    def _check_fused_experts(self, mod, H, I):
+        """The fused experts against the decoded weights (float64 products), on the
+        first layer's first and last expert: every output within 2^-8 of the largest."""
+        E = self.gate_up.shape[0]
+        sel = torch.tensor([0, E - 1], dtype=torch.int64, device=self.gate_up.device)
+        self._decode_routed(0, self.all_experts, E)
+        g = torch.Generator(device="cpu").manual_seed(0)
+        x = torch.randn(1, H, generator=g).to(torch.bfloat16).to(sel.device)
+        h = torch.randn(2, I, generator=g).to(torch.bfloat16).to(sel.device)
+        s = cp.cuda.ExternalStream(torch.cuda.current_stream().cuda_stream)
+        gu = torch.empty(2, 2 * I, dtype=torch.bfloat16, device=sel.device)
+        FusedMoE(self.multi[0], 0, 2 * I, H)(sel.data_ptr(), 2, x.data_ptr(), 0, gu.data_ptr(), 2 * I, stream=s)
+        dn = torch.empty(2, H, dtype=torch.bfloat16, device=sel.device)
+        FusedMoE(self.multi[0], 2 * I * H // 64, H, I)(sel.data_ptr(), 2, h.data_ptr(), I, dn.data_ptr(), H, stream=s)
+        torch.cuda.synchronize()
+        for j, e in enumerate((0, E - 1)):
+            for got, w, v in ((gu[j], self.gate_up[e], x[0]), (dn[j], self.down[e], h[j])):
+                ref = w.double() @ v.double()
+                err = (got.double() - ref).abs().max().item() / ref.abs().max().item()
+                assert err < 2 ** -8, f"fused experts differ from the decoded weights: expert {e}, error {err:.3g}"
 
     def _expert(self, layer, e):
         key = (layer, e)

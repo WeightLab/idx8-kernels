@@ -775,6 +775,136 @@ extern "C" __global__ void fused_matvec3_idx8_v4(
         out[r] = (unsigned short)((f + 0x7FFFu + ((f >> 16) & 1u)) >> 16);
     }
 }
+// Fused decode + matvec for mixture-of-experts steps (one token): blockIdx.y picks
+// unit sel[y] from `table` (Idx8Multi's rows: v4 units, 3 symbols), and computes
+// out + y * out_stride = W x_y for the matrix at blocks [b_first, b_first + b_count)
+// of that unit, x_y = x + y * x_stride. Rows may be any multiple of 64 weights: each
+// thread keeps its own block's sum, and a row's blocks (bpr = in_features / 64 of
+// them, whole inside a CUDA block: blockDim.x a multiple of bpr and of 32) are added
+// in a fixed order. BF16 out, the same on every run.
+extern "C" __global__ void fused_moe_idx8_v4(
+    const i64* __restrict__ table, const i64* __restrict__ sel,
+    i64 b_first, i64 b_count, int in_features,
+    const unsigned short* __restrict__ x0, i64 x_stride,
+    unsigned short* __restrict__ out0, i64 out_stride)
+{
+    constexpr int MS = 3, stride = 68;
+    const i64* r = table + sel[blockIdx.y] * 15;
+    const u8*  luts = (const u8*)r[0];
+    const u32* words = (const u32*)r[1];
+    const u8*  sign_mantissa = (const u8*)r[2];
+    const u8*  lengths = (const u8*)r[3];
+    const u32* superblocks = (const u32*)r[4];
+    const u32* esc_blocks = (const u32*)r[5];
+    const u32* esc_lens = (const u32*)r[6];
+    const int n_luts = (int)r[7], n_esc = (int)r[8], minlen = (int)r[9];
+    const u32* mlut = (const u32*)r[13];
+    const unsigned short* xin = x0 + blockIdx.y * x_stride;
+    unsigned short* out = out0 + blockIdx.y * out_stride;
+
+    extern __shared__ u8 smem[];
+    const int lut_bytes = n_luts * 256;
+    u8* s_lut = smem;
+    u32* s_mlut = (u32*)(smem + ((lut_bytes + 15) & ~15));
+    u8* s_exp = (u8*)s_mlut + 4096 * 4;
+    const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
+    float* s_part = (float*)(s_exp + T * stride);
+    for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
+    for (int k = tid; k < 4096; k += T) s_mlut[k] = mlut[k];
+    const u8* s_lens = s_lut + lut_bytes - 256;
+
+    const i64 lb = (i64)blockIdx.x * T + tid;
+    const i64 b = b_first + lb;
+    const bool valid = lb < b_count;
+    int len = 0;
+    if (valid) {
+        u32 code = lengths[b];
+        if (code == 255u) {
+            int lo = 0, hi = n_esc - 1;
+            while (lo < hi) {
+                int mid = (lo + hi) >> 1;
+                if (esc_blocks[mid] < (u32)b) lo = mid + 1; else hi = mid;
+            }
+            len = (int)esc_lens[lo];
+        } else {
+            len = (int)code + minlen;
+        }
+    }
+    int sum = len;
+    #pragma unroll
+    for (int off = 1; off < 32; off <<= 1) {
+        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        if (lane >= off) sum += v;
+    }
+    __syncthreads();
+    float acc = 0.f;
+    if (valid) {
+        i64 p = (i64)superblocks[b >> 5] + (i64)(sum - len);
+        i64 wi = p >> 5;
+        const int sh = (int)(p & 31);
+        unsigned long long buf = (((unsigned long long)words[wi] << 32) | words[wi + 1]) << sh;
+        int nb = 64 - sh;
+        wi += 2;
+        u8* row = s_exp + tid * stride;
+        for (int i = 0; i < 64; ) {
+            if (nb < 32) { buf |= (unsigned long long)words[wi++] << (32 - nb); nb += 32; }
+            const u32 m = s_mlut[(u32)(buf >> 52)];
+            const int kk = (int)(m >> (8 * MS + 4));
+            if (kk) {
+                #pragma unroll
+                for (int j = 0; j < MS; ++j) row[i + j] = (u8)(m >> (8 * j));
+                const int l = (int)(m >> (8 * MS)) & 15;
+                buf <<= l; nb -= l; i += kk;
+                continue;
+            }
+            const u32 w = (u32)(buf >> 32);
+            int table_i = 0, shift = 24;
+            u8 v = s_lut[(w >> 24) & 0xFF];
+            while (v >= 240 && shift > 0) {
+                table_i = 256 - v;
+                shift -= 8;
+                v = s_lut[table_i * 256 + ((w >> shift) & 0xFF)];
+            }
+            row[i] = v;
+            const int l = s_lens[v];
+            buf <<= l; nb -= l; ++i;
+        }
+        const i64 c0 = (lb * 64) % in_features;
+        const unsigned short* x = xin + c0;
+        const u8* smb = sign_mantissa + b * 64;
+        float acc2 = 0.f;
+        #pragma unroll 2
+        for (int k = 0; k < 64; k += 8) {
+            const uint4 xv = *(const uint4*)(x + k);
+            const uint2 sv = *(const uint2*)(smb + k);
+            const uint2 ev = make_uint2(*(const u32*)(row + k), *(const u32*)(row + k + 4));
+            #pragma unroll
+            for (int h = 0; h < 2; ++h) {
+                const u32 sm4 = h ? sv.y : sv.x, e4 = h ? ev.y : ev.x;
+                const u32 hi = (sm4 & 0x80808080u) | ((e4 >> 1) & 0x7F7F7F7Fu);
+                const u32 lo = ((e4 << 7) & 0x80808080u) | (sm4 & 0x7F7F7F7Fu);
+                const u32 w01 = __byte_perm(lo, hi, 0x5140), w23 = __byte_perm(lo, hi, 0x7362);
+                const u32 x01 = h ? xv.z : xv.x, x23 = h ? xv.w : xv.y;
+                acc  = fmaf(__uint_as_float(w01 << 16), __uint_as_float(x01 << 16), acc);
+                acc2 = fmaf(__uint_as_float(w01 & 0xFFFF0000u), __uint_as_float(x01 & 0xFFFF0000u), acc2);
+                acc  = fmaf(__uint_as_float(w23 << 16), __uint_as_float(x23 << 16), acc);
+                acc2 = fmaf(__uint_as_float(w23 & 0xFFFF0000u), __uint_as_float(x23 & 0xFFFF0000u), acc2);
+            }
+        }
+        acc += acc2;
+    }
+    s_part[tid] = acc;
+    __syncthreads();
+    const int bpr = in_features >> 6;                      // blocks per row
+    const int rows = T / bpr;
+    const i64 rr = (i64)blockIdx.x * rows + tid;
+    if (tid < rows && rr * bpr < b_count) {
+        float y = 0.f;
+        for (int j = 0; j < bpr; ++j) y += s_part[tid * bpr + j];
+        const u32 f = __float_as_uint(y);
+        out[rr] = (unsigned short)((f + 0x7FFFu + ((f >> 16) & 1u)) >> 16);
+    }
+}
 // m4: idx8 + 4-bit mantissa. Decode as v2; the write-out reads a sign bitmap
 // (bit 7-(g&7) of signs[g>>3]) and 4-bit nibbles (high half of nibbles[g>>1]
 // for even g) instead of one sign/mantissa byte per weight.
@@ -1070,6 +1200,35 @@ class FusedMatvec2:
                  u.esc_lens, np.int32(u.n_esc), np.int32(u.minlen), u.mlut,
                  np.int64(self.b0), np.int64(self.n_blocks), np.uint64(x_ptr), np.int32(self.in_f),
                  np.uint64(out_ptr), np.int32(1 if flip_sign else 0)), self.shared, stream)
+
+
+class FusedMoE:
+    """out[y] = W_sel[y] x[y] for one matrix of each selected expert (fused_moe_idx8_v4),
+    the experts picked on the GPU (e.g. the router's top-k), with no host round trip.
+    multi: an Idx8Multi of the layer's expert units (v4, 3 symbols); the matrix is
+    blocks [first_block, first_block + out * in / 64) of every unit."""
+
+    def __init__(self, multi, first_block, out_features, in_features):
+        assert all(u.version == 4 and u.syms == 3 for u in multi.units)
+        assert in_features % 64 == 0 and first_block % 32 == 0
+        self.m, self.b0 = multi, first_block
+        self.out_f, self.in_f = out_features, in_features
+        self.n_blocks = out_features * in_features // 64
+        bpr = in_features // 64
+        base = bpr * 32 // math.gcd(bpr, 32)            # lcm(bpr, 32): whole rows and warps
+        self.T = base * max(1, 512 // base)
+        assert self.T <= 1024, "rows too long for one CUDA block"
+        self.grid_x = math.ceil(out_features / (self.T // bpr))
+        n_luts = max(u.n_luts for u in multi.units)
+        self.shared = ((n_luts * 256 + 15) & ~15) + 4096 * 4 + self.T * 68 + self.T * 4
+
+    def __call__(self, sel_ptr, n_sel, x_ptr, x_stride, out_ptr, out_stride, stream=None):
+        """Addresses: sel (n_sel int64 unit indices), x (BF16, x_stride elements between
+        experts' inputs; 0 to share one), out (BF16, out_stride between outputs)."""
+        _launch(idx8_kernel("fused_moe_idx8_v4"), (self.grid_x, n_sel), (self.T,),
+                (self.m.table, np.uint64(sel_ptr), np.int64(self.b0), np.int64(self.n_blocks),
+                 np.int32(self.in_f), np.uint64(x_ptr), np.int64(x_stride), np.uint64(out_ptr),
+                 np.int64(out_stride)), self.shared, stream)
 
 
 class Idx8M4Unit(Idx8Unit):
