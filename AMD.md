@@ -1,0 +1,75 @@
+# Running these kernels on AMD GPUs and APUs: what it takes
+
+Investigation, 2026-09-27. Nothing here has run on AMD hardware yet; each fact is from
+AMD's documentation (checked that day, links below) or from this repository's code.
+
+## What our code depends on
+
+- The kernels (`kernels.py`, `kernels_m3.py`) are CUDA C compiled at run time by cupy
+  through NVRTC. They use warp shuffles with a 32-bit full mask (`__shfl_up_sync`,
+  `__shfl_down_sync`, `0xffffffff`), `__byte_perm`, `__uint_as_float`, dynamic shared
+  memory up to about 52-69 KB, 8- and 16-byte vector loads, and `atomicAdd` (the
+  prototype only).
+- The idx8 index is built around 32-lane warps: a superblock is 32 blocks, and a warp's
+  prefix sum finds each thread's start.
+- The runtime (`runtime.py`, `e2e.py`) uses PyTorch, transformers, cupy streams through
+  DLPack, and CUDA graphs.
+- The DF11 comparisons load NVIDIA's `decode.ptx` from the `dfloat11` package: NVIDIA only.
+
+## What AMD's documentation says
+
+- **Wavefront size** ([GPU specifications](https://rocm.docs.amd.com/en/latest/reference/gpu-specs.html)):
+  64 on Instinct GPUs (MI250X, MI300X); "32 or 64" on Radeon RDNA3 and RDNA4 (RX 7900 XTX,
+  RX 9070 XT).
+- **Shared memory (LDS) per compute unit**: 64 KiB on MI250X and MI300X, 128 KiB on the
+  RDNA3/RDNA4 Radeons listed there.
+- **Warp shuffles** ([HIP C++ language extensions](https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/hip_cpp_language_extensions.html)):
+  "the __sync variants are available in ROCm 7.0 (and enabled by default...)"; they
+  "require a 64-bit unsigned integer mask". HIP's shuffles also take a width argument.
+- **`__byte_perm`** is in HIP's math API
+  ([reference](https://rocm.docs.amd.com/projects/HIP/en/latest/reference/math_api.html)).
+- **APUs** ([compatibility matrix](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html)):
+  the Ryzen AI Max series (Radeon 8060S/8050S, gfx1151, "Strix Halo") and Ryzen AI 9 HX
+  370/375/470/475 (Radeon 890M/880M, gfx1150) are listed. The Radeon 780M (gfx1103, Ryzen
+  7000/8000 APUs) is not; community reports describe it working with workarounds.
+- **cupy on ROCm** is experimental and, per its install guide, built from source
+  (`CUPY_INSTALL_USE_HIP=1`); its RawKernel compiles through hiprtc.
+
+## What has to change
+
+1. **Warp-size independence.** Keep the 32-block superblock (it is part of the file
+   format) and make the prefix sum work in groups of 32 lanes: shuffles with width 32
+   and 64-bit masks for the lanes of that half-wave. On RDNA, compiling for wave32 avoids
+   the question entirely; on Instinct (wave64) the width argument is required.
+2. **Shared-memory budgets.** On a 64 KiB LDS (Instinct), the configurations above
+   64 KiB (kernel v4 at 768 threads, about 69 KB) do not fit; the 512-thread ones (about
+   52 KB) do. RDNA's 128 KiB fits all of them. CUDA's opt-in above 48 KB
+   (`max_dynamic_shared_size_bytes`) has no role on AMD.
+3. **Compilation.** Either cupy built for ROCm, or compiling the same source through
+   PyTorch's extension loader (which runs hipify on ROCm builds). The kernel source can
+   stay one file, with a few macros for masks and widths.
+4. **DF11 baseline.** NVIDIA's `decode.ptx` cannot run on AMD: comparisons with DF11 there
+   need a port of its decoder (or are left out, comparing against BF16 only).
+5. **Retuning.** Thread counts, rows per block and the table sizes were tuned on
+   NVIDIA; AMD's integer throughput, LDS banks and wave64 will want their own sweep.
+
+Everything above the kernels (the format, df11pack's files, the CPU reference and its
+tests, the runtime's logic) is vendor-neutral.
+
+## Why APUs are interesting (hypothesis, not measured)
+
+An APU shares system memory with the CPU: large (up to 128 GB on some Ryzen AI Max
+systems) but slow next to a discrete GPU's. Generating one token at a time is limited by
+how many bytes are read, and our fused decoder reads about two thirds of BF16's bytes.
+On the A40, with about a third of the A100's bandwidth (specifications), the fused path
+came to 1.12x BF16's time against 2.46x on the A100 (README Results 7 and 8). On a
+lower-bandwidth APU it might match or beat BF16, as NWC reports for its kernel on an
+NVIDIA A16. The large memory would also let a lossless compressed model reach sizes that
+BF16 cannot. Both need measuring on the hardware.
+
+## How to test
+
+RunPod listed no AMD GPUs on 2026-09-27. Options: another cloud with Instinct MI300X,
+or a Ryzen AI Max machine. The CPU tests run anywhere; the first GPU check would be
+`bench.py`-style bit-for-bit decoding against the source on a tiny model, then the
+fused path against BF16.
