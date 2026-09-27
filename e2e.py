@@ -175,6 +175,14 @@ def main():
         del ref
         free()
 
+    def save(rows):
+        """Every row as soon as it exists (norm 1.2); the final write adds ratios."""
+        if a.out:
+            a.out.parent.mkdir(parents=True, exist_ok=True)
+            a.out.write_text(json.dumps({"gpu": torch.cuda.get_device_name(), "source": a.source,
+                                         "prompt_tokens": int(ids.shape[1]), "new_tokens": a.new,
+                                         "partial": True, "configs": rows}, indent=1))
+
     graph_ref = None
     configs = a.configs or (["df11", "idx8", "df11+pipelined", "idx8+pipelined"]
                             + [f"idx8+pipelined+cache{f}" for f in a.cache_gb])
@@ -193,25 +201,32 @@ def main():
             assert graph, "bf16 configs are for the graph loop; the eager control always runs"
             kwc = {"experts_implementation": a.experts_impl} if a.experts_impl else {}
             m = AutoModelForCausalLM.from_pretrained(a.source, dtype=torch.bfloat16, device_map="cuda", **kwc).eval()
+            r, err = None, None
             try:
                 r = measure_graph(m, ids, a.new, a.repeat)
             except Exception as e:              # recorded, not fatal: later configs still run
-                rows[name] = {"error": repr(e)[:2000]}
-                print(name, "FAILED", repr(e)[:2000], flush=True)
+                err = repr(e)[:2000]
+            # Freed only here, after the except block: a live traceback keeps the
+            # failed call's frames, and with them the model, in memory.
+            for t in list(m.parameters()) + list(m.buffers()):
+                t.data = torch.empty(0, dtype=t.dtype)
+            del m
+            free()
+            if err:
+                rows[name] = {"error": err}
+                print(name, "FAILED", err, flush=True)
+                save(rows)
                 continue
-            finally:
-                for t in list(m.parameters()) + list(m.buffers()):
-                    t.data = torch.empty(0, dtype=t.dtype)
-                del m
-                free()
             graph_ref = r.pop("tokens")
             rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
                           "same_tokens": graph_ref == reference,
                           "first_divergence": next((i for i, (x, y) in enumerate(zip(graph_ref, reference))
                                                     if x != y), None)}
             print(name, json.dumps(rows[name]), flush=True)
+            save(rows)
             continue
         cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe, cache_gb=cache, **kw)
+        r, err = None, None
         try:
             if graph:
                 assert graph_ref is not None, "run bf16+graph first: graph tokens are checked against it"
@@ -219,10 +234,13 @@ def main():
             else:
                 r = measure(cm.model, ids, a.new, a.repeat, cm.compute_stream if pipe else None)
         except Exception as e:
-            rows[name] = {"error": repr(e)[:2000]}
-            print(name, "FAILED", repr(e)[:2000], flush=True)
+            err = repr(e)[:2000]
+        if err:                                 # freed outside the except block, as above
+            rows[name] = {"error": err}
+            print(name, "FAILED", err, flush=True)
             del cm
             free()
+            save(rows)
             continue
         toks = r.pop("tokens")
         want = graph_ref if graph else reference
@@ -236,6 +254,7 @@ def main():
         print(name, json.dumps(rows[name]), flush=True)
         del cm
         free()
+        save(rows)
 
     base = rows["bf16 (control)"]["ms_per_token"]
     gbase = rows.get("bf16+graph", {}).get("ms_per_token")
