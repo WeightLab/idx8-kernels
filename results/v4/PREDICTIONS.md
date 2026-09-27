@@ -63,3 +63,33 @@ the fused prototype. bench_fused.py leaves out the embedding (37 units).
 - Every unit within 1e-4 of the float64 reference; the sign-flip mutant caught.
 - Fused decode + matvec: 17 ms in total (range 14-22), about 1.5x cuBLAS on the
   same units, and about 2.2x faster than a v4 decode followed by cuBLAS.
+
+## Check against the results (added 2026-09-27, after the run)
+
+Sources: `bench_*.json`, `e2e_Qwen3-8B_*.json`, `run.log` (30B rows), `parts_*.json`,
+`fused_*.json`, all in this directory; `SESSION.md` for what failed and why.
+
+| prediction | result | |
+|---|---|---|
+| every kernel bit for bit | all 8 bench runs `all_bit_identical: true` | right |
+| DF11 ~60 ms, v3 36.7 ms ±5% | DF11 62.2-63.4, v3 38.8 and 38.5 | DF11 right (within 5%); v3 5.7% slower than Result 6, just outside |
+| v4 3 symbols, 512 threads: 25 ms (20-30) | 32.45 ms (1.93x DF11); best 31.99 at 768 threads | wrong: the loop is not the only cost (see bench_parts below) |
+| 4 symbols not faster than 3 | 38.27 vs 32.45 ms at 512 threads | right |
+| 512 threads best or tied | 768 best (31.99), 512 1.4% slower | wrong, narrowly |
+| 8B idx8 v4 pipelined eager: 43 ms/token | 50.07 (v3: 51.23) | wrong: v4 barely moves the eager step |
+| 8B BF16 graph: 31 ms/token | 16.71 (eager 39.77) | wrong by 2x: eager overhead was far larger than guessed |
+| 8B idx8 v4 graph, not pipelined: 55 | 44.96 | wrong (too pessimistic) |
+| 8B idx8 v4 graph, pipelined: 40, 1.3x the BF16 graph | 44.27, 2.65x | wrong |
+| 30B idx8 v4 pipelined eager: 75, unchanged | 78.24 (v3: 76.16) | right (unchanged within 3%) |
+| 30B BF16 graph: 25 | capture fails: `torch._grouped_mm` synchronises (torch 2.9.1, A100) | wrong: not measurable |
+| 30B idx8 v4 graph: 35 | not run (no BF16 graph reference; same `grouped_mm`) | untested |
+| capture works everywhere | failed at first (runtime bug, fixed); MoE never | wrong |
+| idx8 graph tokens = BF16 graph tokens | identical in all three 8B idx8 graph rows | right |
+| BF16 graph may differ from eager | differs from token 81 on | right (low-confidence call) |
+| decode-only checksums match | `all_checksums_ok: true` | right |
+| copy 1,600-1,800 GB/s | 1,760.6 | right |
+| decode only: v4 22, v3 27 ms; write-out ~30% | v4 15.57, v3 21.78; write-out 48% (v4) and 40% (v3) | wrong: the write-out costs more |
+| cuBLAS matvec 10 ms (38 units) | 11.98 | about right |
+| fused ~2x cuBLAS | 2.46x (29.22 vs 11.90 ms, 37 units) | about right |
+| fused all within 1e-4, mutant caught | max 1.6e-7; mutant error 2 | right |
+| fused 17 ms (14-22), 2.2x faster than decode + cuBLAS | 29.22 ms, 1.48x faster | wrong: the multiply half costs as much as the decode half |

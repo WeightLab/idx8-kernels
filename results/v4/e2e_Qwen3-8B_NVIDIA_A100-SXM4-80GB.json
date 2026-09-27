@@ -1,0 +1,83 @@
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "source": "/dev/shm/w/src8",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 54.27125375717878,
+   "ms_per_token": 39.77353780669725,
+   "gpu_peak_GB": 16.520324096,
+   "weights_GB": 16.38147072,
+   "same_tokens": true,
+   "tokens_per_s": 25.142344763497892,
+   "slowdown_vs_bf16": 1.0
+  },
+  "idx8+pipelined": {
+   "prefill_ms": 79.12457874044776,
+   "ms_per_token": 51.226558820087845,
+   "gpu_peak_GB": 2.165449216,
+   "compressed_GB": 11.082881536,
+   "cached_units": 0,
+   "total_GB": 13.248330752000001,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "kernel": 3,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 19.521123866861473,
+   "slowdown_vs_bf16": 1.2879558029022524
+  },
+  "idx8+v4+pipelined": {
+   "prefill_ms": 70.47623302787542,
+   "ms_per_token": 50.068588725723856,
+   "gpu_peak_GB": 2.173968896,
+   "compressed_GB": 11.083192832,
+   "cached_units": 0,
+   "total_GB": 13.257161728,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 19.9726020934604,
+   "slowdown_vs_bf16": 1.2588417195639328
+  },
+  "idx8+v4s4+pipelined": {
+   "prefill_ms": 70.43307134881616,
+   "ms_per_token": 50.269759043787175,
+   "gpu_peak_GB": 2.182488576,
+   "compressed_GB": 11.083815424,
+   "cached_units": 0,
+   "total_GB": 13.266304000000002,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 19.89267541801734,
+   "slowdown_vs_bf16": 1.2638996130568634
+  },
+  "bf16+graph": {
+   "prefill_ms": 51.84656800702214,
+   "ms_per_token": 16.71434930107725,
+   "graph": true,
+   "gpu_peak_GB": 16.6926848,
+   "same_tokens": false,
+   "first_divergence": 81,
+   "tokens_per_s": 59.82883221996261,
+   "slowdown_vs_bf16": 0.4202379326252142,
+   "slowdown_vs_bf16_graph": 1.0
+  },
+  "idx8+v4+graph": {
+   "error": "AcceleratorError(\"CUDA error: operation failed due to a previous error during capture\\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\\n\")"
+  },
+  "idx8+v4+pipelined+graph": {
+   "error": "AcceleratorError(\"CUDA error: operation failed due to a previous error during capture\\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\\n\")"
+  },
+  "idx8+pipelined+graph": {
+   "error": "AcceleratorError(\"CUDA error: operation failed due to a previous error during capture\\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\\n\")"
+  }
+ }
+}

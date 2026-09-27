@@ -1,0 +1,632 @@
+{
+ "summary": {
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "date": "2026-09-27",
+  "torch": "2.9.1+cu128",
+  "cupy": "14.2.0",
+  "python": "3.12.3",
+  "units": 38,
+  "weights": 8190427136,
+  "compressed_bytes": 11082525997,
+  "copy_GBps_read_plus_write": 1760.5673124770224,
+  "all_checksums_ok": true,
+  "total_ms": {
+   "v3_full_ms": 36.52620804309845,
+   "v3_decode_only_ms": 21.78118407726288,
+   "v4_full_ms": 30.18745595216751,
+   "v4_decode_only_ms": 15.567856043577194
+  },
+  "bf16_matvec_total_ms": 11.982015952467918,
+  "v4_decode_only_GBps_compressed_in": 711.8851796919269
+ },
+ "units": [
+  {
+   "unit": "lm_head",
+   "weights": 622329856,
+   "compressed_bytes": 838169210,
+   "v3": {
+    "full_ms": 3.1984959840774536,
+    "decode_only_ms": 1.915872037410736,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 2.2339519262313843,
+    "decode_only_ms": 1.132752001285553,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.7098240256309509
+  },
+  {
+   "unit": "model.embed_tokens",
+   "weights": 622329856,
+   "compressed_bytes": 840696649,
+   "v3": {
+    "full_ms": 2.678336024284363,
+    "decode_only_ms": 1.5799360275268555,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 2.2153760194778442,
+    "decode_only_ms": 1.1190560460090637,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.7111679911613464
+  },
+  {
+   "unit": "model.layers.0",
+   "weights": 192937984,
+   "compressed_bytes": 259253640,
+   "v3": {
+    "full_ms": 0.8475039899349213,
+    "decode_only_ms": 0.507311999797821,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7136160135269165,
+    "decode_only_ms": 0.36825600266456604,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29334400594234467
+  },
+  {
+   "unit": "model.layers.1",
+   "weights": 192937984,
+   "compressed_bytes": 279055805,
+   "v3": {
+    "full_ms": 0.8986879885196686,
+    "decode_only_ms": 0.5208320021629333,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7455680072307587,
+    "decode_only_ms": 0.38892799615859985,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2932800054550171
+  },
+  {
+   "unit": "model.layers.2",
+   "weights": 192937984,
+   "compressed_bytes": 281182828,
+   "v3": {
+    "full_ms": 0.8955360054969788,
+    "decode_only_ms": 0.5231679975986481,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7618240118026733,
+    "decode_only_ms": 0.40510399639606476,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29283198714256287
+  },
+  {
+   "unit": "model.layers.3",
+   "weights": 192937984,
+   "compressed_bytes": 278974783,
+   "v3": {
+    "full_ms": 0.8897920250892639,
+    "decode_only_ms": 0.5208320021629333,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.753216028213501,
+    "decode_only_ms": 0.3978240042924881,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2935200035572052
+  },
+  {
+   "unit": "model.layers.4",
+   "weights": 192937984,
+   "compressed_bytes": 263713284,
+   "v3": {
+    "full_ms": 0.8568159937858582,
+    "decode_only_ms": 0.5085919797420502,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7228800058364868,
+    "decode_only_ms": 0.37671999633312225,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2924639880657196
+  },
+  {
+   "unit": "model.layers.5",
+   "weights": 192937984,
+   "compressed_bytes": 259811581,
+   "v3": {
+    "full_ms": 0.8467840254306793,
+    "decode_only_ms": 0.5054560005664825,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7117280066013336,
+    "decode_only_ms": 0.366784006357193,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29316799342632294
+  },
+  {
+   "unit": "model.layers.6",
+   "weights": 192937984,
+   "compressed_bytes": 259322311,
+   "v3": {
+    "full_ms": 0.8534240126609802,
+    "decode_only_ms": 0.5046719908714294,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7081759870052338,
+    "decode_only_ms": 0.36536000669002533,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2935360074043274
+  },
+  {
+   "unit": "model.layers.7",
+   "weights": 192937984,
+   "compressed_bytes": 259252471,
+   "v3": {
+    "full_ms": 0.845088005065918,
+    "decode_only_ms": 0.5065600275993347,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7115200161933899,
+    "decode_only_ms": 0.36774399876594543,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2930240035057068
+  },
+  {
+   "unit": "model.layers.8",
+   "weights": 192937984,
+   "compressed_bytes": 258936209,
+   "v3": {
+    "full_ms": 0.8452480137348175,
+    "decode_only_ms": 0.5043520033359528,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7098399996757507,
+    "decode_only_ms": 0.3647200018167496,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2934879958629608
+  },
+  {
+   "unit": "model.layers.9",
+   "weights": 192937984,
+   "compressed_bytes": 259437410,
+   "v3": {
+    "full_ms": 0.8480640053749084,
+    "decode_only_ms": 0.5076799988746643,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7142239809036255,
+    "decode_only_ms": 0.3686880022287369,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.293519988656044
+  },
+  {
+   "unit": "model.layers.10",
+   "weights": 192937984,
+   "compressed_bytes": 259311046,
+   "v3": {
+    "full_ms": 0.8457120060920715,
+    "decode_only_ms": 0.5074880123138428,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7124959826469421,
+    "decode_only_ms": 0.36719998717308044,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29260799288749695
+  },
+  {
+   "unit": "model.layers.11",
+   "weights": 192937984,
+   "compressed_bytes": 259232460,
+   "v3": {
+    "full_ms": 0.8452319800853729,
+    "decode_only_ms": 0.5065920054912567,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7115840017795563,
+    "decode_only_ms": 0.366784006357193,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29308800399303436
+  },
+  {
+   "unit": "model.layers.12",
+   "weights": 192937984,
+   "compressed_bytes": 259333298,
+   "v3": {
+    "full_ms": 0.848688006401062,
+    "decode_only_ms": 0.5073919892311096,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7105920016765594,
+    "decode_only_ms": 0.3689119964838028,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2935519963502884
+  },
+  {
+   "unit": "model.layers.13",
+   "weights": 192937984,
+   "compressed_bytes": 259438464,
+   "v3": {
+    "full_ms": 0.8476639986038208,
+    "decode_only_ms": 0.5077439844608307,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7121919989585876,
+    "decode_only_ms": 0.3681119978427887,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29262399673461914
+  },
+  {
+   "unit": "model.layers.14",
+   "weights": 192937984,
+   "compressed_bytes": 259356342,
+   "v3": {
+    "full_ms": 0.8447519838809967,
+    "decode_only_ms": 0.5070400238037109,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7105920016765594,
+    "decode_only_ms": 0.3679039925336838,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2924960106611252
+  },
+  {
+   "unit": "model.layers.15",
+   "weights": 192937984,
+   "compressed_bytes": 259543378,
+   "v3": {
+    "full_ms": 0.8512479960918427,
+    "decode_only_ms": 0.5077120065689087,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7120639979839325,
+    "decode_only_ms": 0.36772799491882324,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29371199011802673
+  },
+  {
+   "unit": "model.layers.16",
+   "weights": 192937984,
+   "compressed_bytes": 259547671,
+   "v3": {
+    "full_ms": 0.8485119938850403,
+    "decode_only_ms": 0.5088320076465607,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.711296021938324,
+    "decode_only_ms": 0.36881598830223083,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.293503999710083
+  },
+  {
+   "unit": "model.layers.17",
+   "weights": 192937984,
+   "compressed_bytes": 259561499,
+   "v3": {
+    "full_ms": 0.855536013841629,
+    "decode_only_ms": 0.5078719854354858,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7121439874172211,
+    "decode_only_ms": 0.3688479959964752,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29391999542713165
+  },
+  {
+   "unit": "model.layers.18",
+   "weights": 192937984,
+   "compressed_bytes": 259626639,
+   "v3": {
+    "full_ms": 0.8534560203552246,
+    "decode_only_ms": 0.5086079835891724,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.711327999830246,
+    "decode_only_ms": 0.3694560080766678,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29524800181388855
+  },
+  {
+   "unit": "model.layers.19",
+   "weights": 192937984,
+   "compressed_bytes": 259831993,
+   "v3": {
+    "full_ms": 0.8455840051174164,
+    "decode_only_ms": 0.5043040215969086,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7112320065498352,
+    "decode_only_ms": 0.3662400096654892,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.295087993144989
+  },
+  {
+   "unit": "model.layers.20",
+   "weights": 192937984,
+   "compressed_bytes": 259643630,
+   "v3": {
+    "full_ms": 0.8458560109138489,
+    "decode_only_ms": 0.5045440196990967,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7095040082931519,
+    "decode_only_ms": 0.3649919927120209,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2926879972219467
+  },
+  {
+   "unit": "model.layers.21",
+   "weights": 192937984,
+   "compressed_bytes": 259658906,
+   "v3": {
+    "full_ms": 0.8457919955253601,
+    "decode_only_ms": 0.504831999540329,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.710207998752594,
+    "decode_only_ms": 0.3654720038175583,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2924640029668808
+  },
+  {
+   "unit": "model.layers.22",
+   "weights": 192937984,
+   "compressed_bytes": 259723998,
+   "v3": {
+    "full_ms": 0.8460479974746704,
+    "decode_only_ms": 0.5049279928207397,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7108640074729919,
+    "decode_only_ms": 0.36561599373817444,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29310399293899536
+  },
+  {
+   "unit": "model.layers.23",
+   "weights": 192937984,
+   "compressed_bytes": 259500083,
+   "v3": {
+    "full_ms": 0.8441280126571655,
+    "decode_only_ms": 0.5039840042591095,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7105279862880707,
+    "decode_only_ms": 0.36609598994255066,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29313600063323975
+  },
+  {
+   "unit": "model.layers.24",
+   "weights": 192937984,
+   "compressed_bytes": 259437601,
+   "v3": {
+    "full_ms": 0.8444159924983978,
+    "decode_only_ms": 0.5043359994888306,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7094720005989075,
+    "decode_only_ms": 0.3656480014324188,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2919680029153824
+  },
+  {
+   "unit": "model.layers.25",
+   "weights": 192937984,
+   "compressed_bytes": 259142445,
+   "v3": {
+    "full_ms": 0.845471978187561,
+    "decode_only_ms": 0.5064480006694794,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7103359997272491,
+    "decode_only_ms": 0.3664320111274719,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2917439937591553
+  },
+  {
+   "unit": "model.layers.26",
+   "weights": 192937984,
+   "compressed_bytes": 259159267,
+   "v3": {
+    "full_ms": 0.8436159789562225,
+    "decode_only_ms": 0.5063839852809906,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7108319997787476,
+    "decode_only_ms": 0.3670559972524643,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2947839945554733
+  },
+  {
+   "unit": "model.layers.27",
+   "weights": 192937984,
+   "compressed_bytes": 259180981,
+   "v3": {
+    "full_ms": 0.8456960022449493,
+    "decode_only_ms": 0.5066399872303009,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7111519873142242,
+    "decode_only_ms": 0.3675680011510849,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.292943999171257
+  },
+  {
+   "unit": "model.layers.28",
+   "weights": 192937984,
+   "compressed_bytes": 259267959,
+   "v3": {
+    "full_ms": 0.8462240099906921,
+    "decode_only_ms": 0.507535994052887,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7092799842357635,
+    "decode_only_ms": 0.3686240017414093,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2926560044288635
+  },
+  {
+   "unit": "model.layers.29",
+   "weights": 192937984,
+   "compressed_bytes": 259229265,
+   "v3": {
+    "full_ms": 0.8457760214805603,
+    "decode_only_ms": 0.5065760016441345,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.711679995059967,
+    "decode_only_ms": 0.3659200072288513,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2950560003519058
+  },
+  {
+   "unit": "model.layers.30",
+   "weights": 192937984,
+   "compressed_bytes": 259201389,
+   "v3": {
+    "full_ms": 0.8471840023994446,
+    "decode_only_ms": 0.5092480182647705,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7101280093193054,
+    "decode_only_ms": 0.366784006357193,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29495999217033386
+  },
+  {
+   "unit": "model.layers.31",
+   "weights": 192937984,
+   "compressed_bytes": 259237181,
+   "v3": {
+    "full_ms": 0.8454560041427612,
+    "decode_only_ms": 0.5064800083637238,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7100799977779388,
+    "decode_only_ms": 0.36505599319934845,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29342401027679443
+  },
+  {
+   "unit": "model.layers.32",
+   "weights": 192937984,
+   "compressed_bytes": 259277824,
+   "v3": {
+    "full_ms": 0.8462239801883698,
+    "decode_only_ms": 0.5066239833831787,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7105920016765594,
+    "decode_only_ms": 0.3659200072288513,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29369600117206573
+  },
+  {
+   "unit": "model.layers.33",
+   "weights": 192937984,
+   "compressed_bytes": 259351893,
+   "v3": {
+    "full_ms": 0.8463199734687805,
+    "decode_only_ms": 0.5069440007209778,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.711679995059967,
+    "decode_only_ms": 0.366799995303154,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29340799152851105
+  },
+  {
+   "unit": "model.layers.34",
+   "weights": 192937984,
+   "compressed_bytes": 259382209,
+   "v3": {
+    "full_ms": 0.8482879996299744,
+    "decode_only_ms": 0.5080319941043854,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7103999853134155,
+    "decode_only_ms": 0.36825600266456604,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.2927359938621521
+  },
+  {
+   "unit": "model.layers.35",
+   "weights": 192937984,
+   "compressed_bytes": 259542395,
+   "v3": {
+    "full_ms": 0.8495520055294037,
+    "decode_only_ms": 0.5087999999523163,
+    "checksum_ok": true
+   },
+   "v4": {
+    "full_ms": 0.7132799923419952,
+    "decode_only_ms": 0.3696800023317337,
+    "checksum_ok": true
+   },
+   "bf16_matvec_ms": 0.29423999786376953
+  }
+ ]
+}

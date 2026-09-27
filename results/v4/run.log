@@ -1,0 +1,444 @@
+[23:56:47] start 2026-09-26T23:56:47Z, commit 629976d0a93a483cec68009c7aff7a6b1a231317
+[23:56:47] gpu: NVIDIA A100-SXM4-80GB, 81920 MiB, 580.159.04, disk 117G free
+torch 2.9.1+cu128 cupy 14.2.0
+[23:57:17] df11pack: df11pack 0.1.0
+[23:57:17] Qwen3-8B
+  wrote 39 -> /dev/shm/w/out/idx8_8b
+  wrote 39 -> /dev/shm/w/out/df11_8b
+[23:58:50] bench: kernel v3, 512 threads, 1 tiles, 3 syms
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-26",
+ "idx8_kernel_version": 3,
+ "idx8_threads": 512,
+ "idx8_tiles": 1,
+ "idx8_syms": null,
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 63.11071974039078,
+  "idx8": 38.803808093070984
+ },
+ "speedup_idx8_over_df11": 1.62640531540151,
+ "GBps_out": {
+  "df11": 259.5573991135499,
+  "idx8": 422.14553357006866
+ }
+}
+[23:59:44] bench: kernel v4, 512 threads, 1 tiles, 3 syms
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-27",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 512,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 62.78863978385925,
+  "idx8": 32.450256049633026
+ },
+ "speedup_idx8_over_df11": 1.9349197025694753,
+ "GBps_out": {
+  "df11": 260.888822060626,
+  "idx8": 504.79892198524726
+ }
+}
+[00:00:41] bench: kernel v4, 512 threads, 1 tiles, 4 syms
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-27",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 512,
+ "idx8_tiles": 1,
+ "idx8_syms": 4,
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 63.341616332530975,
+  "idx8": 38.266656011343
+ },
+ "speedup_idx8_over_df11": 1.6552691803996475,
+ "GBps_out": {
+  "df11": 258.6112451883727,
+  "idx8": 428.07122386508996
+ }
+}
+[00:01:35] bench: kernel v4, 256 threads, 1 tiles, 3 syms
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-27",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 63.39475208520889,
+  "idx8": 39.31739190220833
+ },
+ "speedup_idx8_over_df11": 1.612384469521444,
+ "GBps_out": {
+  "df11": 258.3944842939443,
+  "idx8": 416.63125348555843
+ }
+}
+[00:02:29] bench: kernel v4, 768 threads, 1 tiles, 3 syms
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-27",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 768,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 63.234688341617584,
+  "idx8": 31.99432012438774
+ },
+ "speedup_idx8_over_df11": 1.9764348201734971,
+ "GBps_out": {
+  "df11": 259.0485491682106,
+  "idx8": 511.9925726914778
+ }
+}
+[00:03:23] bench: kernel v4, 1024 threads, 1 tiles, 3 syms
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-27",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 1024,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 63.23439961671829,
+  "idx8": 35.15438401699066
+ },
+ "speedup_idx8_over_df11": 1.7987628395410404,
+ "GBps_out": {
+  "df11": 259.04973197008314,
+  "idx8": 465.96903146085214
+ }
+}
+[00:04:16] bench: kernel v4, 256 threads, 1 tiles, 4 syms
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-27",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": 4,
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 62.22395205497742,
+  "idx8": 42.83385607600212
+ },
+ "speedup_idx8_over_df11": 1.4526815410821416,
+ "GBps_out": {
+  "df11": 263.2564106106093,
+  "idx8": 382.42772826557297
+ }
+}
+[00:05:09] bench: kernel v3, 512 threads, 1 tiles, 3 syms
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-27",
+ "idx8_kernel_version": 3,
+ "idx8_threads": 512,
+ "idx8_tiles": 1,
+ "idx8_syms": null,
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 63.411087810993195,
+  "idx8": 38.521904319524765
+ },
+ "speedup_idx8_over_df11": 1.6461047014971528,
+ "GBps_out": {
+  "df11": 258.3279176794086,
+  "idx8": 425.234799820044
+ }
+}
+bf16 {"prefill_ms": 54.27125375717878, "ms_per_token": 39.77353780669725, "gpu_peak_GB": 16.520324096, "weights_GB": 16.38147072, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+pipelined {"prefill_ms": 79.12457874044776, "ms_per_token": 51.226558820087845, "gpu_peak_GB": 2.165449216, "compressed_GB": 11.082881536, "cached_units": 0, "total_GB": 13.248330752000001, "same_tokens": true, "cache_GB": 0.0, "kernel": 3, "experts_impl": null, "first_divergence": null}
+idx8+v4+pipelined {"prefill_ms": 70.47623302787542, "ms_per_token": 50.068588725723856, "gpu_peak_GB": 2.173968896, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.257161728, "same_tokens": true, "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+idx8+v4s4+pipelined {"prefill_ms": 70.43307134881616, "ms_per_token": 50.269759043787175, "gpu_peak_GB": 2.182488576, "compressed_GB": 11.083815424, "cached_units": 0, "total_GB": 13.266304000000002, "same_tokens": true, "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+bf16+graph {"prefill_ms": 51.84656800702214, "ms_per_token": 16.71434930107725, "graph": true, "gpu_peak_GB": 16.6926848, "same_tokens": false, "first_divergence": 81}
+idx8+v4+graph FAILED AcceleratorError("CUDA error: operation failed due to a previous error during capture\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n")
+idx8+v4+pipelined+graph FAILED AcceleratorError("CUDA error: operation failed due to a previous error during capture\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n")
+idx8+pipelined+graph FAILED AcceleratorError("CUDA error: operation failed due to a previous error during capture\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n")
+{
+ "bf16 (control)": {
+  "ms_per_token": 39.77,
+  "x": 1.0,
+  "same": true
+ },
+ "idx8+pipelined": {
+  "ms_per_token": 51.23,
+  "x": 1.29,
+  "same": true
+ },
+ "idx8+v4+pipelined": {
+  "ms_per_token": 50.07,
+  "x": 1.26,
+  "same": true
+ },
+ "idx8+v4s4+pipelined": {
+  "ms_per_token": 50.27,
+  "x": 1.26,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 16.71,
+  "x": 0.42,
+  "same": false
+ },
+ "idx8+v4+graph": {
+  "error": "AcceleratorError(\"CUDA error: operation failed due to a previous error during capture\\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\\n\")"
+ },
+ "idx8+v4+pipelined+graph": {
+  "error": "AcceleratorError(\"CUDA error: operation failed due to a previous error during capture\\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\\n\")"
+ },
+ "idx8+pipelined+graph": {
+  "error": "AcceleratorError(\"CUDA error: operation failed due to a previous error during capture\\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\\n\")"
+ }
+}
+[00:09:06] Qwen3-30B-A3B
+  wrote 6195 -> /dev/shm/w/out/idx8_30b
+bf16 {"prefill_ms": 211.57609578222036, "ms_per_token": 63.7692165759018, "gpu_peak_GB": 61.925154816, "weights_GB": 61.064245248, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+[00:16:37] start 2026-09-27T00:16:37Z, commit dd2c1506c4268939cbee36762f3056a1a21acf64
+[00:16:37] gpu: NVIDIA A100-SXM4-80GB, 81920 MiB, 580.159.04, disk 22G free
+torch 2.9.1+cu128 cupy 14.2.0
+[00:16:45] df11pack: df11pack 0.1.0
+[00:16:45] Qwen3-30B-A3B (part 2)
+bf16 (reused) {"prefill_ms": 211.57609578222036, "ms_per_token": 63.7692165759018, "gpu_peak_GB": 61.925154816, "weights_GB": 61.064245248, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+pipelined {"prefill_ms": 376.85807421803474, "ms_per_token": 76.16377950051991, "gpu_peak_GB": 2.080079872, "compressed_GB": 41.066317312, "cached_units": 0, "total_GB": 43.146397184, "same_tokens": true, "cache_GB": 0.0, "kernel": 3, "experts_impl": "grouped_mm", "experts": {}, "first_divergence": null}
+idx8+v4+pipelined {"prefill_ms": 349.71036296337843, "ms_per_token": 78.23936810247659, "gpu_peak_GB": 2.088599552, "compressed_GB": 41.11705856, "cached_units": 0, "total_GB": 43.205658111999995, "same_tokens": true, "cache_GB": 0.0, "kernel": 4, "experts_impl": "grouped_mm", "experts": {}, "first_divergence": null}
+bf16+graph FAILED AcceleratorError("CUDA error: operation failed due to a previous error during capture\nSearch for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_BLOCKING=1\nCompile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.\n")
+Traceback (most recent call last):
+  File "/workspace/idx8-decode/e2e.py", line 260, in <module>
+    main()
+  File "/workspace/idx8-decode/e2e.py", line 214, in main
+    cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe, cache_gb=cache, **kw)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/idx8-decode/runtime.py", line 114, in __init__
+    self._init_experts(model, cfg, decoder, cache_gb, device)
+  File "/workspace/idx8-decode/runtime.py", line 215, in _init_experts
+    self.experts[i, e] = decoder(f"model.layers.{i}.mlp.experts.{e}")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/idx8-decode/runtime.py", line 94, in decoder
+    return Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=kernel,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/idx8-decode/kernels.py", line 502, in __init__
+    self.sm = cp.asarray(t["sign_mantissa"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/_creation/from_data.py", line 94, in asarray
+    return _core.array(a, dtype, copy, order, blocking=blocking)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cupy/_core/core.pyx", line 2821, in cupy._core.core.array
+  File "cupy/_core/core.pyx", line 2841, in cupy._core.core.array
+  File "cupy/_core/core.pyx", line 3067, in cupy._core.core._array_default
+  File "cupy/_core/core.pyx", line 176, in cupy._core.core.ndarray.__new__
+  File "cupy/_core/core.pyx", line 282, in cupy._core.core._ndarray_base._init
+  File "cupy/cuda/memory.pyx", line 904, in cupy.cuda.memory.alloc
+  File "cupy/cuda/memory.pyx", line 1614, in cupy.cuda.memory.MemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1635, in cupy.cuda.memory.MemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1350, in cupy.cuda.memory.SingleDeviceMemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1376, in cupy.cuda.memory.SingleDeviceMemoryPool._malloc
+  File "cupy/cuda/memory.pyx", line 1560, in cupy.cuda.memory.SingleDeviceMemoryPool._try_malloc
+cupy.cuda.memory.OutOfMemoryError: Out of memory allocating 4,718,592 bytes (allocated so far: 15,780,584,448 bytes).
+[00:20:25] Qwen3-8B (part 2)
+  wrote 39 -> /dev/shm/w/out/idx8_8b
+bf16 (reused) {"prefill_ms": 54.27125375717878, "ms_per_token": 39.77353780669725, "gpu_peak_GB": 16.520324096, "weights_GB": 16.38147072, "same_tokens": true}
+bf16+graph {"prefill_ms": 52.817156072705984, "ms_per_token": 16.71379403115844, "graph": true, "gpu_peak_GB": 16.667387904, "same_tokens": false, "first_divergence": 81}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+graph {"prefill_ms": 80.57362912222743, "ms_per_token": 44.96038225882753, "graph": true, "gpu_peak_GB": 2.312513536, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.395706367999999, "same_tokens": true, "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+idx8+v4+pipelined+graph {"prefill_ms": 82.49168610200286, "ms_per_token": 44.26712719136922, "graph": true, "gpu_peak_GB": 2.321033216, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.404226048, "same_tokens": true, "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+idx8+pipelined+graph {"prefill_ms": 87.03626971691847, "ms_per_token": 48.93180132865554, "graph": true, "gpu_peak_GB": 2.329552896, "compressed_GB": 11.082881536, "cached_units": 0, "total_GB": 13.412434432000001, "same_tokens": true, "cache_GB": 0.0, "kernel": 3, "experts_impl": null, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 39.77,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 16.71,
+  "x": 0.42,
+  "same": false
+ },
+ "idx8+v4+graph": {
+  "ms_per_token": 44.96,
+  "x": 1.13,
+  "same": true
+ },
+ "idx8+v4+pipelined+graph": {
+  "ms_per_token": 44.27,
+  "x": 1.11,
+  "same": true
+ },
+ "idx8+pipelined+graph": {
+  "ms_per_token": 48.93,
+  "x": 1.23,
+  "same": true
+ }
+}
+[00:23:59] ALL DONE (part 2)
+[00:24:33] bench_parts, commit d6e07237574bd665ad713f666fb14cc77c725f7a
+copy bandwidth 1760.6 GB/s (read + write)
+lm_head                  v3 3.198/1.916  v4 2.234/1.133 ms (full/decode only)  matvec 0.710 ms  ok=True
+model.embed_tokens       v3 2.678/1.580  v4 2.215/1.119 ms (full/decode only)  matvec 0.711 ms  ok=True
+model.layers.0           v3 0.848/0.507  v4 0.714/0.368 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.1           v3 0.899/0.521  v4 0.746/0.389 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.2           v3 0.896/0.523  v4 0.762/0.405 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.3           v3 0.890/0.521  v4 0.753/0.398 ms (full/decode only)  matvec 0.294 ms  ok=True
+model.layers.4           v3 0.857/0.509  v4 0.723/0.377 ms (full/decode only)  matvec 0.292 ms  ok=True
+model.layers.5           v3 0.847/0.505  v4 0.712/0.367 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.6           v3 0.853/0.505  v4 0.708/0.365 ms (full/decode only)  matvec 0.294 ms  ok=True
+model.layers.7           v3 0.845/0.507  v4 0.712/0.368 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.8           v3 0.845/0.504  v4 0.710/0.365 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.9           v3 0.848/0.508  v4 0.714/0.369 ms (full/decode only)  matvec 0.294 ms  ok=True
+model.layers.10          v3 0.846/0.507  v4 0.712/0.367 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.11          v3 0.845/0.507  v4 0.712/0.367 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.12          v3 0.849/0.507  v4 0.711/0.369 ms (full/decode only)  matvec 0.294 ms  ok=True
+model.layers.13          v3 0.848/0.508  v4 0.712/0.368 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.14          v3 0.845/0.507  v4 0.711/0.368 ms (full/decode only)  matvec 0.292 ms  ok=True
+model.layers.15          v3 0.851/0.508  v4 0.712/0.368 ms (full/decode only)  matvec 0.294 ms  ok=True
+model.layers.16          v3 0.849/0.509  v4 0.711/0.369 ms (full/decode only)  matvec 0.294 ms  ok=True
+model.layers.17          v3 0.856/0.508  v4 0.712/0.369 ms (full/decode only)  matvec 0.294 ms  ok=True
+model.layers.18          v3 0.853/0.509  v4 0.711/0.369 ms (full/decode only)  matvec 0.295 ms  ok=True
+model.layers.19          v3 0.846/0.504  v4 0.711/0.366 ms (full/decode only)  matvec 0.295 ms  ok=True
+model.layers.20          v3 0.846/0.505  v4 0.710/0.365 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.21          v3 0.846/0.505  v4 0.710/0.365 ms (full/decode only)  matvec 0.292 ms  ok=True
+model.layers.22          v3 0.846/0.505  v4 0.711/0.366 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.23          v3 0.844/0.504  v4 0.711/0.366 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.24          v3 0.844/0.504  v4 0.709/0.366 ms (full/decode only)  matvec 0.292 ms  ok=True
+model.layers.25          v3 0.845/0.506  v4 0.710/0.366 ms (full/decode only)  matvec 0.292 ms  ok=True
+model.layers.26          v3 0.844/0.506  v4 0.711/0.367 ms (full/decode only)  matvec 0.295 ms  ok=True
+model.layers.27          v3 0.846/0.507  v4 0.711/0.368 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.28          v3 0.846/0.508  v4 0.709/0.369 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.29          v3 0.846/0.507  v4 0.712/0.366 ms (full/decode only)  matvec 0.295 ms  ok=True
+model.layers.30          v3 0.847/0.509  v4 0.710/0.367 ms (full/decode only)  matvec 0.295 ms  ok=True
+model.layers.31          v3 0.845/0.506  v4 0.710/0.365 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.32          v3 0.846/0.507  v4 0.711/0.366 ms (full/decode only)  matvec 0.294 ms  ok=True
+model.layers.33          v3 0.846/0.507  v4 0.712/0.367 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.34          v3 0.848/0.508  v4 0.710/0.368 ms (full/decode only)  matvec 0.293 ms  ok=True
+model.layers.35          v3 0.850/0.509  v4 0.713/0.370 ms (full/decode only)  matvec 0.294 ms  ok=True
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "date": "2026-09-27",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "units": 38,
+ "weights": 8190427136,
+ "compressed_bytes": 11082525997,
+ "copy_GBps_read_plus_write": 1760.5673124770224,
+ "all_checksums_ok": true,
+ "total_ms": {
+  "v3_full_ms": 36.52620804309845,
+  "v3_decode_only_ms": 21.78118407726288,
+  "v4_full_ms": 30.18745595216751,
+  "v4_decode_only_ms": 15.567856043577194
+ },
+ "bf16_matvec_total_ms": 11.982015952467918,
+ "v4_decode_only_GBps_compressed_in": 711.8851796919269
+}
+[00:27:41] bench_fused, commit d1213d0aaf08d07b01cb4eb2817b3b3286af30ee
+[00:31:06] bench_fused full, commit 199a15d7491fc4ac24615ac6fbac625d3ededc04
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 2.254 ms  cuBLAS 0.713 ms  v4 decode 2.604 ms  err 9.69e-08 (cuBLAS 1.85e-03) ok=True
+model.layers.0           fused 0.654 ms  cuBLAS 0.306 ms  v4 decode 0.712 ms  err 1.40e-07 (cuBLAS 1.61e-03) ok=True
+model.layers.1           fused 0.700 ms  cuBLAS 0.304 ms  v4 decode 0.747 ms  err 8.57e-08 (cuBLAS 2.27e-03) ok=True
+model.layers.2           fused 0.885 ms  cuBLAS 0.314 ms  v4 decode 0.888 ms  err 1.54e-07 (cuBLAS 3.43e-03) ok=True
+model.layers.3           fused 0.761 ms  cuBLAS 0.308 ms  v4 decode 0.790 ms  err 8.03e-08 (cuBLAS 2.50e-03) ok=True
+model.layers.4           fused 0.793 ms  cuBLAS 0.313 ms  v4 decode 0.843 ms  err 1.19e-07 (cuBLAS 2.71e-03) ok=True
+model.layers.5           fused 0.755 ms  cuBLAS 0.312 ms  v4 decode 0.801 ms  err 1.07e-07 (cuBLAS 2.82e-03) ok=True
+model.layers.6           fused 0.715 ms  cuBLAS 0.308 ms  v4 decode 0.770 ms  err 1.15e-07 (cuBLAS 3.45e-03) ok=True
+model.layers.7           fused 0.717 ms  cuBLAS 0.308 ms  v4 decode 0.767 ms  err 1.05e-07 (cuBLAS 2.32e-03) ok=True
+model.layers.8           fused 0.776 ms  cuBLAS 0.314 ms  v4 decode 0.825 ms  err 8.06e-08 (cuBLAS 2.13e-03) ok=True
+model.layers.9           fused 0.723 ms  cuBLAS 0.309 ms  v4 decode 0.776 ms  err 1.06e-07 (cuBLAS 2.88e-03) ok=True
+model.layers.10          fused 0.720 ms  cuBLAS 0.308 ms  v4 decode 0.767 ms  err 1.01e-07 (cuBLAS 2.20e-03) ok=True
+model.layers.11          fused 0.703 ms  cuBLAS 0.308 ms  v4 decode 0.760 ms  err 1.05e-07 (cuBLAS 2.19e-03) ok=True
+model.layers.12          fused 0.786 ms  cuBLAS 0.313 ms  v4 decode 0.827 ms  err 9.73e-08 (cuBLAS 2.58e-03) ok=True
+model.layers.13          fused 0.779 ms  cuBLAS 0.313 ms  v4 decode 0.829 ms  err 1.23e-07 (cuBLAS 2.72e-03) ok=True
+model.layers.14          fused 0.759 ms  cuBLAS 0.311 ms  v4 decode 0.802 ms  err 9.35e-08 (cuBLAS 2.45e-03) ok=True
+model.layers.15          fused 0.780 ms  cuBLAS 0.313 ms  v4 decode 0.828 ms  err 9.58e-08 (cuBLAS 2.49e-03) ok=True
+model.layers.16          fused 0.783 ms  cuBLAS 0.314 ms  v4 decode 0.827 ms  err 1.31e-07 (cuBLAS 2.62e-03) ok=True
+model.layers.17          fused 0.724 ms  cuBLAS 0.308 ms  v4 decode 0.774 ms  err 9.76e-08 (cuBLAS 2.52e-03) ok=True
+model.layers.18          fused 0.715 ms  cuBLAS 0.308 ms  v4 decode 0.767 ms  err 1.05e-07 (cuBLAS 2.59e-03) ok=True
+model.layers.19          fused 0.782 ms  cuBLAS 0.313 ms  v4 decode 0.827 ms  err 1.03e-07 (cuBLAS 2.54e-03) ok=True
+model.layers.20          fused 0.718 ms  cuBLAS 0.309 ms  v4 decode 0.772 ms  err 1.01e-07 (cuBLAS 2.55e-03) ok=True
+model.layers.21          fused 0.779 ms  cuBLAS 0.313 ms  v4 decode 0.826 ms  err 1.63e-07 (cuBLAS 2.61e-03) ok=True
+model.layers.22          fused 0.768 ms  cuBLAS 0.313 ms  v4 decode 0.817 ms  err 1.00e-07 (cuBLAS 2.72e-03) ok=True
+model.layers.23          fused 0.720 ms  cuBLAS 0.309 ms  v4 decode 0.772 ms  err 9.68e-08 (cuBLAS 2.33e-03) ok=True
+model.layers.24          fused 0.776 ms  cuBLAS 0.314 ms  v4 decode 0.826 ms  err 1.09e-07 (cuBLAS 2.90e-03) ok=True
+model.layers.25          fused 0.723 ms  cuBLAS 0.308 ms  v4 decode 0.773 ms  err 1.41e-07 (cuBLAS 2.82e-03) ok=True
+model.layers.26          fused 0.712 ms  cuBLAS 0.309 ms  v4 decode 0.767 ms  err 1.07e-07 (cuBLAS 2.17e-03) ok=True
+model.layers.27          fused 0.782 ms  cuBLAS 0.313 ms  v4 decode 0.827 ms  err 1.11e-07 (cuBLAS 2.78e-03) ok=True
+model.layers.28          fused 0.721 ms  cuBLAS 0.309 ms  v4 decode 0.772 ms  err 9.37e-08 (cuBLAS 2.39e-03) ok=True
+model.layers.29          fused 0.716 ms  cuBLAS 0.309 ms  v4 decode 0.767 ms  err 1.20e-07 (cuBLAS 2.50e-03) ok=True
+model.layers.30          fused 0.778 ms  cuBLAS 0.313 ms  v4 decode 0.826 ms  err 1.06e-07 (cuBLAS 2.47e-03) ok=True
+model.layers.31          fused 0.764 ms  cuBLAS 0.312 ms  v4 decode 0.810 ms  err 8.81e-08 (cuBLAS 2.05e-03) ok=True
+model.layers.32          fused 0.719 ms  cuBLAS 0.311 ms  v4 decode 0.773 ms  err 8.33e-08 (cuBLAS 2.06e-03) ok=True
+model.layers.33          fused 0.715 ms  cuBLAS 0.309 ms  v4 decode 0.767 ms  err 1.16e-07 (cuBLAS 3.29e-03) ok=True
+model.layers.34          fused 0.781 ms  cuBLAS 0.316 ms  v4 decode 0.827 ms  err 7.94e-08 (cuBLAS 2.26e-03) ok=True
+model.layers.35          fused 0.786 ms  cuBLAS 0.317 ms  v4 decode 0.829 ms  err 1.64e-07 (cuBLAS 2.78e-03) ok=True
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "date": "2026-09-27",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "threads": 512,
+ "units": 37,
+ "weights": 7568097280,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 29.222559958696365,
+ "cublas_matvec_ms": 11.9008160084486,
+ "v4_decode_ms": 31.282208114862442,
+ "fused_over_cublas": 2.4555089279550875,
+ "decode_plus_matvec_over_fused": 1.4777289937755838
+}
+[00:32:01] done
