@@ -1,6 +1,7 @@
 # idx8 against DF11: the same bitstream, decoded 2× faster
 
-Status 2026-09-27: draft, not published, not yet reviewed by fresh eyes (NORMS 6.1).
+Status 2026-09-27 (updated after Result 8): draft, not published, not yet reviewed by
+fresh eyes (NORMS 6.1).
 The numbers are copied from the README results named in each table, which remain
 the place they live; every one traces to a file in `results/`.
 
@@ -81,6 +82,15 @@ memory (29 ms to read 10.2 GB of compressed data is 0.35 TB/s, against 1.76 TB/s
 measured copy bandwidth); that they are limited by instruction issue is a hypothesis,
 not profiled.
 
+**In the runtime (README Result 8, A40).** The prototype made deterministic (one
+launch per matrix, rows summed in a fixed order, BF16 out) runs every linear layer of
+a one-token step. On an A40, Qwen3-8B through the CUDA-graph loop: 38.5 ms per token
+against 34.3 for BF16 (1.12×) and 88.4 for decode-then-matmul, in 13.4 GB against
+16.7 GB, with all 128 tokens equal to BF16's. The kernel alone is 1.14× cuBLAS there,
+and its outputs are closer to the exact result than cuBLAS' (99.98% against 78.5%
+correctly rounded on the worst unit). A variant with less shared memory per thread
+was 1.67× slower, so shared-memory occupancy is not what limits it.
+
 ## Threats to validity
 
 - One GPU model for v3, v4 and the fused kernel; one model family (Qwen3).
@@ -93,10 +103,11 @@ not profiled.
 
 ## Next
 
-1. Make the fused kernel reproducible (fixed-order row sums instead of `atomicAdd`)
-   and cut its per-weight instruction count: fewer operations to rebuild BF16, wider
-   refills, and a look at tensor-core accumulation as NWC plans for the A100.
-2. Put it in the runtime for batch-1 decode steps and measure tokens per second
-   with the CUDA graph, tokens checked as now.
-3. MoE: the graph needs an expert matmul that does not synchronise (a fused expert
-   kernel would be one).
+1. ~~Make the fused kernel reproducible and put it in the runtime.~~ Done
+   2026-09-27 (README Result 8).
+2. Measure the fused runtime on the A100 (needs funds; about $1 of GPU time).
+3. Find what limits the fused kernel. Nsight Compute was denied on RunPod
+   (`ERR_NVGPUCTRPERM`); a local GPU or a host that allows counters would answer it
+   directly instead of by trial variants.
+4. MoE: a fused expert kernel would also remove the synchronising `grouped_mm`
+   that stops CUDA graphs there.

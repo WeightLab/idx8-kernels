@@ -36,6 +36,8 @@ decodes faster on the same data; this repo measures it.
 - `arch/qwen3-moe.toml`: df11pack definition with one unit per expert;
   `pod/run_moe.sh` runs the MoE test (Result 4).
 - `pod/run_speed.sh`: the A100 runs of Results 5 (`STEP=rows`) and 6 (`STEP=v3`).
+- Result 8: `kernels.py` `FusedMatvec2`, `runtime.py` `fused=`, `tiny_model.py`
+  (a random 2-layer Qwen3 for smoke tests), `pod/run_fused.sh`.
 - Result 7: kernel v4 (`kernels.py`, `units.multi_lut`), the CUDA-graph loop
   (`e2e.py` `measure_graph`, checked on the CPU by `test_e2e_loop.py`),
   `bench_parts.py` (decode without the write-out, cuBLAS matvec, copy bandwidth),
@@ -294,6 +296,46 @@ weights; cuBLAS' own (BF16 output) is 1.6e-3 to 3.4e-3; a sign-flip mutant is ca
 It is not in the runtime: rows are summed with fp32 `atomicAdd`, so the result is
 not reproducible bit for bit from run to run. It had one optimisation round.
 
+## Result 8: the fused decode + matvec in the runtime, A40
+
+2026-09-27, on an NVIDIA A40 (the A100 had to wait for funds); session log and
+prediction check in `results/fused/` (`SESSION.md`, `PREDICTIONS.md`).
+
+`kernels.py` `fused_matvec2_idx8_v4` is the Result 7 prototype made usable: one
+launch per matrix, each CUDA block holding whole rows and summing them in a fixed
+order, BF16 out. With `runtime.py` `fused=2`, a one-token step runs every linear
+layer this way and never writes the BF16 weights; the prompt still decodes whole
+units. Qwen3-8B, 36 layers + LM head (`results/fused/fused_qwen3-8b_A40_k*.json`):
+
+| | time | vs cuBLAS matvec, same run |
+|---|---|---|
+| cuBLAS BF16 matvec | 29.49 ms | 1.00× |
+| fused, kernel 2 (runtime) | **33.61 ms** | 1.14× |
+| fused, Result 7 prototype | 32.23 ms | 1.10× |
+| v4 decode, then cuBLAS | 82.51 ms | 2.80× |
+
+Kernel 2 gives the same bits on every run, and at least 99.98% of its outputs equal
+the float64 result rounded to BF16; cuBLAS' outputs do so for 78.5% on the worst
+unit. A sign-flip mutant is caught. A variant decoding in chunks of 8 (`fused=3`,
+less shared memory) was slower: 55.99 ms.
+
+End to end, same test as Result 7 (`results/fused/e2e_Qwen3-8B_NVIDIA_A40.json`):
+
+| configuration | ms/token | vs BF16, same loop | GPU memory |
+|---|---|---|---|
+| BF16, eager `generate` | 40.14 | 1.00× | 16.5 GB |
+| BF16, CUDA graph | 34.28 | 1.00× | 16.7 GB |
+| idx8 v4 decode, pipelined, graph | 88.40 | 2.58× | 13.4 GB |
+| **idx8 fused, graph** | **38.47** | **1.12×** | 13.4 GB |
+| idx8 fused, eager `generate` | 48.39 | 1.21× | 13.3 GB |
+
+All 128 tokens of every idx8 row equal its control's (the BF16 graph run, or eager
+BF16). On the A40 the fused runtime is 2.3× faster than decoding the weights first,
+and 12% slower than BF16 in 80% of its GPU memory. The A40 has about a third of the
+A100's memory bandwidth (0.7 against 2.0 TB/s, specifications); our hypothesis is
+that this slows BF16 more than the fused kernel, which is limited by its decoder.
+The fused runtime has not been measured on the A100 yet.
+
 ## Related work (checked 2026-09-25)
 
 Other systems also entropy-code the BF16 exponent and decode on the GPU: DFloat11
@@ -362,6 +404,8 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
     (code of commit d6e0723 reproduces both), then `python bench_parts.py --idx8 ...
     --source ...` and `python bench_fused.py --idx8 ... --source ... --threads 512`
     (commit 199a15d). Headline kernel alone: `python bench.py ... --version 4 --threads 768 --syms 3`.
+  - Result 8: `W=/root/w X=/root/x bash pod/run_fused.sh` (commit 6a1cccf); variant 3:
+    `python bench_fused.py --idx8 ... --source ... --kernel 3` (commit d6c9846).
 
 ## Licence
 
