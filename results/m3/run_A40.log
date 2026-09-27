@@ -1,0 +1,44 @@
+[10:05:09] start, commit 50956eaa1547d1cbb490b68f61a8b3a57e862529; NVIDIA A40, 580.159.04
+  wrote 39 -> /root/w/idx8_8b
+model.layers.0     m3/idx8 size -0.752%  decode m3 2.601 v4 1.219  fused m3 1.414 v2 0.871 cuBLAS 0.753 ms  ok=True same=True err=1.9e-03
+model.layers.1     m3/idx8 size -0.493%  decode m3 3.147 v4 1.284  fused m3 1.781 v2 0.916 cuBLAS 0.749 ms  ok=True same=True err=1.8e-03
+model.layers.2     m3/idx8 size -0.555%  decode m3 3.194 v4 1.287  fused m3 1.813 v2 0.958 cuBLAS 0.750 ms  ok=True same=True err=3.4e-03
+model.layers.3     m3/idx8 size -0.468%  decode m3 3.178 v4 1.311  fused m3 1.802 v2 0.939 cuBLAS 0.752 ms  ok=True same=True err=2.0e-03
+model.layers.4     m3/idx8 size -0.739%  decode m3 2.766 v4 1.280  fused m3 1.567 v2 0.875 cuBLAS 0.754 ms  ok=True same=True err=2.6e-03
+model.layers.5     m3/idx8 size -0.669%  decode m3 2.627 v4 1.383  fused m3 1.437 v2 0.836 cuBLAS 0.756 ms  ok=True same=True err=2.1e-03
+model.layers.6     m3/idx8 size -0.657%  decode m3 2.620 v4 1.255  fused m3 1.414 v2 0.839 cuBLAS 0.752 ms  ok=True same=True err=2.8e-03
+model.layers.7     m3/idx8 size -0.657%  decode m3 2.591 v4 1.288  fused m3 1.388 v2 0.861 cuBLAS 0.752 ms  ok=True same=True err=2.7e-03
+{
+ "gpu": "NVIDIA A40",
+ "date": "2026-09-27",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "layers": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "weights": 1543503872,
+ "m3_vs_idx8_size_pct": -0.6207222592679917,
+ "all_decode_bit_identical": true,
+ "all_fused_same_bits_as_v2": true,
+ "max_fused_rel_err": 0.003431189825854237,
+ "mutant_caught": true,
+ "total_ms": {
+  "m3_decode": 22.723360180854797,
+  "v4_decode": 10.304960012435913,
+  "m3_fused": 12.61572813987732,
+  "v2_fused": 7.096032023429871,
+  "cublas": 6.018303990364075
+ },
+ "m3_decode_over_v4": 2.2050896028157796,
+ "m3_fused_over_v2_fused": 1.7778567089638782,
+ "m3_fused_over_cublas": 2.096226471789461
+}
+[10:09:37] ALL DONE

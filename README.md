@@ -37,6 +37,8 @@ decodes faster on the same data; this repo measures it.
   `pod/run_moe.sh` runs the MoE test (Result 4).
 - `pod/run_speed.sh`: the A100 runs of Results 5 (`STEP=rows`) and 6 (`STEP=v3`).
 - Fused experts: `kernels.py` `FusedMoE`, `tiny_model.py --moe`, `pod/run_next.sh`.
+- m3: `m3.py` (format, encoder, CPU decoder; `test_m3.py`), `kernels_m3.py`,
+  `bench_m3.py`, `pod/run_m3.sh`.
 - Result 8: `kernels.py` `FusedMatvec2`, `runtime.py` `fused=`, `tiny_model.py`
   (a random 2-layer Qwen3 for smoke tests), `pod/run_fused.sh`.
 - Result 7: kernel v4 (`kernels.py`, `units.multi_lut`), the CUDA-graph loop
@@ -345,6 +347,29 @@ weights. So far it has run only on a random 2-layer MoE with Qwen3-30B-A3B's exp
 shapes, where every path gave the BF16 control's tokens (`results/next/SESSION.md`);
 the Qwen3-30B-A3B and A100 runs are `PART=full bash pod/run_next.sh`, with their
 predictions already in `results/next/PREDICTIONS.md`.
+
+## m3: coding the top 3 mantissa bits too (2026-09-27)
+
+`../mantissa_compression` measured that the top mantissa bits are slightly
+compressible, and that coding them with the exponent only pays with an idx8-style
+index (its FINDINGS.md, section 5). `m3.py` is that format made real: the exponent and
+the top 3 mantissa bits as one 11-bit symbol, one canonical Huffman code per unit,
+idx8 index; sign and the low 4 bits raw. `kernels_m3.py` decodes it on the GPU, in
+full or fused into the matvec.
+
+- **Size** (measured, lossless, every checked block bit for bit): Qwen3-0.6B layers,
+  10.760 bits per weight against 10.835 for idx8 and 10.907 for DF11 (-1.35% against
+  DF11; `results/m3/sizes_qwen3-0.6b.json`). Qwen3-8B layers 0-7: 0.62% smaller than
+  idx8 (`results/m3/bench_qwen3-8b_A40.json`).
+- **Speed** (A40, the same layers): full decode 2.21x slower than v4, fused matvec
+  1.78x slower than FusedMatvec2 (2.10x cuBLAS against 1.18x). Its fused outputs are
+  the same bits as FusedMatvec2's. The codes average 5.59 bits instead of about 2.7,
+  so a 12-bit lookup yields 1.76 symbols instead of 2.89 (CPU count,
+  `results/m3/lookups_qwen3-0.6b_layer0.txt`).
+
+With these kernels, 0.6% of size costs 1.8x the weight time per token: not worth it
+for speed. It would matter only where size is what counts (storage, download), or
+with a decoder that takes more bits per lookup.
 
 ## Related work (checked 2026-09-25)
 

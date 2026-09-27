@@ -1,0 +1,213 @@
+{
+ "summary": {
+  "gpu": "NVIDIA A40",
+  "date": "2026-09-27",
+  "torch": "2.9.1+cu128",
+  "cupy": "14.2.0",
+  "python": "3.12.3",
+  "layers": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "weights": 1543503872,
+  "m3_vs_idx8_size_pct": -0.6207222592679917,
+  "all_decode_bit_identical": true,
+  "all_fused_same_bits_as_v2": true,
+  "max_fused_rel_err": 0.003431189825854237,
+  "mutant_caught": true,
+  "total_ms": {
+   "m3_decode": 22.723360180854797,
+   "v4_decode": 10.304960012435913,
+   "m3_fused": 12.61572813987732,
+   "v2_fused": 7.096032023429871,
+   "cublas": 6.018303990364075
+  },
+  "m3_decode_over_v4": 2.2050896028157796,
+  "m3_fused_over_v2_fused": 1.7778567089638782,
+  "m3_fused_over_cublas": 2.096226471789461
+ },
+ "units": [
+  {
+   "unit": "model.layers.0",
+   "weights": 192937984,
+   "m3_bytes": 257303461,
+   "idx8_bytes": 259253640,
+   "max_code_len": 28,
+   "escapes": 228,
+   "decode_bit_identical": {
+    "m3": true,
+    "v4": true
+   },
+   "fused_same_bits_as_v2": true,
+   "fused_rel_err": 0.0018600721722232272,
+   "ms": {
+    "m3_decode": 2.600816011428833,
+    "v4_decode": 1.218671977519989,
+    "m3_fused": 1.4141600131988525,
+    "v2_fused": 0.8708319962024689,
+    "cublas": 0.7529280185699463
+   },
+   "encode_seconds": 93.4
+  },
+  {
+   "unit": "model.layers.1",
+   "weights": 192937984,
+   "m3_bytes": 277679055,
+   "idx8_bytes": 279055805,
+   "max_code_len": 28,
+   "escapes": 670,
+   "decode_bit_identical": {
+    "m3": true,
+    "v4": true
+   },
+   "fused_same_bits_as_v2": true,
+   "fused_rel_err": 0.001834927415689549,
+   "ms": {
+    "m3_decode": 3.146672010421753,
+    "v4_decode": 1.2835839986801147,
+    "m3_fused": 1.7806879878044128,
+    "v2_fused": 0.9159199893474579,
+    "cublas": 0.7486239969730377
+   },
+   "encode_seconds": 13.6
+  },
+  {
+   "unit": "model.layers.2",
+   "weights": 192937984,
+   "m3_bytes": 279623091,
+   "idx8_bytes": 281182828,
+   "max_code_len": 27,
+   "escapes": 487,
+   "decode_bit_identical": {
+    "m3": true,
+    "v4": true
+   },
+   "fused_same_bits_as_v2": true,
+   "fused_rel_err": 0.003431189825854237,
+   "ms": {
+    "m3_decode": 3.1938400268554688,
+    "v4_decode": 1.2868960499763489,
+    "m3_fused": 1.8129440546035767,
+    "v2_fused": 0.9584320187568665,
+    "cublas": 0.750463992357254
+   },
+   "encode_seconds": 13.0
+  },
+  {
+   "unit": "model.layers.3",
+   "weights": 192937984,
+   "m3_bytes": 277669488,
+   "idx8_bytes": 278974783,
+   "max_code_len": 27,
+   "escapes": 78,
+   "decode_bit_identical": {
+    "m3": true,
+    "v4": true
+   },
+   "fused_same_bits_as_v2": true,
+   "fused_rel_err": 0.002043454185069395,
+   "ms": {
+    "m3_decode": 3.178239941596985,
+    "v4_decode": 1.3106560111045837,
+    "m3_fused": 1.802016019821167,
+    "v2_fused": 0.93886399269104,
+    "cublas": 0.7521600127220154
+   },
+   "encode_seconds": 13.0
+  },
+  {
+   "unit": "model.layers.4",
+   "weights": 192937984,
+   "m3_bytes": 261764564,
+   "idx8_bytes": 263713284,
+   "max_code_len": 28,
+   "escapes": 426,
+   "decode_bit_identical": {
+    "m3": true,
+    "v4": true
+   },
+   "fused_same_bits_as_v2": true,
+   "fused_rel_err": 0.002555864169239624,
+   "ms": {
+    "m3_decode": 2.7661280632019043,
+    "v4_decode": 1.2796159982681274,
+    "m3_fused": 1.5667679905891418,
+    "v2_fused": 0.8754079937934875,
+    "cublas": 0.7537759840488434
+   },
+   "encode_seconds": 15.3
+  },
+  {
+   "unit": "model.layers.5",
+   "weights": 192937984,
+   "m3_bytes": 258074001,
+   "idx8_bytes": 259811581,
+   "max_code_len": 28,
+   "escapes": 81,
+   "decode_bit_identical": {
+    "m3": true,
+    "v4": true
+   },
+   "fused_same_bits_as_v2": true,
+   "fused_rel_err": 0.002137170481591202,
+   "ms": {
+    "m3_decode": 2.626960039138794,
+    "v4_decode": 1.3825759887695312,
+    "m3_fused": 1.4374080300331116,
+    "v2_fused": 0.8358240127563477,
+    "cublas": 0.7557279765605927
+   },
+   "encode_seconds": 14.0
+  },
+  {
+   "unit": "model.layers.6",
+   "weights": 192937984,
+   "m3_bytes": 257617502,
+   "idx8_bytes": 259322311,
+   "max_code_len": 28,
+   "escapes": 321,
+   "decode_bit_identical": {
+    "m3": true,
+    "v4": true
+   },
+   "fused_same_bits_as_v2": true,
+   "fused_rel_err": 0.002762437680273839,
+   "ms": {
+    "m3_decode": 2.619904041290283,
+    "v4_decode": 1.2545599937438965,
+    "m3_fused": 1.413536012172699,
+    "v2_fused": 0.8393120169639587,
+    "cublas": 0.7522239983081818
+   },
+   "encode_seconds": 14.0
+  },
+  {
+   "unit": "model.layers.7",
+   "weights": 192937984,
+   "m3_bytes": 257548567,
+   "idx8_bytes": 259252471,
+   "max_code_len": 28,
+   "escapes": 76,
+   "decode_bit_identical": {
+    "m3": true,
+    "v4": true
+   },
+   "fused_same_bits_as_v2": true,
+   "fused_rel_err": 0.0026698166064288396,
+   "ms": {
+    "m3_decode": 2.5908000469207764,
+    "v4_decode": 1.2883999943733215,
+    "m3_fused": 1.388208031654358,
+    "v2_fused": 0.8614400029182434,
+    "cublas": 0.7524000108242035
+   },
+   "encode_seconds": 13.0
+  }
+ ]
+}
