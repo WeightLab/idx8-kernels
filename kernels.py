@@ -504,7 +504,7 @@ extern "C" __global__ void fused_matvec_idx8_v4(
         for (int k = 0; k < 64; k += 8) {
             const uint4 xv = *(const uint4*)(x + k);
             const uint2 sv = *(const uint2*)(smb + k);
-            const uint2 ev = *(const uint2*)(row + k);
+            const uint2 ev = make_uint2(*(const u32*)(row + k), *(const u32*)(row + k + 4));  // rows: 4-byte aligned
             #pragma unroll
             for (int h = 0; h < 2; ++h) {
                 const u32 sm4 = h ? sv.y : sv.x, e4 = h ? ev.y : ev.x;
