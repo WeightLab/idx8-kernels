@@ -1130,7 +1130,10 @@ class Idx8Multi:
         assert all(u.THREADS == self.THREADS for u in units)
 
     def decode(self, sel_ptr, n_sel, out_a, stride_a, split, out_b, stride_b, stream=None):
-        """sel_ptr: device address of n_sel int64 unit indices; outputs as addresses."""
+        """sel_ptr: device address of n_sel int64 unit indices; outputs as addresses.
+        The write-out works four weights at a time, so split and both strides must be
+        multiples of 4."""
+        assert split % 4 == 0 and stride_a % 4 == 0 and stride_b % 4 == 0
         grid = (math.ceil(self.n_blocks / (self.THREADS * self.tiles)), n_sel)
         _launch(idx8_kernel("decode_idx8_multi"), grid, (self.THREADS,),
                 (self.table, np.uint64(sel_ptr), np.int32(self.block), np.uint64(out_a),
@@ -1186,7 +1189,8 @@ class FusedMatvec2:
         self.out_f, self.in_f = out_features, in_features
         self.n_blocks = out_features * in_features // 64
         spr = in_features // 2048
-        self.T = 32 * spr * max(1, 16 // spr)       # whole rows per CUDA block, 384-512 threads
+        self.T = 32 * spr * max(1, 16 // spr)       # whole rows per CUDA block: 512 threads for 1, 2, 4, 8, 16
+        assert self.T <= 1024, "rows too long for one CUDA block"   # superblocks per row, fewer otherwise
         rows = (self.T // 32) // spr
         self.grid = (math.ceil(out_features / rows),)
         self.shared = ((unit.n_luts * 256 + 15) & ~15) + 4096 * 4 + self.T * stage + (self.T // 32) * 4

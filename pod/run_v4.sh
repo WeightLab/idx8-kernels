@@ -17,6 +17,8 @@ GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '_')
 LOG=$R/run.log
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
 die() { log "FATAL: $*"; exit 1; }
+# Safety stop after two hours. A stopped pod keeps its volume (/workspace, where
+# results/ is) but loses its container disk: keep results/ on the volume.
 [ -n "${RUNPOD_POD_ID:-}" ] && ( sleep 7200; runpodctl stop pod "$RUNPOD_POD_ID" ) &
 log "start $(date -u +%Y-%m-%dT%H:%M:%SZ), commit $(cat COMMIT 2>/dev/null || echo unknown)"
 log "gpu: $(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader), disk $(df -h $W | awk 'NR==2{print $4}') free"

@@ -69,7 +69,9 @@ def main():
                 fm(y, flip_sign=flip)
                 return torch.from_dlpack(y).double()
 
-            fused = run
+            def fused():                        # timed: zeroing and the launch only
+                y.fill(0)
+                fm(y)
         else:
             mats, first = [], 0
             for w in ws:

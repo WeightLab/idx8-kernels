@@ -76,7 +76,9 @@ class FastTable(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("IDX8_DIR"), "set IDX8_DIR")
 class MultiTable(unittest.TestCase):
     """Kernel v4's multi-symbol table, 3 and 4 symbols per lookup, must decode
-    exactly what DF11's tables decode, escapes and the short last block included."""
+    exactly what DF11's tables decode: the first and last block, up to 20 escaped
+    blocks where a unit has them, and a random sample. (Qwen3 units are whole
+    blocks, so no short last block occurs here.)"""
 
     def test_same_as_reference(self):
         d = Dir(os.environ["IDX8_DIR"])

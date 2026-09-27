@@ -1,6 +1,7 @@
 """End-to-end generation speed: the BF16 model against the compressed runtime in
-several configurations, measured, not estimated. Every configuration must produce
-exactly the reference tokens (greedy), since its weights are bit-identical.
+several configurations, measured, not estimated. Each row records whether it produced
+exactly the reference tokens (greedy); with bit-identical weights it should, except
+the fused configurations, whose sums are rounded differently from cuBLAS'.
 
     python e2e.py --source DIR --df11 DIR --idx8 DIR --out results/X.json
 
@@ -227,9 +228,10 @@ def main():
             print(name, json.dumps(rows[name]), flush=True)
             save(rows)
             continue
-        cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe, cache_gb=cache, **kw)
-        r, err = None, None
+        r, err, cm = None, None, None
         try:
+            cm = CompressedModel(a.source, a.df11 if fmt == "df11" else a.idx8, fmt, pipeline=pipe,
+                                 cache_gb=cache, **kw)
             if graph:
                 r = measure_graph(cm.model, ids, a.new, a.repeat)
             else:
@@ -239,7 +241,7 @@ def main():
         if err:                                 # freed outside the except block, as above
             rows[name] = {"error": err}
             print(name, "FAILED", err, flush=True)
-            del cm
+            cm = None
             free()
             save(rows)
             continue
@@ -269,7 +271,13 @@ def main():
         v["slowdown_vs_bf16"] = v["ms_per_token"] / base
         if gbase and "graph" in k.split("+"):
             v["slowdown_vs_bf16_graph"] = v["ms_per_token"] / gbase
-    res = {"gpu": torch.cuda.get_device_name(), "source": a.source, "prompt_tokens": int(ids.shape[1]),
+    import platform, transformers
+    commit = Path(__file__).with_name("COMMIT")
+    res = {"gpu": torch.cuda.get_device_name(), "date": time.strftime("%Y-%m-%d"),
+           "commit": commit.read_text().strip() if commit.exists() else None,
+           "versions": {"torch": torch.__version__, "transformers": transformers.__version__,
+                        "cupy": cp.__version__, "python": platform.python_version()},
+           "source": a.source, "prompt_tokens": int(ids.shape[1]),
            "experts_impl_control": a.experts_impl,
            "new_tokens": a.new, "configs": rows}
     print(json.dumps({k: {"ms_per_token": round(v["ms_per_token"], 2), "x": round(v["slowdown_vs_bf16"], 2),

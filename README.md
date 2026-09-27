@@ -304,6 +304,10 @@ error is 1.6e-7 of the largest output, against a float64 reference from the sour
 weights; cuBLAS' own (BF16 output) is 1.6e-3 to 3.4e-3; a sign-flip mutant is caught.
 It is not in the runtime: rows are summed with fp32 `atomicAdd`, so the result is
 not reproducible bit for bit from run to run. It had one optimisation round.
+*Correction, 2026-09-27 (review):* the timed function for this prototype also zeroed
+the output, exported it through DLPack and converted it to float64 on every call, so
+29.22 ms overstates the kernel by an amount not measured (`bench_fused.py` now times
+the zeroing and the launch only).
 
 ## Result 8: the fused decode + matvec in the runtime, A40
 
@@ -320,7 +324,7 @@ units. Qwen3-8B, 36 layers + LM head (`results/fused/fused_qwen3-8b_A40_k*.json`
 |---|---|---|
 | cuBLAS BF16 matvec | 29.49 ms | 1.00× |
 | fused, kernel 2 (runtime) | **33.61 ms** | 1.14× |
-| fused, Result 7 prototype | 32.23 ms | 1.10× |
+| fused, Result 7 prototype (timed with extra per-call work, see Result 7) | 32.23 ms | 1.10× |
 | v4 decode, then cuBLAS | 82.51 ms | 2.80× |
 
 Kernel 2 gives the same bits on every run, and at least 99.98% of its outputs equal

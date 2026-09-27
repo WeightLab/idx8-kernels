@@ -22,7 +22,8 @@ per expert) decompress only the experts the router picks, in one of two ways:
   cache_gb is then an LRU cache of decompressed experts.
 
 Either way the model computes exactly what BF16 with the same experts
-implementation computes.
+implementation computes, except with fused= (below), which rounds its sums
+differently from cuBLAS.
 
 fused=2 or 3 (the kernel variant; idx8, kernel v4, 3 symbols; no pipelining, no cache): a step that feeds
 one token runs each linear layer as kernels.FusedMatvec2, which decodes the weights
@@ -69,12 +70,16 @@ class CompressedModel:
                  embed_rows=True, kernel=3, syms=3, graph=False, fused=False):
         self.fmt, self.pipeline, self.experts_mode, self.graph = fmt, pipeline, experts, graph
         self.fused = fused
+        assert fused in (0, 2, 3), "fused is 0 (off) or the kernel variant, 2 or 3"
         assert not fused or (fmt == "idx8" and kernel == 4 and syms == 3 and not pipeline and cache_gb == 0), \
             "fused needs idx8, kernel v4 with 3 symbols, no pipelining and no cache"
         cfg = AutoConfig.from_pretrained(source)
         # Row decoding starts at a row, so a row must be whole superblocks (32 blocks
         # of 64 weights); otherwise (e.g. Qwen3-14B, hidden size 5,120) decode it all.
         self.embed_rows = embed_rows and fmt == "idx8" and kernel >= 2 and cfg.hidden_size % (32 * 64) == 0
+        # The fused path runs linear layers only; the embedding must then be decoded
+        # by rows, not as a whole unit before each step.
+        assert not fused or self.embed_rows, "fused needs the embedding decoded by rows (no fullembed; hidden size a multiple of 2048)"
         with torch.device("meta"):
             model = AutoModelForCausalLM.from_config(cfg, dtype=torch.bfloat16)
         d = Dir(packed)
@@ -175,6 +180,8 @@ class CompressedModel:
                     assert m.bias is None
                     self._fuse(m, FusedMatvec2(dec, first, o, k, variant=int(fused)), o, k)
                     first += o * k // 64
+        if fused:
+            self._check_fused_dense(device)
         self.model = model.eval()
 
     @staticmethod
@@ -311,6 +318,26 @@ class CompressedModel:
             got = torch.cat([self.gate_up[e].reshape(-1), self.down[e].reshape(-1)])
             assert torch.equal(got.view(torch.int16), ref.view(torch.int16)), f"multi kernel differs, expert {e}"
 
+    def _check_fused_dense(self, device):
+        """The fused matvecs of the first unit against the decoded weights (float64
+        products), matrix by matrix, as bound by the runtime: every output within 2^-8
+        of the largest."""
+        u, mods, dec, n = self.units[0]
+        buf = torch.empty(n, dtype=torch.bfloat16, device=device)
+        dec.decode(out=_cupy_u16(buf))
+        g = torch.Generator(device="cpu").manual_seed(0)
+        off = 0
+        for m, (o, k) in mods:
+            w = buf[off:off + o * k].view(o, k)
+            off += o * k
+            x = torch.randn(1, 1, k, generator=g).to(torch.bfloat16).to(device)
+            got = m.forward(x).view(-1)
+            torch.cuda.synchronize()
+            ref = w.double() @ x.view(-1).double()
+            err = (got.double() - ref).abs().max().item() / ref.abs().max().item()
+            assert err < 2 ** -8, f"fused matvec differs from the decoded weights: {u}, error {err:.3g}"
+        del buf
+
     def _check_fused_experts(self, mod, H, I):
         """The fused experts against the decoded weights (float64 products), on the
         first layer's first and last expert: every output within 2^-8 of the largest."""
@@ -427,7 +454,7 @@ class CompressedModel:
 
     def _hook(self, i):
         def hook(module, args):
-            if self.fused and args[0].numel() == args[0].shape[-1]:
+            if self.fused and self.units[i][0] != "model.embed_tokens" and args[0].numel() == args[0].shape[-1]:
                 return                          # one token: the fused matvecs need no decode
             u = self.units[i][0]
             cur = torch.cuda.current_stream()

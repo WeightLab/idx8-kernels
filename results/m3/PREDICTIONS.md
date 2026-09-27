@@ -16,7 +16,7 @@ weight); v4 and fused v2 on the A40 (`../fused/`).
 ## Check against the results (added 2026-09-27, after the run)
 
 `bench_qwen3-8b_A40.json` (Qwen3-8B layers 0-7, 1.54 B weights, A40, 10:05-10:09 UTC),
-`lookups_qwen3-0.6b_layer0.txt` (CPU count).
+`lookups_qwen3-0.6b_layer0_inline.txt` (CPU count; reproduced by `lookups.py`, `../lookups.txt`).
 
 | prediction | result | |
 |---|---|---|

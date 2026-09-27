@@ -11,7 +11,7 @@ import argparse
 import numpy as np
 
 import m3
-from units import FAST_BITS, IDX8_FIELDS, Dir, block_lengths_for_warp, decode_block, idx8_index, load_unit, \
+from units import FAST_BITS, IDX8_FIELDS, Dir, block_lengths_for_warp, idx8_index, load_unit, \
     multi_lut, peek32, words_be, SUPERBLOCK
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",

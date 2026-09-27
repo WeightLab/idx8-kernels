@@ -49,7 +49,7 @@ class Synthetic(unittest.TestCase):
             self.assertEqual(m3.slow_decode(w, st), (int(s), int(L[s])), f"symbol {s}")
 
     def test_length_limit(self):
-        counts = (2.0 ** np.arange(40)).astype(np.int64)                # Fibonacci-like: plain Huffman > 32
+        counts = (2.0 ** np.arange(40)).astype(np.int64)                # powers of two: plain Huffman is 39 deep
         L = m3.huffman_lengths(np.concatenate([counts, np.zeros(2008, np.int64)]))
         self.assertLessEqual(int(L.max()), m3.MAXLEN)
         self.assertLessEqual(sum(2.0 ** -l for l in L if l), 1.0)       # Kraft: a valid prefix code
