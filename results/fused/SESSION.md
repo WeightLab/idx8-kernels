@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| pod | 1x NVIDIA A40 (46 GB), Secure Cloud, EU-SE-1, 50 GB RAM, 80 GB container disk |
+| pod | 1x NVIDIA A40 (46,068 MiB), Secure Cloud, EU-SE-1, 50 GB RAM, 80 GB container disk |
 | image | `runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404` (torch 2.9.1+cu128), driver 570.195.03 |
 | libraries | cupy 14.2.0, transformers 5.17.0, df11pack 0.1.0 release binary; `pip_freeze.txt` |
 | up | 08:41-08:52 UTC (about 11 min) |
 | cost | about $0.19 for the day: $1.43 before, $1.24 after, including a first A40 pod (08:26-08:40) that never left "awaiting_container" and was deleted unused |
-| memory check | 30 GiB allocated in Python without error |
-| clocks | `gpu_monitor.csv`: 69 busy samples, 53 at 1740 MHz, the rest 1650-1725 MHz; up to 71 C |
-| why an A40 | no RTX 4090 in stock; the A100 had to wait for funds |
+| memory check | 30 GiB allocated in Python without error (printed on the terminal, not saved) |
+| clocks | `gpu_monitor.csv`, one sample every 2 s: of the 69 samples with utilisation above 50%, 53 at 1740 MHz, the rest 1605-1725 MHz; up to 71 C |
+| why an A40 | no RTX 4090 in stock; not run on the A100 yet |
 
 ## What ran (UTC), all logged in `run.log`
 

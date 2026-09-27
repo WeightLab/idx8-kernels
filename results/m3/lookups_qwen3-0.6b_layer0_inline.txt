@@ -1,3 +1,4 @@
+# Superseded 2026-09-27 by lookups.py and ../lookups.txt, which reproduce these numbers. Kept as the original record.
 # CPU count, 2026-09-27: m3 on Qwen3-0.6B layer 0, 2,000 random blocks (inline script, same logic as m3.decode_block)
 mean code length, m3 (bits/symbol): 5.593
 share of symbols with codes > 12 bits: 0.00213

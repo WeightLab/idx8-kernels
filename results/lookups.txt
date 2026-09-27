@@ -1,0 +1,7 @@
+# lookups.py, 2026-09-27, on this repo's commit 91d461a plus lookups.py; CPU counts
+$ python lookups.py --idx8 ../qwen3-8b-run/idx8   (df11pack 0.1.0 --index idx8 output of Qwen3-8B)
+v4, 3 symbols per entry: 2.891 symbols per lookup, slow path 0.00097 of lookups (7 units, 40 random blocks each)
+v4, 4 symbols per entry: 3.593 symbols per lookup, slow path 0.00100 of lookups (7 units, 40 random blocks each)
+exponent codes (DF11 Huffman): 2.642 bits per weight, 7 units
+$ python lookups.py --m3-source ../bf16-exponent-compression/real_model --m3-unit model.layers.0   (Qwen3-0.6B)
+m3 (model.layers.0): mean code length 5.593 bits, codes > 12 bits 0.00213 of symbols; 1.758 symbols per lookup, slow path 0.0037 of lookups (2000 random blocks)

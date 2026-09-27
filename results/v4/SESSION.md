@@ -9,9 +9,9 @@ One RunPod pod, deleted at the end. Everything it produced is in this directory;
 | image | `runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404` (torch 2.9.1+cu128), driver 580.159.04 |
 | libraries | cupy 14.2.0, transformers 5.17.0, dfloat11 0.5.0 (`decode.ptx` only), df11pack 0.1.0 release binary; full list `pip_freeze.txt` |
 | up | 2026-09-26 23:54:09 to 2026-09-27 00:32:38 UTC (38.5 min) |
-| cost | $0.95 (account balance 2.4707 before, 1.5248 after; $1.59/h plus disk) |
-| memory check | 48 GiB allocated in Python without error (norm 8.1); models in `/dev/shm` (117 GB) since `/workspace` was a network volume |
-| clocks | `gpu_monitor.csv`, `gpu_monitor_part2.csv`: every sample with the GPU busy shows 1410 MHz SM |
+| cost | $0.95: the account balance fell from 2.4707 to 1.5248. (38.5 min at the listed $1.59/h would be $1.02; the billed window is not known exactly.) |
+| memory check | 48 GiB allocated in Python without error (norm 8.1; printed on the terminal, not saved); models in `/dev/shm` (117 GB) since `/workspace` was a network volume |
+| clocks | `gpu_monitor.csv`, `gpu_monitor_part2.csv`, one sample every 2 s: every sample with utilisation above 50% shows 1410 MHz SM (111 and 69 samples); at lower utilisation the clock was also at 1155 MHz (151 and 88 samples) or in between. The 2 s samples cannot show the clock during each short kernel run. |
 
 ## What ran, in order (UTC)
 
@@ -86,10 +86,10 @@ model.layers.1           fused 0.703 ms  cuBLAS 0.304 ms  v4 decode 0.747 ms  er
 ## Things to know when reading the numbers
 
 - The same kernel moved between scripts on this pod: v4 (768 threads) decoded a
-  Qwen3-8B layer in 0.71 ms in `parts_*.json` and 0.77-0.83 ms in `fused_*.json`
+  Qwen3-8B layer in 0.71 ms in `parts_*.json` and 0.71-0.89 ms in `fused_*.json`
   (7 minutes later). Compare rows within one file, not across files.
 - DF11 and v3 took 63.1 and 38.8 ms here, 60.5 and 36.7 ms in README Result 6 (another
-  A100 SXM pod, whose clock was not logged); here it was 1410 MHz. Ratios inside one run are the
+  A100 SXM pod, whose clock was not logged); here it was 1410 MHz above 50% utilisation (see "clocks"). Ratios inside one run are the
   comparable figures.
 - The first `e2e_Qwen3-8B_*.json` keeps the failed graph rows as errors; the graph
   rows that count are in `..._graph.json`, same control.

@@ -33,6 +33,8 @@ predictions above stand. The speed ones, for the A40:
 
 ## Added 2026-09-27 08:58 UTC, before the first run of fused variant 3 (same A40 pod)
 
+*Correction, 2026-09-27 (review): the time in this heading is wrong; the section was committed at 08:50 UTC (d6c9846), before the run it predicts (variant 3 started at 08:50:55, run.log).*
+
 Written after the first run on this pod (variant 2: 33.6 ms against cuBLAS 29.5 ms;
 end to end 38.5 against BF16 34.3 ms/token, graph) and before any run of variant 3.
 
@@ -55,9 +57,9 @@ apply to speed; the first section's speed figures were for an RTX 4090 that was 
 | A40 fused kernel 2: 30 ms (24-38), within 10% of kernel 1 | 33.61; kernel 1 32.23 (4% apart) | right |
 | A40 graph: BF16 27 ms/token | 34.28 | wrong |
 | A40 graph: idx8 v4 pipelined 55 | 88.40 | wrong |
-| A40 graph: idx8 v4 fused 34, 1.25x BF16 | 38.47, 1.12x | right on the ratio, low on the time |
+| A40 graph: idx8 v4 fused 34, 1.25x BF16 | 38.47, 1.12x | wrong: 13% slow on the time, 0.13 off on the ratio (row corrected in review, 2026-09-27; it said "right on the ratio") |
 | fused tokens = BF16 graph tokens for >= 20 tokens | identical for all 128 | right (better) |
 | Nsight Compute denied | `ERR_NVGPUCTRPERM` | right |
 | variant 3 correct | all checks pass | right |
-| variant 3: 27 ms (22-33) | 55.99 | wrong: slower than variant 2; staging-row occupancy is not what limits it |
+| variant 3: 27 ms (22-33) | 55.99 | wrong: slower than variant 2 (it also changes the loop; what limits the kernel was not measured) |
 | variant 3 graph within 5% of BF16 | not run (variant 3 lost in the kernel bench) | untested |

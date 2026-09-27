@@ -16,4 +16,5 @@ their tokens mean nothing, the run checks that every path runs and agrees.
 - MoE (`e2e_tiny_moe_A40.json`): the runtime loaded with fused experts, so the
   load-time check passed; decoded experts (grouped_mm), fused experts eager, and
   fused experts as a CUDA graph all give exactly the eager BF16 control's 32 tokens.
-  The graph run: 1.91 ms/token, against 4.44 for eager BF16 (which cannot be captured).
+  The graph run: 1.91 ms/token, against 4.44 for eager BF16 (not captured here: a BF16
+  MoE step failed to capture on the A100, README Result 7).

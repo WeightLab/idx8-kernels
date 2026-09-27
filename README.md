@@ -217,6 +217,12 @@ the write-out change and is in `results/SESSION_OUTPUTS.md`, a transcription):
 | idx8 v2, new write-out | 45.3 | 1.34× |
 | **idx8 v3, 512 threads** | **36.7** | **1.65×** |
 
+*Correction, 2026-09-27:* the "vs DF11" column divides every row by one DF11 time
+(60.5 ms, from the v2 256-thread run). Each run timed DF11 again; against the DF11
+of its own run the rows are 1.03x (59.59 / 61.26 ms, `results/SESSION_OUTPUTS.md`),
+1.32x (45.26 / 59.80 ms, `..._v2_t512_x2.json`) and 1.66x (36.74 / 61.03 ms,
+`..._v3_t512_x1.json`).
+
 v3 at 256 threads was *slower* than v2 (66.9 ms) before the write-out change
 (`results/SESSION_OUTPUTS.md`); the thread count matters more than anything else here.
 
@@ -247,7 +253,7 @@ is measured, bit for bit against the source unless said otherwise.
 
 **Kernel v4** decodes up to three symbols per lookup: `units.multi_lut` maps the next
 12 bits of the stream to the codes that lie wholly inside them (2.89 symbols per
-lookup on sampled Qwen3-8B blocks, a CPU count). Whole Qwen3-8B, DF11 timed in the
+lookup on 280 sampled Qwen3-8B blocks, a CPU count: `lookups.py`, `results/lookups.txt`). Whole Qwen3-8B, DF11 timed in the
 same run (`results/v4/bench_*.json`):
 
 | kernel | idx8 | DF11, same run | DF11 / idx8 |
@@ -280,8 +286,8 @@ Every idx8 row gives exactly its control's tokens (the eager BF16 control, or th
 graph run for graph rows). The BF16 graph run itself departs from eager `generate`
 at token 81 of 128; we did not look into why. Most of eager BF16's 39.8 ms is spent
 outside the GPU. Once the graph removes that, an idx8 token costs its decode on top
-of the matmuls, and pipelining adds nothing (44.96 against 44.27 ms): the decoder
-fills every SM. The decoder is now the limit.
+of the matmuls, and pipelining adds nothing (44.96 against 44.27 ms). Our reading,
+not profiled: the decoder fills the SMs, so it is now the limit.
 
 Qwen3-30B-A3B (rows in `results/v4/run.log` only; `SESSION.md` says why): eager
 control 63.77 ms/token, idx8 v3 pipelined 76.16, v4 pipelined 78.24, tokens identical.
@@ -301,7 +307,7 @@ not reproducible bit for bit from run to run. It had one optimisation round.
 
 ## Result 8: the fused decode + matvec in the runtime, A40
 
-2026-09-27, on an NVIDIA A40 (the A100 had to wait for funds); session log and
+2026-09-27, on an NVIDIA A40 (not repeated on the A100 yet); session log and
 prediction check in `results/fused/` (`SESSION.md`, `PREDICTIONS.md`).
 
 `kernels.py` `fused_matvec2_idx8_v4` is the Result 7 prototype made usable: one
@@ -344,7 +350,7 @@ of a one-token step fused, picked on the GPU from the router's output, so the st
 never calls `grouped_mm` and can be captured as a CUDA graph. At load the runtime
 checks layer 0's first and last expert against float64 products of the decoded
 weights. So far it has run only on a random 2-layer MoE with Qwen3-30B-A3B's expert
-shapes, where every path gave the BF16 control's tokens (`results/next/SESSION.md`);
+shapes (hidden 2,048, expert width 768) but 16 experts, 4 per token, where every path gave the BF16 control's tokens (`results/next/SESSION.md`);
 the Qwen3-30B-A3B and A100 runs are `PART=full bash pod/run_next.sh`, with their
 predictions already in `results/next/PREDICTIONS.md`.
 
@@ -363,12 +369,13 @@ full or fused into the matvec.
   idx8 (`results/m3/bench_qwen3-8b_A40.json`).
 - **Speed** (A40, the same layers): full decode 2.21x slower than v4, fused matvec
   1.78x slower than FusedMatvec2 (2.10x cuBLAS against 1.18x). Its fused outputs are
-  the same bits as FusedMatvec2's. The codes average 5.59 bits instead of about 2.7,
-  so a 12-bit lookup yields 1.76 symbols instead of 2.89 (CPU count,
-  `results/m3/lookups_qwen3-0.6b_layer0.txt`).
+  the same bits as FusedMatvec2's. The m3 codes average 5.59 bits (Qwen3-0.6B layer 0),
+  against 2.64 for DF11's exponent codes (Qwen3-8B sample), so a 12-bit lookup yields
+  1.76 symbols (Qwen3-0.6B layer 0) instead of v4's 2.89 (Qwen3-8B sample); CPU
+  counts, `lookups.py`, `results/lookups.txt`.
 
-With these kernels, 0.6% of size costs 1.8x the weight time per token: not worth it
-for speed. It would matter only where size is what counts (storage, download), or
+With these kernels, 0.6% of size costs 1.8x the fused matvec's time on these layers
+(per-token time not measured): not worth it for speed. It would matter only where size is what counts (storage, download), or
 with a decoder that takes more bits per lookup.
 
 ## Related work (checked 2026-09-25)
@@ -380,8 +387,9 @@ also compresses BF16 weights losslessly for GPU inference, but with a fixed-leng
 bitmap format instead of entropy coding.
 As far as their papers describe, each defines its own format. What is specific
 here: idx8 decodes **DF11's own bitstream and lookup tables**, so it is a
-drop-in index for files df11pack writes. It replaces only the index, which is
-0.66% smaller and, on the A40, 3.4% faster to decode, bit for bit. The lossy
+drop-in index for files df11pack writes. It replaces only the index, which makes the
+files 0.66% smaller (the index itself is 34% smaller) and, on the A40, 3.4% faster
+to decode, bit for bit. The lossy
 "idx8 + 4-bit mantissa" variant is not new as an idea: NeuZip already keeps only
 the top mantissa bits for inference (0, 1 or 3). What is measured here is its cost
 on this index and kernel.
@@ -401,10 +409,11 @@ Fused decode + matmul, checked 2026-09-27 against each primary text:
 - NWC (github.com/parda21/NWC, read at commit 648b35f) is such a kernel: its own
   prefix code, decoded in registers inside a batch-1 matvec, measured faster than
   cuBLAS on an RTX 4070 and an NVIDIA A16; for the A100 its table *projects* about
-  0.9× cuBLAS. It also decodes two codes per 12-bit lookup, as v4 does.
+  0.9x cuBLAS's speed (slower). It also decodes two codes per 12-bit lookup, as v4 does.
 
 Our fused prototype differs in reading df11pack's DF11 bitstream and tables
-unchanged; at 2.46× the cuBLAS time on an A100 it is well short of NWC's figures.
+unchanged. On an A100 it took 2.46x cuBLAS's time (Result 7); NWC has not measured an
+A100, and its projection there is about 0.9x cuBLAS's speed.
 
 ## How this was made
 
@@ -441,6 +450,13 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
     (commit 199a15d). Headline kernel alone: `python bench.py ... --version 4 --threads 768 --syms 3`.
   - Result 8: `W=/root/w X=/root/x bash pod/run_fused.sh` (commit 6a1cccf); variant 3:
     `python bench_fused.py --idx8 ... --source ... --kernel 3` (commit d6c9846).
+  - Fused experts, tiny models: `PART=tiny W=/root/w X=/root/x bash pod/run_next.sh`
+    (commit 0ef70b3).
+  - m3: sizes, `python m3.py --model ../bf16-exponent-compression/real_model --idx8
+    work/qwen3-0.6b-idx8 --df11 work/qwen3-0.6b-df11 --out results/m3/sizes_qwen3-0.6b.json`
+    (commit d265f22); GPU, `W=/root/w X=/root/x bash pod/run_m3.sh` (commit 50956ea).
+  - CPU lookup counts: `python lookups.py --idx8 ../qwen3-8b-run/idx8` and
+    `python lookups.py --m3-source ../bf16-exponent-compression/real_model`.
 
 ## Licence
 

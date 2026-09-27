@@ -43,6 +43,8 @@ Correctness:
 
 ## Added 2026-09-27 00:25 UTC, before running bench_parts.py (same pod)
 
+*Correction, 2026-09-27 (review): the time in this heading is wrong; the section was committed at 00:19 UTC (3ded6c0), before the run it predicts (bench_parts.py started at 00:24:33, run.log).*
+
 Written after the kernel sweep above had run (v4, 3 symbols: 32.0-32.5 ms on the
 whole Qwen3-8B) and before any run of `bench_parts.py`.
 
@@ -55,6 +57,8 @@ whole Qwen3-8B) and before any run of `bench_parts.py`.
   decode-only time, about 2x the BF16 matvec: slower than BF16 at batch 1.
 
 ## Added 2026-09-27 00:35 UTC, before running bench_fused.py (same pod)
+
+*Correction, 2026-09-27 (review): the time in this heading is wrong; the section was committed at 00:27 UTC (d1213d0), before the run it predicts (bench_fused.py started at 00:27:41, run.log).*
 
 Written after bench_parts.py had run (v4 decode only 15.6 ms, full decode 30.2 ms,
 cuBLAS matvec 12.0 ms on the 38 units, embedding included) and before any run of
@@ -80,7 +84,7 @@ Sources: `bench_*.json`, `e2e_Qwen3-8B_*.json`, `run.log` (30B rows), `parts_*.j
 | 8B BF16 graph: 31 ms/token | 16.71 (eager 39.77) | wrong by 2x: eager overhead was far larger than guessed |
 | 8B idx8 v4 graph, not pipelined: 55 | 44.96 | wrong (too pessimistic) |
 | 8B idx8 v4 graph, pipelined: 40, 1.3x the BF16 graph | 44.27, 2.65x | wrong |
-| 30B idx8 v4 pipelined eager: 75, unchanged | 78.24 (v3: 76.16) | right (unchanged within 3%) |
+| 30B idx8 v4 pipelined eager: 75, unchanged | 78.24 (v3: 76.16) | unchanged from v3 within 3%, as predicted; 4.3% above the predicted 75 (row corrected in review, 2026-09-27) |
 | 30B BF16 graph: 25 | capture fails: `torch._grouped_mm` synchronises (torch 2.9.1, A100) | wrong: not measurable |
 | 30B idx8 v4 graph: 35 | not run (no BF16 graph reference; same `grouped_mm`) | untested |
 | capture works everywhere | failed at first (runtime bug, fixed); MoE never | wrong |
@@ -91,5 +95,6 @@ Sources: `bench_*.json`, `e2e_Qwen3-8B_*.json`, `run.log` (30B rows), `parts_*.j
 | decode only: v4 22, v3 27 ms; write-out ~30% | v4 15.57, v3 21.78; write-out 48% (v4) and 40% (v3) | wrong: the write-out costs more |
 | cuBLAS matvec 10 ms (38 units) | 11.98 | about right |
 | fused ~2x cuBLAS | 2.46x (29.22 vs 11.90 ms, 37 units) | about right |
+| fused about 1.5x cuBLAS (second prediction section) | 2.46x | wrong (row added in review, 2026-09-27) |
 | fused all within 1e-4, mutant caught | max 1.6e-7; mutant error 2 | right |
 | fused 17 ms (14-22), 2.2x faster than decode + cuBLAS | 29.22 ms, 1.48x faster | wrong: the multiply half costs as much as the decode half |
