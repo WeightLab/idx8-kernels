@@ -53,3 +53,13 @@ whole Qwen3-8B) and before any run of `bench_parts.py`.
 - cuBLAS batch-1 BF16 matvec on the same 38 units' shapes: 10 ms in total.
 - So a fused decode-in-matvec built on this decoder would take at least the
   decode-only time, about 2x the BF16 matvec: slower than BF16 at batch 1.
+
+## Added 2026-09-27 00:35 UTC, before running bench_fused.py (same pod)
+
+Written after bench_parts.py had run (v4 decode only 15.6 ms, full decode 30.2 ms,
+cuBLAS matvec 12.0 ms on the 38 units, embedding included) and before any run of
+the fused prototype. bench_fused.py leaves out the embedding (37 units).
+
+- Every unit within 1e-4 of the float64 reference; the sign-flip mutant caught.
+- Fused decode + matvec: 17 ms in total (range 14-22), about 1.5x cuBLAS on the
+  same units, and about 2.2x faster than a v4 decode followed by cuBLAS.
