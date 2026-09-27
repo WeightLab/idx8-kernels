@@ -1,0 +1,102 @@
+# idx8 against DF11: the same bitstream, decoded 2× faster
+
+Status 2026-09-27: draft, not published, not yet reviewed by fresh eyes (NORMS 6.1).
+The numbers are copied from the README results named in each table, which remain
+the place they live; every one traces to a file in `results/`.
+
+## What is compared
+
+DFloat11 (DF11) stores BF16 weights as Huffman-coded exponents plus raw
+sign/mantissa bytes, and decodes them on the GPU before each matmul. idx8 files
+(written by df11pack `--index idx8`) hold the **same** bitstream, lookup tables and
+raw bytes; only the index that tells each GPU thread where to start differs:
+
+- DF11: `gaps` + `output_positions`, 5 bits per 64-bit window of bitstream; its
+  kernel decodes in two passes with a block-wide prefix sum.
+- idx8: one byte per block of 64 weights (the block's bit length, minus a minimum),
+  a 32-bit base per 32 blocks, an escape list for the rare overlong block. One pass;
+  each thread finds its start with a warp prefix sum. 0.66% smaller than DF11's index
+  on Qwen3-8B.
+
+Scope of every number below: Qwen3-8B (8.19 B weights in 38 units), batch 1, the
+official DF11 kernel (`decode.ptx` from `dfloat11` 0.5.0, launched as it launches
+it, not retuned), an A100 SXM 80 GB unless said. Every decode is checked bit for bit
+against the source weights.
+
+## The kernel, step by step
+
+Kernel time for the whole model; DF11 timed in the same run (README Results 6 and 7):
+
+| idx8 kernel | what changed | DF11 / idx8 |
+|---|---|---|
+| v2 | one byte of exponent staged per weight; sign/mantissa read in the coalesced write-out, as DF11 does | 1.02× |
+| v2, new write-out | block size fixed at compile time; four weights per 8-byte store | 1.34× |
+| v3, 512 threads | bits kept in a 64-bit register, refilled every dozen or so symbols; one 4,096-entry table gives symbol and length in one lookup | 1.65× |
+| v4, 768 threads | a 12-bit window gives up to three symbols per lookup (2.89 on average) | **1.98×** |
+
+On the A40 (README Result 1) v2 was 1.03× and on an H100 PCIe (Result 2) 1.15×; v3
+and v4 were measured only on the A100.
+
+What idx8 itself contributes is the start-finding: one pass and a warp prefix sum,
+where DF11's kernel makes two passes with a block-wide prefix sum. That alone is
+worth 1.02-1.15× (v2). The later steps are ordinary kernel work that the one-pass
+layout makes simple; some of it could be applied to a DF11 kernel too, which we did
+not measure. The multi-symbol lookup is a known technique (NWC decodes two codes per
+12-bit lookup, see README "Related work").
+
+## What limits it now
+
+Two measurements from Result 7:
+
+- **Half of a decode is writing BF16.** v4 without the staging and write-out takes
+  15.6 ms instead of 30.2 ms. The decoding itself consumes 712 GB/s of compressed
+  input.
+- **With the Python overhead gone, the decoder dominates.** Generating with a
+  CUDA graph, BF16 takes 16.7 ms per token and idx8 v4 44.3 ms (2.65×). In eager
+  `generate`, BF16's 39.8 ms hid most of that difference. Pipelining the decode
+  against the matmuls gains nothing inside the graph: the decoder fills every SM.
+
+So a standalone decoder, however fast, pays twice per token for the BF16 copy of the
+weights: once to write it, once for the matmul to read it.
+
+## Fusing the decode into the matmul
+
+At batch 1 a token's matmuls are matrix-vector products that read each weight once.
+A fused kernel decodes each weight in registers or shared memory and multiplies it
+there, never writing BF16. The prior art (README "Related work") agrees that this
+regime is hard: Tan et al. report their fused rANS kernel as decoder-bound at small
+batch; Cloudflare's Unweight loses 40.7% at batch 1 on an H100; NWC is the only
+measured batch-1 win we found, on an RTX 4070 and an A16, with its own code, and projects
+about 0.9× cuBLAS on an A100.
+
+Our prototype (`fused_matvec_idx8_v4`, one optimisation round) reads the DF11
+bitstream unchanged. On the 36 layers and the LM head: 29.2 ms, against 11.9 ms for
+the cuBLAS BF16 matvec and 43.2 ms for decode-then-matvec. It is 1.48× faster than
+what the runtime does today and 2.46× slower than BF16.
+
+Where its time goes, estimated from the decode-only figure measured in another run
+on the same pod (the same kernel varied up to 12% between those runs): about half
+decoding, half rebuilding each BF16 weight and multiplying. Neither is limited by
+memory (29 ms to read 10.2 GB of compressed data is 0.35 TB/s, against 1.76 TB/s of
+measured copy bandwidth); that they are limited by instruction issue is a hypothesis,
+not profiled.
+
+## Threats to validity
+
+- One GPU model for v3, v4 and the fused kernel; one model family (Qwen3).
+- Sessions differ: DF11 took 60.5 ms in one A100 SXM session and 63.1 ms in another
+  (1410 MHz logged in the second; the first did not log clocks). Ratios within a run
+  are the comparable figures.
+- The DF11 kernel is compared as shipped. A retuned DF11 kernel (register bit
+  buffer, multi-symbol table) would gain some of the same; how much is unmeasured.
+- Batch 1 only; at larger batches the matmul work grows and the decoder matters less.
+
+## Next
+
+1. Make the fused kernel reproducible (fixed-order row sums instead of `atomicAdd`)
+   and cut its per-weight instruction count: fewer operations to rebuild BF16, wider
+   refills, and a look at tensor-core accumulation as NWC plans for the A100.
+2. Put it in the runtime for batch-1 decode steps and measure tokens per second
+   with the CUDA graph, tokens checked as now.
+3. MoE: the graph needs an expert matmul that does not synchronise (a fused expert
+   kernel would be one).

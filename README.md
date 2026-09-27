@@ -36,6 +36,10 @@ decodes faster on the same data; this repo measures it.
 - `arch/qwen3-moe.toml`: df11pack definition with one unit per expert;
   `pod/run_moe.sh` runs the MoE test (Result 4).
 - `pod/run_speed.sh`: the A100 runs of Results 5 (`STEP=rows`) and 6 (`STEP=v3`).
+- Result 7: kernel v4 (`kernels.py`, `units.multi_lut`), the CUDA-graph loop
+  (`e2e.py` `measure_graph`, checked on the CPU by `test_e2e_loop.py`),
+  `bench_parts.py` (decode without the write-out, cuBLAS matvec, copy bandwidth),
+  `bench_fused.py` (the fused prototype); `pod/run_v4.sh` and `pod/run_v4_graph.sh`.
 - `results/`: the measurements. `results/SESSION_OUTPUTS.md` is a transcription
   of terminal output that was printed on the pods but not saved as files.
 
@@ -228,6 +232,66 @@ is Python and kernel launches, about 5,000 per step (profiles in
 `results/SESSION_OUTPUTS.md`, a transcription). The next gain there is in
 launch overhead (CUDA graphs, fewer launches), not in decompression.
 
+## Result 7: v4, CUDA graphs and a fused prototype, A100 SXM 80 GB
+
+One session, 2026-09-26/27; its log, what failed and why, and the check of every
+prediction are in `results/v4/` (`SESSION.md`, `PREDICTIONS.md`). Everything below
+is measured, bit for bit against the source unless said otherwise.
+
+**Kernel v4** decodes up to three symbols per lookup: `units.multi_lut` maps the next
+12 bits of the stream to the codes that lie wholly inside them (2.89 symbols per
+lookup on sampled Qwen3-8B blocks, a CPU count). Whole Qwen3-8B, DF11 timed in the
+same run (`results/v4/bench_*.json`):
+
+| kernel | idx8 | DF11, same run | DF11 / idx8 |
+|---|---|---|---|
+| v3, 512 threads | 38.80 ms | 63.11 ms | 1.63× |
+| v4, 3 symbols, 512 threads | 32.45 ms | 62.79 ms | 1.93× |
+| **v4, 3 symbols, 768 threads** | **31.99 ms** | 63.23 ms | **1.98×** |
+| v4, 4 symbols, 512 threads | 38.27 ms | 63.34 ms | 1.66× |
+
+Four symbols need a 64-bit table, twice the shared memory, and lose. Both DF11 and v3
+ran about 5% slower than in Result 6, on another pod; compare within a row.
+
+**Where a decode's time goes** (`bench_parts.py`, `results/v4/parts_qwen3-8b_A100-SXM4.json`):
+v4 without the BF16 staging and write-out takes 15.57 ms instead of 30.19 ms, so the
+write-out is 48% of the decode (v3: 40%). The cuBLAS batch-1 matvec on the same
+38 units' shapes takes 11.98 ms; device-to-device copy moves 1,761 GB/s.
+
+**End to end with CUDA graphs**, Qwen3-8B (batch 1, 512-token prompt, 128 new tokens;
+`results/v4/e2e_Qwen3-8B_NVIDIA_A100-SXM4-80GB.json` and `..._graph.json`). The graph
+rows use `measure_graph`: a static KV cache and one decode step replayed per token.
+
+| configuration | eager `generate` | CUDA graph | GPU memory, graph run |
+|---|---|---|---|
+| BF16 | 39.77 ms/token | **16.71** | 16.7 GB |
+| idx8 v3, pipelined | 51.23 | 48.93 | 13.4 GB |
+| idx8 v4, pipelined | 50.07 | **44.27** (2.65× BF16) | 13.4 GB |
+| idx8 v4, not pipelined | | 44.96 | 13.4 GB |
+
+Every idx8 row gives exactly its control's tokens (the eager BF16 control, or the BF16
+graph run for graph rows). The BF16 graph run itself departs from eager `generate`
+at token 81 of 128; we did not look into why. Most of eager BF16's 39.8 ms is spent
+outside the GPU. Once the graph removes that, an idx8 token costs its decode on top
+of the matmuls, and pipelining adds nothing (44.96 against 44.27 ms): the decoder
+fills every SM. The decoder is now the limit.
+
+Qwen3-30B-A3B (rows in `results/v4/run.log` only; `SESSION.md` says why): eager
+control 63.77 ms/token, idx8 v3 pipelined 76.16, v4 pipelined 78.24, tokens identical.
+Its decode step cannot be captured as a graph: `torch._grouped_mm` (torch 2.9.1, A100)
+makes a synchronising call, BF16 or compressed alike.
+
+**Fused decode + matvec, a prototype** (`kernels.py` `fused_matvec_idx8_v4`,
+`bench_fused.py`, `results/v4/fused_qwen3-8b_A100-SXM4_t512.json`). Each thread
+decodes a block as v4 does, then multiplies it with its 64 activations; nothing is
+written to global memory but the outputs. On the 36 layers and the LM head (7.57 B
+weights): **29.22 ms**, against 11.90 ms for the cuBLAS matvec (2.46× slower) and
+43.18 ms for a v4 decode followed by the cuBLAS matvec (1.48× faster). Its largest
+error is 1.6e-7 of the largest output, against a float64 reference from the source
+weights; cuBLAS' own (BF16 output) is 1.6e-3 to 3.4e-3; a sign-flip mutant is caught.
+It is not in the runtime: rows are summed with fp32 `atomicAdd`, so the result is
+not reproducible bit for bit from run to run. It had one optimisation round.
+
 ## Related work (checked 2026-09-25)
 
 Other systems also entropy-code the BF16 exponent and decode on the GPU: DFloat11
@@ -242,6 +306,26 @@ drop-in index for files df11pack writes. It replaces only the index, which is
 "idx8 + 4-bit mantissa" variant is not new as an idea: NeuZip already keeps only
 the top mantissa bits for inference (0, 1 or 3). What is measured here is its cost
 on this index and kernel.
+
+Fused decode + matmul, checked 2026-09-27 against each primary text:
+
+- Tan et al. (arXiv:2606.15789) fuse rANS decoding into the GEMM tiles. Their
+  section V-D says that at small batch sizes "the kernel is decoder-bound" and
+  "degrades gracefully to an unfused decode-then-GEMM schedule at low batch".
+- ZipServ (arXiv:2603.17435, ASPLOS '26) fuses a fixed-length 3-bit exponent code
+  (11.3 bits per weight on average, their section 4.2) into a tensor-core GEMM,
+  benchmarked at batch sizes 8, 16 and 32 on RTX 4090 and L40S.
+- Cloudflare's Unweight (technical report Cf-TR-2026.04.v1, 2026-04-17) reconstructs
+  BF16 tiles in shared memory for Hopper tensor cores; its Table 9 (H100 SXM5) gives
+  168 → 100 tokens/s at batch 1 (-40.7%), and it expects that below batch ~32 "a
+  simpler ALU-based decode+matmul kernel ... would likely perform better".
+- NWC (github.com/parda21/NWC, read at commit 648b35f) is such a kernel: its own
+  prefix code, decoded in registers inside a batch-1 matvec, measured faster than
+  cuBLAS on an RTX 4070 and an NVIDIA A16; for the A100 its table *projects* about
+  0.9× cuBLAS. It also decodes two codes per 12-bit lookup, as v4 does.
+
+Our fused prototype differs in reading df11pack's DF11 bitstream and tables
+unchanged; at 2.46× the cuBLAS time on an A100 it is well short of NWC's figures.
 
 ## How this was made
 
@@ -272,6 +356,10 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
   - Result 2: `pod/run14b.sh`. Result 3: `pod/run_e2e.sh`. Result 4: `pod/run_moe.sh`.
   - Result 5: `STEP=rows bash pod/run_speed.sh`. Result 6: `STEP=v3 bash pod/run_speed.sh`;
     its headline kernel alone: `python bench.py ... --version 3 --threads 512`.
+  - Result 7: `W=/dev/shm/w X=/root/x bash pod/run_v4.sh`, then `pod/run_v4_graph.sh`
+    (code of commit d6e0723 reproduces both), then `python bench_parts.py --idx8 ...
+    --source ...` and `python bench_fused.py --idx8 ... --source ... --threads 512`
+    (commit 199a15d). Headline kernel alone: `python bench.py ... --version 4 --threads 768 --syms 3`.
 
 ## Licence
 
