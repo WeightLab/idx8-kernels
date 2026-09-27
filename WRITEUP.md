@@ -109,5 +109,6 @@ was 1.67× slower, so shared-memory occupancy is not what limits it.
 3. Find what limits the fused kernel. Nsight Compute was denied on RunPod
    (`ERR_NVGPUCTRPERM`); a local GPU or a host that allows counters would answer it
    directly instead of by trial variants.
-4. MoE: a fused expert kernel would also remove the synchronising `grouped_mm`
-   that stops CUDA graphs there.
+4. MoE: ~~a fused expert kernel would also remove the synchronising `grouped_mm`
+   that stops CUDA graphs there.~~ Written and checked on a tiny random MoE
+   2026-09-27 (README, "Mixture of experts"); Qwen3-30B-A3B not yet measured.

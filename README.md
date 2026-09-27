@@ -36,6 +36,7 @@ decodes faster on the same data; this repo measures it.
 - `arch/qwen3-moe.toml`: df11pack definition with one unit per expert;
   `pod/run_moe.sh` runs the MoE test (Result 4).
 - `pod/run_speed.sh`: the A100 runs of Results 5 (`STEP=rows`) and 6 (`STEP=v3`).
+- Fused experts: `kernels.py` `FusedMoE`, `tiny_model.py --moe`, `pod/run_next.sh`.
 - Result 8: `kernels.py` `FusedMatvec2`, `runtime.py` `fused=`, `tiny_model.py`
   (a random 2-layer Qwen3 for smoke tests), `pod/run_fused.sh`.
 - Result 7: kernel v4 (`kernels.py`, `units.multi_lut`), the CUDA-graph loop
@@ -335,6 +336,15 @@ and 12% slower than BF16 in 80% of its GPU memory. The A40 has about a third of 
 A100's memory bandwidth (0.7 against 2.0 TB/s, specifications); our hypothesis is
 that this slows BF16 more than the fused kernel, which is limited by its decoder.
 The fused runtime has not been measured on the A100 yet.
+
+**Mixture of experts (in progress).** `kernels.py` `FusedMoE` runs the routed experts
+of a one-token step fused, picked on the GPU from the router's output, so the step
+never calls `grouped_mm` and can be captured as a CUDA graph. At load the runtime
+checks layer 0's first and last expert against float64 products of the decoded
+weights. So far it has run only on a random 2-layer MoE with Qwen3-30B-A3B's expert
+shapes, where every path gave the BF16 control's tokens (`results/next/SESSION.md`);
+the Qwen3-30B-A3B and A100 runs are `PART=full bash pod/run_next.sh`, with their
+predictions already in `results/next/PREDICTIONS.md`.
 
 ## Related work (checked 2026-09-25)
 
