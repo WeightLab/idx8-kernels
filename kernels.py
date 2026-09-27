@@ -113,7 +113,10 @@ extern "C" __global__ void decode_idx8(
 template <int MS> struct MEntry { typedef u32 T; };
 template <> struct MEntry<4> { typedef unsigned long long T; };
 
-template <bool FAST, int MS>
+// NOWRITE (measurement only, bench_parts.py): decode, but instead of staging the
+// symbols and writing BF16, write each block's sum of exponent symbols (mod 2^16)
+// to out_a[b]: the cost of decoding alone.
+template <bool FAST, int MS, bool NOWRITE = false>
 __device__ __forceinline__ void idx8_body(
     const u8*  __restrict__ luts, int n_luts,
     const u32* __restrict__ words,
@@ -182,6 +185,7 @@ __device__ __forceinline__ void idx8_body(
                 unsigned long long buf = (((unsigned long long)words[wi] << 32) | words[wi + 1]) << sh;
                 int nb = 64 - sh;
                 wi += 2;
+                u32 acc = 0;
                 for (int i = 0; i < cnt; ) {
                     if (nb < 32) { buf |= (unsigned long long)words[wi++] << (32 - nb); nb += 32; }
                     u32 e = 0;
@@ -190,7 +194,9 @@ __device__ __forceinline__ void idx8_body(
                         const int k = (int)(m >> (8 * MS + 4));
                         if (k) {            // bytes past the k-th are rewritten or unused
                             #pragma unroll
-                            for (int j = 0; j < MS; ++j) s_exp[tid * stride + i + j] = (u8)(m >> (8 * j));
+                            for (int j = 0; j < MS; ++j)
+                                if (!NOWRITE) s_exp[tid * stride + i + j] = (u8)(m >> (8 * j));
+                                else if (j < k && i + j < cnt) acc += (u32)(m >> (8 * j)) & 0xFF;
                             const int l = (int)(m >> (8 * MS)) & 15;
                             buf <<= l;
                             nb -= l;
@@ -213,11 +219,12 @@ __device__ __forceinline__ void idx8_body(
                         }
                         l = s_lens[v];
                     }
-                    s_exp[tid * stride + i] = v;
+                    if (NOWRITE) acc += v; else s_exp[tid * stride + i] = v;
                     buf <<= l;
                     nb -= l;
                     ++i;
                 }
+                if (NOWRITE) out_a[b] = (u16)acc;
             } else {
                 for (int i = 0; i < cnt; ++i) {
                     const u32 w = peek32(words, p);
@@ -234,6 +241,7 @@ __device__ __forceinline__ void idx8_body(
             }
         }
         __syncthreads();
+        if (NOWRITE) continue;
 
         // Write-out, four weights per step: one u32 read of sign/mantissa bytes,
         // one u64 store (tiles, splits and rows are all multiples of 4 weights).
@@ -316,6 +324,31 @@ extern "C" __global__ void decode_idx8_v4s##MS(                                 
 }
 DECODE_V4(3)
 DECODE_V4(4)
+
+// Decode only (NOWRITE above), v3 and v4 with 3 symbols; measurement only.
+extern "C" __global__ void decode_idx8_v3_nowrite(
+    const u8*  __restrict__ luts, int n_luts, const u32* __restrict__ words,
+    const u8*  __restrict__ sign_mantissa, const u8* __restrict__ lengths,
+    const u32* __restrict__ superblocks, const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc, int minlen, int block, int n_blocks,
+    i64 n_elements, u16* __restrict__ out, const u16* __restrict__ flut, int tiles)
+{
+    idx8_body<true, 0, true>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
+                             esc_lens, n_esc, minlen, block, n_blocks, n_elements,
+                             out, n_elements, out, blockIdx.x * tiles, tiles, 0, 0, flut, 0);
+}
+extern "C" __global__ void decode_idx8_v4s3_nowrite(
+    const u8*  __restrict__ luts, int n_luts, const u32* __restrict__ words,
+    const u8*  __restrict__ sign_mantissa, const u8* __restrict__ lengths,
+    const u32* __restrict__ superblocks, const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc, int minlen, int block, int n_blocks,
+    i64 n_elements, u16* __restrict__ out, const u16* __restrict__ flut,
+    const u32* __restrict__ mlut, int tiles)
+{
+    idx8_body<true, 3, true>(luts, n_luts, words, sign_mantissa, lengths, superblocks, esc_blocks,
+                             esc_lens, n_esc, minlen, block, n_blocks, n_elements,
+                             out, n_elements, out, blockIdx.x * tiles, tiles, 0, 0, flut, mlut);
+}
 
 // Several units in one launch, chosen on the GPU: blockIdx.y picks sel[y], a row
 // of `table` (seven pointers, then n_luts, n_esc, minlen, n_blocks, n, the fast
@@ -526,6 +559,17 @@ class Idx8Unit:
             self.shared += self.mlut.nbytes
         self.name = {1: "decode_idx8", 2: "decode_idx8_v2", 3: "decode_idx8_v3",
                      4: f"decode_idx8_v4s{syms}"}[version]
+
+    def decode_only(self, out):
+        """Measurement only: decode without writing BF16; out[b] gets block b's sum
+        of exponent symbols mod 2^16 (v3, or v4 with 3 symbols)."""
+        assert self.version == 3 or (self.version == 4 and self.syms == 3)
+        name, self.name = self.name, ("decode_idx8_v3_nowrite" if self.version == 3
+                                      else "decode_idx8_v4s3_nowrite")
+        try:
+            return self.decode(out=out)
+        finally:
+            self.name = name
 
     def decode_rows(self, ids, n_ids, row_len, out, stream=None):
         """Decode rows ids[0..n_ids) (device int64 address) of a [rows, row_len]
