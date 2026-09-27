@@ -1,0 +1,28 @@
+==PROF== Connected to process 1123 (/usr/bin/python3.12)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 2.718 ms  cuBLAS 2.383 ms  v4 decode 4.538 ms  err 1.85e-03 (cuBLAS 1.85e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999275803565979, 'frac_equal_to_cublas': 0.9998551607131958, 'frac_cublas_equal_to_rounded_ref': 0.9999144077301025}
+model.layers.0           fused 3.096 ms  cuBLAS 0.962 ms  v4 decode 1.245 ms  err 1.61e-03 (cuBLAS 1.61e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999229311943054, 'frac_equal_to_cublas': 0.83154296875, 'frac_cublas_equal_to_rounded_ref': 0.8315172791481018}
+{
+ "gpu": "NVIDIA A40",
+ "date": "2026-09-27",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "kernel": 2,
+ "threads": "per matrix",
+ "units": 2,
+ "weights": 815267840,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 5.813760042190552,
+ "cublas_matvec_ms": 3.344640016555786,
+ "v4_decode_ms": 5.783552050590515,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9999229311943054,
+ "min_frac_equal_to_cublas": 0.83154296875,
+ "min_frac_cublas_equal_to_rounded_ref": 0.8315172791481018,
+ "fused_over_cublas": 1.738231921346619,
+ "decode_plus_matvec_over_fused": 1.570101277125795
+}
+==PROF== Disconnected from process 1123

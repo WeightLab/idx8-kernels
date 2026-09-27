@@ -1,0 +1,78 @@
+{
+ "gpu": "NVIDIA A40",
+ "source": "/root/w/src8",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 105.3980253636837,
+   "ms_per_token": 40.1442538741536,
+   "gpu_peak_GB": 16.520324096,
+   "weights_GB": 16.38147072,
+   "same_tokens": true,
+   "tokens_per_s": 24.910165303728267,
+   "slowdown_vs_bf16": 1.0
+  },
+  "bf16+graph": {
+   "prefill_ms": 105.8221161365509,
+   "ms_per_token": 34.284635498298435,
+   "graph": true,
+   "gpu_peak_GB": 16.667387904,
+   "same_tokens": true,
+   "first_divergence": null,
+   "tokens_per_s": 29.16758441400465,
+   "slowdown_vs_bf16": 0.8540359376406841,
+   "slowdown_vs_bf16_graph": 1.0
+  },
+  "idx8+v4+pipelined+graph": {
+   "prefill_ms": 156.5449871122837,
+   "ms_per_token": 88.40415697163483,
+   "graph": true,
+   "gpu_peak_GB": 2.312513536,
+   "compressed_GB": 11.083192832,
+   "cached_units": 0,
+   "total_GB": 13.395706367999999,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 11.311685267479648,
+   "slowdown_vs_bf16": 2.2021621637001654,
+   "slowdown_vs_bf16_graph": 2.5785357110190765
+  },
+  "idx8+v4+fused+graph": {
+   "prefill_ms": 159.9087528884411,
+   "ms_per_token": 38.470456303339304,
+   "graph": true,
+   "gpu_peak_GB": 2.321033216,
+   "compressed_GB": 11.083192832,
+   "cached_units": 0,
+   "total_GB": 13.404226048,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 25.993972936401022,
+   "slowdown_vs_bf16": 0.9583054258260372,
+   "slowdown_vs_bf16_graph": 1.1220902816729263
+  },
+  "idx8+v4+fused": {
+   "prefill_ms": 154.02235090732574,
+   "ms_per_token": 48.393649701762385,
+   "gpu_peak_GB": 2.191008256,
+   "compressed_GB": 11.083192832,
+   "cached_units": 0,
+   "total_GB": 13.274201088,
+   "same_tokens": true,
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 20.663868217477763,
+   "slowdown_vs_bf16": 1.2054938137216211
+  }
+ }
+}

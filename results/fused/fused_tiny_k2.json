@@ -1,0 +1,134 @@
+{
+ "summary": {
+  "gpu": "NVIDIA A40",
+  "date": "2026-09-27",
+  "torch": "2.9.1+cu128",
+  "cupy": "14.2.0",
+  "python": "3.12.3",
+  "kernel": 2,
+  "threads": "per matrix",
+  "units": 3,
+  "weights": 411828224,
+  "all_ok": true,
+  "mutant_caught": true,
+  "fused_ms": 1.7571520507335663,
+  "cublas_matvec_ms": 1.6384960412979126,
+  "v4_decode_ms": 2.6674240231513977,
+  "all_same_on_rerun": true,
+  "min_frac_equal_to_rounded_ref": 0.9998535513877869,
+  "min_frac_equal_to_cublas": 0.972460925579071,
+  "min_frac_cublas_equal_to_rounded_ref": 0.9725098013877869,
+  "fused_over_cublas": 1.0724176357128468,
+  "decode_plus_matvec_over_fused": 2.4505107925359666
+ },
+ "units": [
+  {
+   "unit": "lm_head",
+   "weights": 311164928,
+   "shapes": [
+    [
+     151936,
+     2048
+    ]
+   ],
+   "fused_ms": 1.1979520320892334,
+   "cublas_matvec_ms": 1.1610560417175293,
+   "v4_decode_ms": 1.9180480241775513,
+   "rel_err_fused": 0.002010460305426799,
+   "rel_err_cublas_bf16_out": 0.002010460305426799,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999275803565979,
+   "frac_equal_to_cublas": 0.9998749494552612,
+   "frac_cublas_equal_to_rounded_ref": 0.9999078512191772
+  },
+  {
+   "unit": "model.layers.0",
+   "weights": 50331648,
+   "shapes": [
+    [
+     2048,
+     2048
+    ],
+    [
+     1024,
+     2048
+    ],
+    [
+     1024,
+     2048
+    ],
+    [
+     2048,
+     2048
+    ],
+    [
+     6144,
+     2048
+    ],
+    [
+     6144,
+     2048
+    ],
+    [
+     2048,
+     6144
+    ]
+   ],
+   "fused_ms": 0.28275200724601746,
+   "cublas_matvec_ms": 0.24057599902153015,
+   "v4_decode_ms": 0.36508798599243164,
+   "rel_err_fused": 0.0028939116107048915,
+   "rel_err_cublas_bf16_out": 0.004085078684949733,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999023675918579,
+   "frac_equal_to_cublas": 0.97265625,
+   "frac_cublas_equal_to_rounded_ref": 0.97265625
+  },
+  {
+   "unit": "model.layers.1",
+   "weights": 50331648,
+   "shapes": [
+    [
+     2048,
+     2048
+    ],
+    [
+     1024,
+     2048
+    ],
+    [
+     1024,
+     2048
+    ],
+    [
+     2048,
+     2048
+    ],
+    [
+     6144,
+     2048
+    ],
+    [
+     6144,
+     2048
+    ],
+    [
+     2048,
+     6144
+    ]
+   ],
+   "fused_ms": 0.27644801139831543,
+   "cublas_matvec_ms": 0.23686400055885315,
+   "v4_decode_ms": 0.3842880129814148,
+   "rel_err_fused": 0.002989216583683617,
+   "rel_err_cublas_bf16_out": 0.004166588237383106,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998535513877869,
+   "frac_equal_to_cublas": 0.972460925579071,
+   "frac_cublas_equal_to_rounded_ref": 0.9725098013877869
+  }
+ ]
+}

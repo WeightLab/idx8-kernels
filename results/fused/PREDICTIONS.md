@@ -40,3 +40,24 @@ end to end 38.5 against BF16 34.3 ms/token, graph) and before any run of variant
 - Variant 3: 27 ms (range 22-33) on the 36 layers + LM head: three CUDA blocks per
   SM instead of one, if the staging rows were what limited occupancy.
 - End to end, graph, variant 3: 33 ms/token, within 5% of BF16's graph run.
+
+## Check against the results (added 2026-09-27, after the run)
+
+Files in this directory. A40 predictions (the second section) are the ones that
+apply to speed; the first section's speed figures were for an RTX 4090 that was not used.
+
+| prediction | result | |
+|---|---|---|
+| kernel 2 same on every run | `all_same_on_rerun` true (tiny, 8B) | right |
+| kernel 2 >= 99% equal to the rounded float64 result; cuBLAS >= 95% | fused >= 99.98%; cuBLAS 78.5% on the worst unit (97.3% on the tiny model) | right for fused, wrong for cuBLAS |
+| mutant caught by both kernels | caught in every run (tiny, 8B, both kernels, and variant 3) | right |
+| A40 cuBLAS matvec 25 ms | 29.49 | about right |
+| A40 fused kernel 2: 30 ms (24-38), within 10% of kernel 1 | 33.61; kernel 1 32.23 (4% apart) | right |
+| A40 graph: BF16 27 ms/token | 34.28 | wrong |
+| A40 graph: idx8 v4 pipelined 55 | 88.40 | wrong |
+| A40 graph: idx8 v4 fused 34, 1.25x BF16 | 38.47, 1.12x | right on the ratio, low on the time |
+| fused tokens = BF16 graph tokens for >= 20 tokens | identical for all 128 | right (better) |
+| Nsight Compute denied | `ERR_NVGPUCTRPERM` | right |
+| variant 3 correct | all checks pass | right |
+| variant 3: 27 ms (22-33) | 55.99 | wrong: slower than variant 2; staging-row occupancy is not what limits it |
+| variant 3 graph within 5% of BF16 | not run (variant 3 lost in the kernel bench) | untested |
