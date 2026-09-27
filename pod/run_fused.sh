@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The fused decode + matvec in the runtime (README Result 8), on one small pod (an
-# RTX 4090 on 2026-09-27: the A100 had to wait for funds). Output: results/fused/.
+# A40 on 2026-09-27: the A100 had to wait for funds). Output: results/fused/.
 #
 # 1. A tiny random Qwen3 (tiny_model.py) as a smoke test: bench_fused.py both
 #    kernels, then e2e.py with and without the fused path.

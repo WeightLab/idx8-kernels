@@ -18,3 +18,15 @@ which are not measurements.
 - Fused tokens: the same as the BF16 graph run's for at least the first 20 tokens,
   then possibly different (the sums round differently from cuBLAS); low confidence.
 - Nsight Compute: denied (no access to performance counters in the container).
+
+## Added 2026-09-27, before the run: the GPU is an A40, not an RTX 4090
+
+No RTX 4090 was in stock; the run uses an NVIDIA A40 (Ampere, 84 SMs at up to
+about 1.74 GHz, about 0.7 TB/s: specifications, not measurements). The correctness
+predictions above stand. The speed ones, for the A40:
+
+- cuBLAS matvec, 36 layers + LM head: 25 ms (bandwidth-bound).
+- Fused kernel 2: 30 ms (range 24-38); the decoder's SM count x clock is close to
+  the A100's, so about the A100's 29 ms; about 1.2x cuBLAS.
+- End to end, CUDA graph: BF16 27 ms/token; idx8 v4 pipelined 55; idx8 v4 fused
+  34 (1.25x BF16).
