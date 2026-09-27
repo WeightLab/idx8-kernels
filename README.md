@@ -382,6 +382,10 @@ With these kernels, 0.6% of size costs 1.8x the fused matvec's time on these lay
 (per-token time not measured): not worth it for speed. It would matter only where size is what counts (storage, download), or
 with a decoder that takes more bits per lookup.
 
+**Standard DF11 files.** A decoder for DFloat11's own format (its `gaps` and
+`output_positions` index, not idx8), built with this repository's techniques, lives in
+its own repository, `../df11-new-decoders` (private, 2026-09-27).
+
 ## Related work (checked 2026-09-25)
 
 Other systems also entropy-code the BF16 exponent and decode on the GPU: DFloat11
