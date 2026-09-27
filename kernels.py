@@ -421,7 +421,7 @@ extern "C" __global__ void fused_matvec_idx8_v4(
     int minlen, int n_blocks, const u32* __restrict__ mlut,
     const i64* __restrict__ mats, int n_mats, float* __restrict__ y, int flip_sign)
 {
-    constexpr int MS = 3, stride = 64 + MS - 1;
+    constexpr int MS = 3, stride = 68;      // 4-byte rows (17 words: odd, no bank conflicts)
     extern __shared__ u8 smem[];
     const int lut_bytes = n_luts * 256;
     u8* s_lut = smem;
@@ -495,21 +495,30 @@ extern "C" __global__ void fused_matvec_idx8_v4(
         const i64 in = mr[1];
         const i64 r = local / in, c0 = local % in;
         const unsigned short* x = (const unsigned short*)mr[2] + c0;
+        // Four weights at a time: BF16 high bytes (sign, exponent >> 1) and low bytes
+        // (exponent & 1, mantissa) built bytewise, then interleaved into two BF16 pairs.
         const u8* smb = sign_mantissa + b * 64;
+        const u32 flip = flip_sign ? 0x80808080u : 0u;
+        float acc2 = 0.f;
         #pragma unroll 2
         for (int k = 0; k < 64; k += 8) {
             const uint4 xv = *(const uint4*)(x + k);
-            const unsigned long long sv = *(const unsigned long long*)(smb + k);
-            const u32 xw[4] = {xv.x, xv.y, xv.z, xv.w};
+            const uint2 sv = *(const uint2*)(smb + k);
+            const uint2 ev = *(const uint2*)(row + k);
             #pragma unroll
-            for (int j = 0; j < 8; ++j) {
-                const u32 sm = (u32)(sv >> (8 * j)) & 0xFF;
-                const u32 bits = ((sm & 0x80) << 8 ^ (flip_sign ? 0x8000u : 0u)) | ((u32)row[k + j] << 7) | (sm & 0x7F);
-                const float wv = __uint_as_float(bits << 16);
-                const float xf = __uint_as_float((j & 1 ? xw[j >> 1] >> 16 : xw[j >> 1] & 0xFFFF) << 16);
-                acc = fmaf(wv, xf, acc);
+            for (int h = 0; h < 2; ++h) {
+                const u32 sm4 = h ? sv.y : sv.x, e4 = h ? ev.y : ev.x;
+                const u32 hi = ((sm4 & 0x80808080u) ^ flip) | ((e4 >> 1) & 0x7F7F7F7Fu);
+                const u32 lo = ((e4 << 7) & 0x80808080u) | (sm4 & 0x7F7F7F7Fu);
+                const u32 w01 = __byte_perm(lo, hi, 0x5140), w23 = __byte_perm(lo, hi, 0x7362);
+                const u32 x01 = h ? xv.z : xv.x, x23 = h ? xv.w : xv.y;
+                acc  = fmaf(__uint_as_float(w01 << 16), __uint_as_float(x01 << 16), acc);
+                acc2 = fmaf(__uint_as_float(w01 & 0xFFFF0000u), __uint_as_float(x01 & 0xFFFF0000u), acc2);
+                acc  = fmaf(__uint_as_float(w23 << 16), __uint_as_float(x23 << 16), acc);
+                acc2 = fmaf(__uint_as_float(w23 & 0xFFFF0000u), __uint_as_float(x23 & 0xFFFF0000u), acc2);
             }
         }
+        acc += acc2;
         #pragma unroll
         for (int off = 16; off > 0; off >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, off);
         if (lane == 0) atomicAdd(y + mr[3] + r, acc);
@@ -766,7 +775,7 @@ class FusedMatvec:
             rows += o
         assert first * 2048 == unit.n
         self.rows = rows
-        self.shared = ((unit.n_luts * 256 + 15) & ~15) + 4096 * 4 + threads * 66
+        self.shared = ((unit.n_luts * 256 + 15) & ~15) + 4096 * 4 + threads * 68
 
     def bind(self, xs):
         """xs: device addresses of each matrix's BF16 activations."""
