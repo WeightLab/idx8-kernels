@@ -1,0 +1,63 @@
+{
+ "gpu": "NVIDIA A40",
+ "source": "/root/w/tiny_dense",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 32,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 5.972295068204403,
+   "ms_per_token": 3.5132500042598096,
+   "gpu_peak_GB": 1.487314432,
+   "weights_GB": 1.446007808,
+   "same_tokens": true,
+   "tokens_per_s": 284.63673202519084,
+   "slowdown_vs_bf16": 1.0
+  },
+  "bf16+graph": {
+   "prefill_ms": 5.886088125407696,
+   "ms_per_token": 1.8417085821349775,
+   "graph": true,
+   "gpu_peak_GB": 1.635682816,
+   "same_tokens": false,
+   "first_divergence": 23,
+   "tokens_per_s": 542.9740675046226,
+   "slowdown_vs_bf16": 0.5242179121616477,
+   "slowdown_vs_bf16_graph": 1.0
+  },
+  "idx8+v4+fused+graph": {
+   "prefill_ms": 9.05345194041729,
+   "ms_per_token": 1.9998503848910332,
+   "graph": true,
+   "gpu_peak_GB": 1.022396928,
+   "compressed_GB": 0.969936896,
+   "cached_units": 0,
+   "total_GB": 1.9923338240000001,
+   "same_tokens": true,
+   "compared_with": "bf16+graph",
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 500.0374065755361,
+   "slowdown_vs_bf16": 0.5692308780947037,
+   "slowdown_vs_bf16_graph": 1.0858668978849693
+  },
+  "idx8+v4+fused": {
+   "prefill_ms": 6.3931201584637165,
+   "ms_per_token": 4.234300670965064,
+   "gpu_peak_GB": 0.890019328,
+   "compressed_GB": 0.969936896,
+   "cached_units": 0,
+   "total_GB": 1.859956224,
+   "same_tokens": false,
+   "compared_with": "bf16 (control)",
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": 23,
+   "tokens_per_s": 236.16650722445843,
+   "slowdown_vs_bf16": 1.2052375053955686
+  }
+ }
+}

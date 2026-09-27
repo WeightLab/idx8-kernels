@@ -13,3 +13,13 @@ before the run (norm 3.1).
   control they may differ after some tokens (sums rounded differently); low confidence.
 - Tiny dense: the fused graph run gives exactly the BF16 graph run's tokens, as on
   2026-09-27 (`results/fused/e2e_tiny.json`).
+
+### Check (added 2026-09-27, after the PART=tiny run)
+
+| prediction | result | |
+|---|---|---|
+| load-time check of the fused experts passes | passed (the runtime loaded) | right |
+| decoded experts = eager control tokens | identical | right |
+| fused MoE step captures as a graph | captured, 1.91 ms/token | right |
+| fused eager and graph agree; may differ from control | both identical to the control (32 tokens) | right |
+| tiny dense fused graph = BF16 graph tokens | identical | right |

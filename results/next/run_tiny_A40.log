@@ -1,0 +1,62 @@
+[09:24:47] start 2026-09-27T09:24:47Z, PART=tiny, commit 0ef70b3e2e22b19d761a5e8fc3f05139cecd3966
+[09:24:47] gpu: NVIDIA A40, 46068 MiB, 580.159.04, disk 80G free
+torch 2.9.1+cu128 cupy 14.2.0
+  wrote 5 -> /root/w/tiny_dense_idx8
+  wrote 37 -> /root/w/tiny_moe_idx8
+[09:25:45] tiny dense
+bf16 {"prefill_ms": 5.972295068204403, "ms_per_token": 3.5132500042598096, "gpu_peak_GB": 1.487314432, "weights_GB": 1.446007808, "same_tokens": true}
+bf16+graph {"prefill_ms": 5.886088125407696, "ms_per_token": 1.8417085821349775, "graph": true, "gpu_peak_GB": 1.635682816, "same_tokens": false, "first_divergence": 23}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+fused+graph {"prefill_ms": 9.05345194041729, "ms_per_token": 1.9998503848910332, "graph": true, "gpu_peak_GB": 1.022396928, "compressed_GB": 0.969936896, "cached_units": 0, "total_GB": 1.9923338240000001, "same_tokens": true, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+idx8+v4+fused {"prefill_ms": 6.3931201584637165, "ms_per_token": 4.234300670965064, "gpu_peak_GB": 0.890019328, "compressed_GB": 0.969936896, "cached_units": 0, "total_GB": 1.859956224, "same_tokens": false, "compared_with": "bf16 (control)", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 23}
+{
+ "bf16 (control)": {
+  "ms_per_token": 3.51,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 1.84,
+  "x": 0.52,
+  "same": false
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 2.0,
+  "x": 0.57,
+  "same": true
+ },
+ "idx8+v4+fused": {
+  "ms_per_token": 4.23,
+  "x": 1.21,
+  "same": false
+ }
+}
+[09:25:56] tiny MoE
+bf16 {"prefill_ms": 8.70874896645546, "ms_per_token": 4.437731383668799, "gpu_peak_GB": 1.694656512, "weights_GB": 1.588745216, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4 {"prefill_ms": 12.123410124331713, "ms_per_token": 7.452433343015371, "gpu_peak_GB": 0.869280768, "compressed_GB": 1.066195968, "cached_units": 0, "total_GB": 1.935476736, "same_tokens": true, "compared_with": "bf16 (control)", "cache_GB": 0.0, "kernel": 4, "experts_impl": "grouped_mm", "experts": {}, "first_divergence": null}
+idx8+v4+fused {"prefill_ms": 9.975607972592115, "ms_per_token": 5.154836291988049, "gpu_peak_GB": 0.869280768, "compressed_GB": 1.066195968, "cached_units": 0, "total_GB": 1.935476736, "same_tokens": true, "compared_with": "bf16 (control)", "cache_GB": 0.0, "kernel": 4, "experts_impl": "grouped_mm", "experts": {}, "first_divergence": null}
+idx8+v4+fused+graph {"prefill_ms": 11.495205108076334, "ms_per_token": 1.9058146994681129, "graph": true, "gpu_peak_GB": 1.001819136, "compressed_GB": 1.066195968, "cached_units": 0, "total_GB": 2.0680151039999997, "same_tokens": true, "compared_with": "bf16 (control)", "cache_GB": 0.0, "kernel": 4, "experts_impl": "grouped_mm", "experts": {}, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 4.44,
+  "x": 1.0,
+  "same": true
+ },
+ "idx8+v4": {
+  "ms_per_token": 7.45,
+  "x": 1.68,
+  "same": true
+ },
+ "idx8+v4+fused": {
+  "ms_per_token": 5.15,
+  "x": 1.16,
+  "same": true
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 1.91,
+  "x": 0.43,
+  "same": true
+ }
+}
+[09:26:06] ALL DONE (tiny)
