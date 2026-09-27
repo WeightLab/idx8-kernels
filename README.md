@@ -229,8 +229,10 @@ End to end (same test as before, tokens identical to the control in every row):
 On the MoE the faster kernel changes nothing end to end. A profiled step spends
 37 ms on the GPU (16.7 ms decoding, down from 26.5 with v2), out of 75: the rest
 is Python and kernel launches, about 5,000 per step (profiles in
-`results/SESSION_OUTPUTS.md`, a transcription). The next gain there is in
-launch overhead (CUDA graphs, fewer launches), not in decompression.
+`results/SESSION_OUTPUTS.md`, a transcription). ~~The next gain there is in
+launch overhead (CUDA graphs, fewer launches), not in decompression.~~ 2026-09-27:
+the MoE step cannot be captured as a CUDA graph with transformers' `grouped_mm`
+experts on this setup (Result 7); fewer launches remain untried.
 
 ## Result 7: v4, CUDA graphs and a fused prototype, A100 SXM 80 GB
 
