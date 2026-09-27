@@ -40,3 +40,16 @@ Correctness:
 - Every idx8 graph configuration gives exactly the tokens of the BF16 graph run.
 - The BF16 graph run may not give exactly the eager control's tokens (static cache,
   different attention masking); low confidence either way.
+
+## Added 2026-09-27 00:25 UTC, before running bench_parts.py (same pod)
+
+Written after the kernel sweep above had run (v4, 3 symbols: 32.0-32.5 ms on the
+whole Qwen3-8B) and before any run of `bench_parts.py`.
+
+- Every decode-only checksum matches the full decode.
+- Device-to-device copy: 1,600-1,800 GB/s (read + write).
+- Decode only, whole Qwen3-8B: v4 22 ms, v3 27 ms; the BF16 staging and write-out
+  are about 30% of a full decode.
+- cuBLAS batch-1 BF16 matvec on the same 38 units' shapes: 10 ms in total.
+- So a fused decode-in-matvec built on this decoder would take at least the
+  decode-only time, about 2x the BF16 matvec: slower than BF16 at batch 1.
