@@ -651,6 +651,135 @@ extern "C" __global__ void fused_matvec2_idx8_v4(
         out[r] = (unsigned short)((f + 0x7FFFu + ((f >> 16) & 1u)) >> 16);
     }
 }
+// Variant 4 (experiment, 2026-09-28): fused_matvec2_idx8_v4 with each thread's 64
+// sign/mantissa bytes loaded into registers before the decode loop, so those reads overlap
+// the decode instead of following it (the phase probe found the multiply, mostly these
+// reads, the largest cost on an L40S). Same sums, same order, same bits.
+extern "C" __global__ void fused_matvec4_idx8_v4(
+    const u8*  __restrict__ luts, int n_luts,
+    const u32* __restrict__ words,
+    const u8*  __restrict__ sign_mantissa,
+    const u8*  __restrict__ lengths,
+    const u32* __restrict__ superblocks,
+    const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc,
+    int minlen, const u32* __restrict__ mlut,
+    i64 b_first, i64 b_count, const unsigned short* __restrict__ xin, int in_features,
+    unsigned short* __restrict__ out, int flip_sign)
+{
+    constexpr int MS = 3, stride = 68;
+    extern __shared__ u8 smem[];
+    const int lut_bytes = n_luts * 256;
+    u8* s_lut = smem;
+    u32* s_mlut = (u32*)(smem + ((lut_bytes + 15) & ~15));
+    u8* s_exp = (u8*)s_mlut + 4096 * 4;
+    const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
+    float* s_part = (float*)(s_exp + T * stride);          // T * stride is a multiple of 4
+    for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
+    for (int k = tid; k < 4096; k += T) s_mlut[k] = mlut[k];
+    const u8* s_lens = s_lut + lut_bytes - 256;
+
+    const i64 lb = (i64)blockIdx.x * T + tid;              // block index within the matrix
+    const i64 b = b_first + lb;
+    const bool valid = lb < b_count;
+    int len = 0;
+    if (valid) {
+        u32 code = lengths[b];
+        if (code == 255u) {
+            int lo = 0, hi = n_esc - 1;
+            while (lo < hi) {
+                int mid = (lo + hi) >> 1;
+                if (esc_blocks[mid] < (u32)b) lo = mid + 1; else hi = mid;
+            }
+            len = (int)esc_lens[lo];
+        } else {
+            len = (int)code + minlen;
+        }
+    }
+    int sum = len;
+    #pragma unroll
+    for (int off = 1; off < 32; off <<= 1) {
+        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        if (lane >= off) sum += v;
+    }
+    __syncthreads();                        // tables loaded
+    float acc = 0.f;
+    uint2 svp[8];                                      // sign/mantissa bytes, loaded before the decode
+    if (valid) {
+        const u8* smp = sign_mantissa + b * 64;
+        #pragma unroll
+        for (int q = 0; q < 8; ++q) svp[q] = *(const uint2*)(smp + 8 * q);
+    }
+    if (valid) {
+        i64 p = (i64)superblocks[b >> 5] + (i64)(sum - len);
+        i64 wi = p >> 5;
+        const int sh = (int)(p & 31);
+        unsigned long long buf = (((unsigned long long)words[wi] << 32) | words[wi + 1]) << sh;
+        int nb = 64 - sh;
+        wi += 2;
+        u8* row = s_exp + tid * stride;
+        for (int i = 0; i < 64; ) {
+            if (nb < 32) { buf |= (unsigned long long)words[wi++] << (32 - nb); nb += 32; }
+            const u32 m = s_mlut[(u32)(buf >> 52)];
+            const int k = (int)(m >> (8 * MS + 4));
+            if (k) {
+                #pragma unroll
+                for (int j = 0; j < MS; ++j) row[i + j] = (u8)(m >> (8 * j));
+                const int l = (int)(m >> (8 * MS)) & 15;
+                buf <<= l; nb -= l; i += k;
+                continue;
+            }
+            const u32 w = (u32)(buf >> 32);
+            int table = 0, shift = 24;
+            u8 v = s_lut[(w >> 24) & 0xFF];
+            while (v >= 240 && shift > 0) {
+                table = 256 - v;
+                shift -= 8;
+                v = s_lut[table * 256 + ((w >> shift) & 0xFF)];
+            }
+            row[i] = v;
+            const int l = s_lens[v];
+            buf <<= l; nb -= l; ++i;
+        }
+        const i64 c0 = (lb * 64) % in_features;
+        const unsigned short* x = xin + c0;
+        const u32 flip = flip_sign ? 0x80808080u : 0u;
+        float acc2 = 0.f;
+        #pragma unroll
+        for (int k = 0; k < 64; k += 8) {
+            const uint4 xv = *(const uint4*)(x + k);
+            const uint2 sv = svp[k >> 3];
+            const uint2 ev = make_uint2(*(const u32*)(row + k), *(const u32*)(row + k + 4));
+            #pragma unroll
+            for (int h = 0; h < 2; ++h) {
+                const u32 sm4 = h ? sv.y : sv.x, e4 = h ? ev.y : ev.x;
+                const u32 hi = ((sm4 & 0x80808080u) ^ flip) | ((e4 >> 1) & 0x7F7F7F7Fu);
+                const u32 lo = ((e4 << 7) & 0x80808080u) | (sm4 & 0x7F7F7F7Fu);
+                const u32 w01 = __byte_perm(lo, hi, 0x5140), w23 = __byte_perm(lo, hi, 0x7362);
+                const u32 x01 = h ? xv.z : xv.x, x23 = h ? xv.w : xv.y;
+                acc  = fmaf(__uint_as_float(w01 << 16), __uint_as_float(x01 << 16), acc);
+                acc2 = fmaf(__uint_as_float(w01 & 0xFFFF0000u), __uint_as_float(x01 & 0xFFFF0000u), acc2);
+                acc  = fmaf(__uint_as_float(w23 << 16), __uint_as_float(x23 << 16), acc);
+                acc2 = fmaf(__uint_as_float(w23 & 0xFFFF0000u), __uint_as_float(x23 & 0xFFFF0000u), acc2);
+            }
+        }
+        acc += acc2;
+    }
+    #pragma unroll
+    for (int off = 16; off > 0; off >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, off);
+    if (lane == 0) s_part[warp] = acc;
+    __syncthreads();
+    const int spr = in_features >> 11;                     // superblocks per row
+    const int rows = (T >> 5) / spr;
+    const i64 r = (i64)blockIdx.x * rows + tid;
+    if (tid < rows && r * in_features < b_count * 64) {
+        float y = 0.f;
+        for (int j = 0; j < spr; ++j) y += s_part[tid * spr + j];
+        // float -> BF16, round to nearest even (no NaN in these sums)
+        const u32 f = __float_as_uint(y);
+        out[r] = (unsigned short)((f + 0x7FFFu + ((f >> 16) & 1u)) >> 16);
+    }
+}
 // Probe (timing only, not used by the runtime): fused_matvec2_idx8_v4 with phases that can
 // be switched off, and clock64() stamps taken by thread 0 of each CUDA block at the phase
 // boundaries (stamps[6 * block + k]: 0 start, 1 tables loaded, 2 index and prefix done,
@@ -1322,9 +1451,9 @@ class FusedMatvec2:
     first_block: the matrix's first idx8 block in the unit."""
 
     def __init__(self, unit, first_block, out_features, in_features, variant=2):
-        assert unit.version == 4 and unit.syms == 3 and variant in (2, 3)
+        assert unit.version == 4 and unit.syms == 3 and variant in (2, 3, 4)
         self.name = f"fused_matvec{variant}_idx8_v4"
-        stage = 68 if variant == 2 else 20
+        stage = 20 if variant == 3 else 68
         assert in_features % 2048 == 0 and first_block % 32 == 0
         self.u, self.b0 = unit, first_block
         self.out_f, self.in_f = out_features, in_features
@@ -1374,6 +1503,22 @@ class FusedMoE:
                 (self.m.table, np.uint64(sel_ptr), np.int64(self.b0), np.int64(self.n_blocks),
                  np.int32(self.in_f), np.uint64(x_ptr), np.int64(x_stride), np.uint64(out_ptr),
                  np.int64(out_stride)), self.shared, stream)
+
+
+class FusedMatvecAny:
+    """y = W x for one matrix of one idx8 unit whose in_features is a multiple of 64 (the
+    width FusedMatvec2 needs is a multiple of 2048): fused_moe_idx8_v4 with that unit
+    alone selected. Rows are summed in a fixed order, BF16 out, as FusedMatvec2.
+    flip_sign (tests only): a deliberately wrong product (x read one element late)."""
+
+    def __init__(self, unit, first_block, out_features, in_features):
+        self.multi = Idx8Multi([unit])
+        self.fm = FusedMoE(self.multi, first_block, out_features, in_features)
+        self.sel = cp.zeros(1, cp.int64)
+        self.out_f, self.in_f, self.T = out_features, in_features, self.fm.T
+
+    def __call__(self, x_ptr, out_ptr, stream=None, flip_sign=False):
+        self.fm(self.sel.data.ptr, 1, int(x_ptr) + (2 if flip_sign else 0), 0, out_ptr, self.out_f, stream=stream)
 
 
 class Idx8M4Unit(Idx8Unit):

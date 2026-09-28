@@ -26,8 +26,10 @@ implementation computes, except with fused= (below), which rounds its sums
 differently from cuBLAS.
 
 fused=2 or 3 (the kernel variant; idx8, kernel v4, 3 symbols; no pipelining, no cache): a step that feeds
-one token runs each linear layer as kernels.FusedMatvec2, which decodes the weights
-inside the matvec and never writes them; longer inputs (the prompt) decode the unit
+one token runs each linear layer as kernels.FusedMatvec2 (or kernels.FusedMatvecAny when
+in_features is not a multiple of 2048), which decodes the weights inside the matvec and
+never writes them; when the hidden size is not a multiple of 2048 the embedding is decoded
+once at load and kept in BF16. Longer inputs (the prompt) decode the unit
 and use F.linear as before. Its outputs are rounded differently from cuBLAS', so
 its tokens may differ from BF16's. On a mixture-of-experts model (grouped experts)
 the routed experts of a one-token step run as kernels.FusedMoE, picked on the GPU
@@ -48,7 +50,7 @@ import torch.nn.functional as F
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM
 
-from kernels import Df11Unit, FusedMatvec2, FusedMoE, Idx8Multi, Idx8Unit
+from kernels import Df11Unit, FusedMatvec2, FusedMatvecAny, FusedMoE, Idx8Multi, Idx8Unit
 from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
 
 ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
@@ -77,9 +79,10 @@ class CompressedModel:
         # Row decoding starts at a row, so a row must be whole superblocks (32 blocks
         # of 64 weights); otherwise (e.g. Qwen3-14B, hidden size 5,120) decode it all.
         self.embed_rows = embed_rows and fmt == "idx8" and kernel >= 2 and cfg.hidden_size % (32 * 64) == 0
-        # The fused path runs linear layers only; the embedding must then be decoded
-        # by rows, not as a whole unit before each step.
-        assert not fused or self.embed_rows, "fused needs the embedding decoded by rows (no fullembed; hidden size a multiple of 2048)"
+        # The fused path runs linear layers only, so the embedding is decoded by rows; when
+        # its rows are not whole superblocks, it is decoded once at load and kept in BF16
+        # (costs vocab x hidden x 2 bytes of GPU memory).
+        self.embed_resident = bool(fused) and not self.embed_rows
         with torch.device("meta"):
             model = AutoModelForCausalLM.from_config(cfg, dtype=torch.bfloat16)
         d = Dir(packed)
@@ -111,7 +114,7 @@ class CompressedModel:
                 if fmt == "idx8" else Df11Unit(t)
         self.moe = getattr(cfg, "num_experts", 0) > 0
         layer_unit = "model.layers.{}.self_attn" if self.moe else "model.layers.{}"
-        order = ([] if self.embed_rows else ["model.embed_tokens"]) \
+        order = ([] if self.embed_rows or self.embed_resident else ["model.embed_tokens"]) \
             + [layer_unit.format(i) for i in range(cfg.num_hidden_layers)] + ["lm_head"]
         self.units = []                         # (name, [(module, shape)], decoder, n)
         for u in order:
@@ -124,6 +127,15 @@ class CompressedModel:
         done = [u for u, *_ in self.units]
         if self.embed_rows:
             self._init_embed_rows(model.model.embed_tokens, decoder("model.embed_tokens"), device)
+            done.append("model.embed_tokens")
+        elif self.embed_resident:
+            emb, dec = model.model.embed_tokens, decoder("model.embed_tokens")
+            V, H = emb.weight.shape
+            full = torch.empty(V * H, dtype=torch.bfloat16, device=device)
+            dec.decode(out=_cupy_u16(full))
+            torch.cuda.synchronize()
+            del emb.weight
+            emb.weight = torch.nn.Parameter(full.view(V, H), requires_grad=False)
             done.append("model.embed_tokens")
         if self.moe:
             self._init_experts(model, cfg, decoder, cache_gb, device)
@@ -178,7 +190,9 @@ class CompressedModel:
                 first = 0
                 for m, (o, k) in mods:
                     assert m.bias is None
-                    self._fuse(m, FusedMatvec2(dec, first, o, k, variant=int(fused)), o, k)
+                    fm = FusedMatvec2(dec, first, o, k, variant=int(fused)) if k % 2048 == 0 \
+                        else FusedMatvecAny(dec, first, o, k)         # widths not whole superblocks
+                    self._fuse(m, fm, o, k)
                     first += o * k // 64
         if fused:
             self._check_fused_dense(device)

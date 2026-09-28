@@ -19,7 +19,7 @@ import cupy as cp
 import torch
 import torch.nn.functional as F
 
-from kernels import FusedMatvec, FusedMatvec2, Idx8Unit, time_kernel
+from kernels import FusedMatvec, FusedMatvec2, FusedMatvecAny, Idx8Unit, time_kernel
 from units import IDX8_FIELDS, Dir, idx8_index, load_unit, unit_weight_names, words_be
 
 TOL = 1e-4
@@ -36,7 +36,9 @@ def main():
     ap.add_argument("--source", required=True)
     ap.add_argument("--units", type=int, default=0)
     ap.add_argument("--threads", type=int, default=256, help="kernel 1 only")
-    ap.add_argument("--kernel", type=int, default=1, choices=(1, 2, 3))
+    ap.add_argument("--kernel", type=int, default=1, choices=(1, 2, 3, 4, 5),
+                    help="2, 3: FusedMatvec2 variants; 4: FusedMatvecAny (any in_features a multiple of 64); "
+                         "5: FusedMatvec2 variant 4 (sign/mantissa loaded before the decode)")
     ap.add_argument("--repeat", type=int, default=20)
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
@@ -74,7 +76,9 @@ def main():
         else:
             mats, first = [], 0
             for w in ws:
-                mats.append(FusedMatvec2(g, first, w.shape[0], w.shape[1], variant=a.kernel))
+                mats.append(FusedMatvecAny(g, first, w.shape[0], w.shape[1]) if a.kernel == 4
+                            else FusedMatvec2(g, first, w.shape[0], w.shape[1],
+                                              variant=4 if a.kernel == 5 else a.kernel))
                 first += w.numel() // 64
             yb = torch.empty(ref.numel(), dtype=torch.bfloat16, device="cuda")
             offs = [0]
