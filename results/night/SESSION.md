@@ -22,7 +22,9 @@ What happened, in order:
      an absent output. Fixed in df11pack (`phase0/check_comfyui_release.sh` runs without
      GNU time, and stops on a failed compress), rerun by hand at 22:14: identical
      (`../../../df11pack/phase0/results/comfyui/chroma1-hd.txt`; the failed record is kept
-     next to it).
+     next to it). That rerun (22:14:59 to about 22:16:45, CPU and disk) overlapped the
+     Mistral-Nemo end-to-end timings of C (22:14:43 to 22:17:05), which are therefore
+     weaker evidence of speed; their tokens and memory are not affected.
    - B, Llama-8B: 12-bit coverage; fused kernel 2 and variant 4 (`fused_llama8b_A40_k2.json`,
      `_k5.json`). The step "variant 4 against variant 2, bit for bit" compared only summary
      numbers, not the outputs (our mistake); the outputs are compared in step 3.

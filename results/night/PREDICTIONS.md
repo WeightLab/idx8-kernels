@@ -45,7 +45,8 @@ the course of the session: `SESSION.md`.
    token 55 (`e2e_nemo12b_A40.json`). The fused kernel sums in another order than
    cuBLAS (it differs from cuBLAS on up to 22% of outputs while matching the rounded
    float64 result on 99.97%), so a near tie can flip a token early; the weights are
-   checked bit for bit in 3. The 25-35 ms estimate came from the L40S; on the A40 the
+   checked bit for bit in 3. These end-to-end times were measured while a CPU job
+   (the Chroma byte check) ran on the same pod (`SESSION.md`). The 25-35 ms estimate came from the L40S; on the A40 the
    fused runtime was already 1.12x BF16 on Qwen3-8B (Result 8).
 6. Right. Escapes with the top 16 exponents: Qwen3-8B 0.0219%, Llama-8B 0.0191%,
    Mistral-Nemo 0.0240%, all below 0.05%

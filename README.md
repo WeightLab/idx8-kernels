@@ -497,7 +497,8 @@ check `results/night/PREDICTIONS.md` (4 right, 1 half, 1 right with a changed mu
   54.76 ms per token against 47.12 for BF16's graph run (1.16x), in 20.5 GB against
   24.8 GB. Its tokens first differ from BF16's graph run at token 9 of 128, and BF16's
   graph run from eager BF16 at token 55, so this prompt gives no token evidence here;
-  the weights are checked bit for bit above.
+  the weights are checked bit for bit above. These times were measured while a CPU job
+  (df11pack's Chroma byte check) ran on the same pod: weaker evidence, to be repeated.
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
 
