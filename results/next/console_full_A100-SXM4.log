@@ -1,0 +1,85 @@
+[06:30:46] start 2026-09-28T06:30:46Z, PART=full, commit ec8b5045b954ecc84f52808cf296956a07b8c08a
+[06:30:46] gpu: NVIDIA A100-SXM4-80GB, 81920 MiB, 580.126.16, disk 93G free
+torch 2.9.1+cu128 cupy 14.2.0
+[06:30:52] Qwen3-8B
+Fetching 15 files:   7%|▋         | 1/15 [00:00<00:01,  9.46it/s]Fetching 15 files:  67%|██████▋   | 10/15 [00:09<00:05,  1.00s/it]Fetching 15 files:  73%|███████▎  | 11/15 [00:35<00:16,  4.22s/it]Fetching 15 files:  80%|████████  | 12/15 [00:56<00:20,  6.76s/it]Fetching 15 files:  87%|████████▋ | 13/15 [00:58<00:11,  5.95s/it]Fetching 15 files:  93%|█████████▎| 14/15 [00:58<00:04,  4.74s/it]Fetching 15 files: 100%|██████████| 15/15 [00:58<00:00,  3.70s/it]Fetching 15 files: 100%|██████████| 15/15 [00:58<00:00,  3.93s/it]
+  wrote 39 -> /root/w/idx8_8b
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "date": "2026-09-28",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "kernel": 2,
+ "threads": "per matrix",
+ "units": 37,
+ "weights": 7568097280,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 30.414064079523087,
+ "cublas_matvec_ms": 11.793504014611244,
+ "v4_decode_ms": 31.017936050891876,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9997944235801697,
+ "min_frac_equal_to_cublas": 0.7846422791481018,
+ "min_frac_cublas_equal_to_rounded_ref": 0.7846422791481018,
+ "fused_over_cublas": 2.5788827512028996,
+ "decode_plus_matvec_over_fused": 1.407619841714177
+}
+bf16 {"prefill_ms": 51.32572026923299, "ms_per_token": 38.236877880990505, "gpu_peak_GB": 16.520324096, "weights_GB": 16.38147072, "same_tokens": true}
+bf16+graph {"prefill_ms": 51.884678192436695, "ms_per_token": 16.8759273218475, "graph": true, "gpu_peak_GB": 16.667387904, "same_tokens": false, "first_divergence": 81}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+pipelined+graph {"prefill_ms": 79.86654806882143, "ms_per_token": 44.37151259016685, "graph": true, "gpu_peak_GB": 2.312513536, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.395706367999999, "same_tokens": true, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+idx8+v4+fused+graph {"prefill_ms": 81.56817872077227, "ms_per_token": 32.40154661223527, "graph": true, "gpu_peak_GB": 2.84097024, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.924163071999999, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 81}
+idx8+v4+fused {"prefill_ms": 78.50370788946748, "ms_per_token": 47.58269263167433, "gpu_peak_GB": 2.84948992, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.932682752, "same_tokens": false, "compared_with": "bf16 (control)", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 81}
+{
+ "bf16 (control)": {
+  "ms_per_token": 38.24,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 16.88,
+  "x": 0.44,
+  "same": false
+ },
+ "idx8+v4+pipelined+graph": {
+  "ms_per_token": 44.37,
+  "x": 1.16,
+  "same": true
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 32.4,
+  "x": 0.85,
+  "same": false
+ },
+ "idx8+v4+fused": {
+  "ms_per_token": 47.58,
+  "x": 1.24,
+  "same": false
+ }
+}
+[06:34:57] Qwen3-30B-A3B
+  wrote 6195 -> /root/w/idx8_30b
+bf16 {"prefill_ms": 214.58096336573362, "ms_per_token": 63.49801459518356, "gpu_peak_GB": 61.928300544, "weights_GB": 61.064245248, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+pipelined FAILED OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')
+idx8+v4+fused FAILED OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')
+idx8+v4+fused+graph FAILED OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')
+{
+ "bf16 (control)": {
+  "ms_per_token": 63.5,
+  "x": 1.0,
+  "same": true
+ },
+ "idx8+v4+pipelined": {
+  "error": "OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')"
+ },
+ "idx8+v4+fused": {
+  "error": "OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')"
+ },
+ "idx8+v4+fused+graph": {
+  "error": "OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')"
+ }
+}
+[06:38:08] ALL DONE (full)

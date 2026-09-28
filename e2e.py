@@ -133,6 +133,9 @@ def main():
     ap.add_argument("--only", nargs="*", help="run only configs whose name contains one of these")
     ap.add_argument("--control", type=Path,
                     help="reuse a control saved by an earlier run (its row and tokens), if it exists")
+    ap.add_argument("--control-only", action="store_true",
+                    help="run and save the control (--control), then stop: lets a large control run in its "
+                         "own process, so its memory is surely released before the idx8 configs")
     ap.add_argument("--experts-impl", help="transformers experts implementation for the control (MoE)")
     ap.add_argument("--also-default", action="store_true",
                     help="MoE: also time BF16 with the default experts implementation")
@@ -161,6 +164,9 @@ def main():
             a.control.write_text(json.dumps({"row": rows["bf16 (control)"], "tokens": reference,
                                              "bf16_bytes": bf16_bytes, "prompt_tokens": int(ids.shape[1]),
                                              "new": a.new}))
+        if a.control_only:
+            assert a.control, "--control-only needs --control FILE"
+            return
         for t in list(ref.parameters()) + list(ref.buffers()):
             t.data = torch.empty(0, dtype=t.dtype)   # device_map hooks may keep the model alive
         del ref

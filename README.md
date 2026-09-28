@@ -347,9 +347,9 @@ BF16). On the A40 the fused runtime is 2.3× faster than decoding the weights fi
 and 12% slower than BF16 in 80% of its GPU memory. The A40 has about a third of the
 A100's memory bandwidth (0.7 against 2.0 TB/s, specifications); our hypothesis is
 that this slows BF16 more than the fused kernel, which is limited by its decoder.
-The fused runtime has not been measured on the A100 yet.
+~~The fused runtime has not been measured on the A100 yet.~~ Measured 2026-09-28: Result 9.
 
-**Mixture of experts (in progress).** `kernels.py` `FusedMoE` runs the routed experts
+**Mixture of experts** (status 2026-09-28: measured on Qwen3-30B-A3B, Result 9). `kernels.py` `FusedMoE` runs the routed experts
 of a one-token step fused, picked on the GPU from the router's output, so the step
 never calls `grouped_mm` and can be captured as a CUDA graph. At load the runtime
 checks layer 0's first and last expert against float64 products of the decoded
@@ -357,6 +357,43 @@ weights. So far it has run only on a random 2-layer MoE with Qwen3-30B-A3B's exp
 shapes (hidden 2,048, expert width 768) but 16 experts, 4 per token, where every path gave the BF16 control's tokens (`results/next/SESSION.md`);
 the Qwen3-30B-A3B and A100 runs are `PART=full bash pod/run_next.sh`, with their
 predictions already in `results/next/PREDICTIONS.md`.
+
+## Result 9: the fused runtime on the A100, dense and mixture of experts
+
+2026-09-28, A100 SXM4 80 GB; session log `results/next/SESSION.md`, predictions and their
+check `results/next/PREDICTIONS.md` (8 of 10 right). Same test as Results 7 and 8:
+512-token prompt, 128 new tokens, greedy.
+
+Fused kernel 2 alone (Qwen3-8B, 36 layers + LM head, `results/next/fused_qwen3-8b_A100-SXM4_k2.json`):
+30.41 ms against 11.79 ms for the cuBLAS BF16 matvec (2.58x); 1.41x faster than v4
+decode then cuBLAS; the same bits on every run; at least 99.98% of outputs equal to the
+float64 result rounded to BF16 (cuBLAS: 78.5% on the worst unit).
+
+End to end (`results/next/e2e_Qwen3-8B_A100-SXM4.json`, `e2e_Qwen3-30B-A3B_A100-SXM4.json`):
+
+| model | configuration | ms/token | GPU memory |
+|---|---|---|---|
+| Qwen3-8B | BF16, eager (control) | 38.24 | 16.5 GB |
+| | BF16, CUDA graph | 16.88 | 16.7 GB |
+| | idx8 v4 pipelined, graph | 44.37 | 13.4 GB |
+| | **idx8 fused, graph** | **32.40** | 13.9 GB |
+| | idx8 fused, eager | 47.58 | 13.9 GB |
+| Qwen3-30B-A3B | BF16, eager experts (control) | 63.50 | 61.9 GB |
+| | idx8 v4 pipelined | 75.34 | 43.2 GB |
+| | idx8 fused experts, eager | 69.00 | 43.2 GB |
+| | **idx8 fused experts, graph** | **23.06** | 43.3 GB |
+
+- Qwen3-8B: the fused graph run takes 1.92x the BF16 graph run's time, in 83% of its
+  memory, and is 1.37x faster than idx8 decoding first. On the A40 (Result 8) it was
+  1.12x BF16: the A100's 2.0 TB/s (specification) helps BF16 more than the fused kernel, which is
+  limited by decoding (the A40 hypothesis of Result 8, consistent with this).
+  Tokens: the fused runs first differ from their reference at token 81 of 128, as the
+  BF16 graph run does from eager BF16 (sums rounded in another order; a near tie).
+- Qwen3-30B-A3B: every idx8 row gives exactly the eager control's 128 tokens. The fused
+  graph run is 2.75x faster than the eager BF16 control in 70% of its memory. It is not
+  compared with a BF16 graph run: the BF16 MoE step (grouped_mm) cannot be captured
+  (Result 7), and transformers' faster BF16 expert path (`grouped_mm`, 60.3 ms/token on an A100
+  SXM in Result 7, another session) is not graph-captured either.
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
 

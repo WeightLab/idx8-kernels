@@ -25,7 +25,8 @@ nvidia-smi -q > $R/nvidia_smi_q_${PART}_${G}.txt 2>&1
 nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,temperature.gpu,power.draw,utilization.gpu \
     --format=csv -l 2 > $R/gpu_monitor_${PART}_${G}.csv 2>&1 &
 [ -x $X/venv/bin/python ] || python3 -m venv --system-site-packages $X/venv
-$X/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub accelerate 'transformers==5.17.0' 2>&1 | tail -1
+$X/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub pyarrow accelerate 'transformers==5.17.0' 2>&1 | tail -1
+$X/venv/bin/python make_prompt_text.py 2>&1 | tail -1 | tee -a "$LOG"   # the prompt text e2e.py reads
 PY=$X/venv/bin/python
 $PY -c "import cupy, torch; cupy.zeros(1); assert torch.cuda.is_available(); print('torch', torch.__version__, 'cupy', cupy.__version__)" \
     | tee -a "$LOG" || die "cupy/torch"
@@ -76,6 +77,10 @@ if [ $PART = full ]; then
     log "Qwen3-30B-A3B"
     fetch Qwen/Qwen3-30B-A3B ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 $W/src30
     [ -d $W/idx8_30b ] || $BIN compress $W/src30 --arch arch/qwen3-moe.toml -o $W/idx8_30b --index idx8 2>&1 | grep -v -i warn | tail -1 | tee -a "$LOG"
+    # the 61 GB BF16 control in its own process: run in the same process as the idx8 configs,
+    # its memory was not released and they ran out of GPU memory (2026-09-28, results/next/SESSION.md)
+    [ -f $R/control_Qwen3-30B-A3B_${G}.json ] || $PY e2e.py --source $W/src30 --idx8 $W/idx8_30b \
+        --control $R/control_Qwen3-30B-A3B_${G}.json --control-only --configs idx8+v4 2>&1 | grep -E "^bf16" | tee -a "$LOG"
     e2e Qwen3-30B-A3B --source $W/src30 --idx8 $W/idx8_30b --control $R/control_Qwen3-30B-A3B_${G}.json \
         --configs idx8+v4+pipelined idx8+v4+fused idx8+v4+fused+graph
 fi

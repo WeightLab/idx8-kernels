@@ -1,0 +1,89 @@
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "date": "2026-09-28",
+ "commit": "ec8b5045b954ecc84f52808cf296956a07b8c08a",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "cupy": "14.2.0",
+  "python": "3.12.3"
+ },
+ "source": "/root/w/src8",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 51.32572026923299,
+   "ms_per_token": 38.236877880990505,
+   "gpu_peak_GB": 16.520324096,
+   "weights_GB": 16.38147072,
+   "same_tokens": true,
+   "tokens_per_s": 26.15276286710508,
+   "slowdown_vs_bf16": 1.0
+  },
+  "bf16+graph": {
+   "prefill_ms": 51.884678192436695,
+   "ms_per_token": 16.8759273218475,
+   "graph": true,
+   "gpu_peak_GB": 16.667387904,
+   "same_tokens": false,
+   "first_divergence": 81,
+   "tokens_per_s": 59.256002999337674,
+   "slowdown_vs_bf16": 0.44135212541077734,
+   "slowdown_vs_bf16_graph": 1.0
+  },
+  "idx8+v4+pipelined+graph": {
+   "prefill_ms": 79.86654806882143,
+   "ms_per_token": 44.37151259016685,
+   "graph": true,
+   "gpu_peak_GB": 2.312513536,
+   "compressed_GB": 11.083192832,
+   "cached_units": 0,
+   "total_GB": 13.395706367999999,
+   "same_tokens": true,
+   "compared_with": "bf16+graph",
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": null,
+   "tokens_per_s": 22.536982438178352,
+   "slowdown_vs_bf16": 1.1604376468254012,
+   "slowdown_vs_bf16_graph": 2.6292784831280764
+  },
+  "idx8+v4+fused+graph": {
+   "prefill_ms": 81.56817872077227,
+   "ms_per_token": 32.40154661223527,
+   "graph": true,
+   "gpu_peak_GB": 2.84097024,
+   "compressed_GB": 11.083192832,
+   "cached_units": 0,
+   "total_GB": 13.924163071999999,
+   "same_tokens": false,
+   "compared_with": "bf16+graph",
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": 81,
+   "tokens_per_s": 30.862724300400714,
+   "slowdown_vs_bf16": 0.847389965077241,
+   "slowdown_vs_bf16_graph": 1.9199861432377927
+  },
+  "idx8+v4+fused": {
+   "prefill_ms": 78.50370788946748,
+   "ms_per_token": 47.58269263167433,
+   "gpu_peak_GB": 2.84948992,
+   "compressed_GB": 11.083192832,
+   "cached_units": 0,
+   "total_GB": 13.932682752,
+   "same_tokens": false,
+   "compared_with": "bf16 (control)",
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": 81,
+   "tokens_per_s": 21.01604479890932,
+   "slowdown_vs_bf16": 1.2444188769745268
+  }
+ }
+}

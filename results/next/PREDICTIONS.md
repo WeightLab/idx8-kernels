@@ -38,3 +38,27 @@ BF16 16.7, idx8 v4 pipelined 44.3 ms/token; 30B eager control 63.8) and 8 (A40).
   matvecs plus the rest. That would be about 3.5x faster than the eager BF16 control.
 - 30B tokens: fused rows identical to the eager control for at least the first 20
   tokens; low confidence beyond that.
+
+### Check (added 2026-09-28, after the PART=full run)
+
+A100 SXM4 80 GB, commit ec8b504 (the predictions: bd545ec). Files in this directory;
+session: `SESSION.md`.
+
+| prediction | result | |
+|---|---|---|
+| 8B fused kernel 2: 30 ms (25-35), about 2.5x cuBLAS | 30.41 ms, 2.58x (11.79 ms); 30.30 ms, 2.58x in the first attempt | right |
+| same on rerun; mutant caught | yes; yes | right |
+| 8B graph: fused 34 ms/token (28-40), about 2x BF16's graph run | 32.40 ms/token, 1.92x (16.88) | right |
+| 8B graph: 1.3x faster than idx8 v4 pipelined | 1.37x (44.37 ms/token) | right |
+| 8B graph: tokens identical to BF16's graph run | first different token: 81 of 128 (as eager fused against eager BF16, and BF16 graph against eager BF16) | wrong |
+| 30B: load-time check passes | passed (the runtime loaded) | right |
+| 30B fused eager about 70 ms/token | 69.00 | right |
+| 30B fused graph 18 ms/token (13-25) | 23.06 | right (upper end) |
+| 30B fused graph about 3.5x faster than the eager BF16 control | 2.75x (63.50 / 23.06) | wrong |
+| 30B tokens identical to the eager control for at least 20 tokens | all 128, every idx8 row | right |
+
+The two misses: the 8B graph token prediction assumed the A40 result (all 128 equal)
+would hold on the A100; with fp32 sums in another order the greedy path can split at a
+near tie, and here it did at token 81 for every non-control row. The 30B speed-up
+estimate took fused matvecs as the whole step; the rest of the step (attention,
+router, launches inside the graph) is not proportional to the weights touched.

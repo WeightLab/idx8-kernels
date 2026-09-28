@@ -1,0 +1,35 @@
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "date": "2026-09-28",
+ "commit": "ec8b5045b954ecc84f52808cf296956a07b8c08a",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "cupy": "14.2.0",
+  "python": "3.12.3"
+ },
+ "source": "/root/w/src30",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 214.58096336573362,
+   "ms_per_token": 63.49801459518356,
+   "gpu_peak_GB": 61.928300544,
+   "weights_GB": 61.064245248,
+   "same_tokens": true,
+   "tokens_per_s": 15.748523892837616,
+   "slowdown_vs_bf16": 1.0
+  },
+  "idx8+v4+pipelined": {
+   "error": "OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')"
+  },
+  "idx8+v4+fused": {
+   "error": "OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')"
+  },
+  "idx8+v4+fused+graph": {
+   "error": "OutOfMemoryError('Out of memory allocating 4,718,592 bytes (allocated so far: 18,220,582,400 bytes).')"
+  }
+ }
+}

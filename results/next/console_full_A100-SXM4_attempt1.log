@@ -1,0 +1,43 @@
+[06:24:25] start 2026-09-28T06:24:25Z, PART=full, commit ec8b5045b954ecc84f52808cf296956a07b8c08a
+[06:24:25] gpu: NVIDIA A100-SXM4-80GB, 81920 MiB, 580.126.16, disk 150G free
+torch 2.9.1+cu128 cupy 14.2.0
+[06:24:51] Qwen3-8B
+Fetching 15 files:  33%|███▎      | 5/15 [00:00<00:00, 46.47it/s]Fetching 15 files:  67%|██████▋   | 10/15 [00:00<00:00, 29.59it/s]Fetching 15 files:  73%|███████▎  | 11/15 [00:20<00:00, 29.59it/s]Fetching 15 files:  80%|████████  | 12/15 [00:46<00:17,  5.83s/it]Fetching 15 files:  87%|████████▋ | 13/15 [00:50<00:11,  5.60s/it]Fetching 15 files: 100%|██████████| 15/15 [00:51<00:00,  3.94s/it]Fetching 15 files: 100%|██████████| 15/15 [00:51<00:00,  3.40s/it]
+  wrote 39 -> /root/w/idx8_8b
+{
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "date": "2026-09-28",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "kernel": 2,
+ "threads": "per matrix",
+ "units": 37,
+ "weights": 7568097280,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 30.30232009291649,
+ "cublas_matvec_ms": 11.752879947423935,
+ "v4_decode_ms": 30.93544003367424,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9997944235801697,
+ "min_frac_equal_to_cublas": 0.7846422791481018,
+ "min_frac_cublas_equal_to_rounded_ref": 0.7846422791481018,
+ "fused_over_cublas": 2.578288915437984,
+ "decode_plus_matvec_over_fused": 1.4087475760998596
+}
+Traceback (most recent call last):
+  File "/root/idx8-decode/e2e.py", line 291, in <module>
+    main()
+  File "/root/idx8-decode/e2e.py", line 142, in main
+    ids = tok(TEXT.read_text()[:40000], return_tensors="pt").input_ids[:, : a.prompt].cuda()
+              ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/mantissa_compression/data/wikitext2_test.txt'
+[06:26:50] Qwen3-30B-A3B
+Fetching 26 files:   8%|▊         | 2/26 [00:00<00:01, 18.06it/s]Fetching 26 files:  23%|██▎       | 6/26 [00:20<00:01, 18.06it/s]Fetching 26 files:  27%|██▋       | 7/26 [01:42<05:03, 15.95s/it]Fetching 26 files:  31%|███       | 8/26 [01:42<03:55, 13.10s/it]Fetching 26 files:  35%|███▍      | 9/26 [01:42<02:57, 10.42s/it]Fetching 26 files:  42%|████▏     | 11/26 [01:42<01:38,  6.57s/it]Fetching 26 files:  50%|█████     | 13/26 [01:44<00:59,  4.55s/it]Fetching 26 files:  54%|█████▍    | 14/26 [01:53<01:05,  5.48s/it]Fetching 26 files:  58%|█████▊    | 15/26 [01:53<00:47,  4.30s/it]Fetching 26 files:  62%|██████▏   | 16/26 [01:53<00:33,  3.37s/it]Fetching 26 files:  65%|██████▌   | 17/26 [01:55<00:25,  2.82s/it]Fetching 26 files:  69%|██████▉   | 18/26 [02:28<01:26, 10.84s/it]Fetching 26 files:  73%|███████▎  | 19/26 [02:40<01:18, 11.22s/it]Fetching 26 files:  77%|███████▋  | 20/26 [02:42<00:52,  8.69s/it]Fetching 26 files:  81%|████████  | 21/26 [03:03<01:00, 12.17s/it]Fetching 26 files:  85%|████████▍ | 22/26 [03:16<00:49, 12.49s/it]Fetching 26 files:  88%|████████▊ | 23/26 [03:21<00:30, 10.15s/it]Fetching 26 files:  92%|█████████▏| 24/26 [03:21<00:14,  7.19s/it]Fetching 26 files: 100%|██████████| 26/26 [03:21<00:00,  3.95s/it]Fetching 26 files: 100%|██████████| 26/26 [03:21<00:00,  7.75s/it]
