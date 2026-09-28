@@ -115,7 +115,11 @@ limits the kernel; occupancy was not measured (Nsight Compute was denied on RunP
    (README Result 9).
 3. Find what limits the fused kernel. Nsight Compute was denied on RunPod
    (`ERR_NVGPUCTRPERM`); a local GPU or a host that allows counters would answer it
-   directly instead of by trial variants.
+   directly instead of by trial variants. Partly answered 2026-09-28 without counters
+   (README Result 10): a probe copy of the kernel with phases switched off, on an L40S
+   with Llama-8B, puts the multiply (reading every weight's sign/mantissa byte) first
+   and the decode second; the table load is about 16%. A variant that loads those bytes
+   before decoding is being tested (`results/night/`).
 4. MoE: ~~a fused expert kernel would also remove the synchronising `grouped_mm`
    that stops CUDA graphs there.~~ Written and checked on a tiny random MoE
    2026-09-27 (README, "Mixture of experts"); ~~Qwen3-30B-A3B not yet measured.~~
