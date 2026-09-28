@@ -1,5 +1,8 @@
 # idx8-decode
 
+> AI-built, human-directed: Claude Code (Anthropic) did most of the coding, debugging and
+> test runs; the author chose what to build and measure, and decides what is published.
+
 Does the idx8 index decode faster than DFloat11's? A GPU kernel that decodes
 [df11pack](https://github.com/ArnauFerma/df11pack)'s `--index idx8` files, and a
 benchmark against the official DF11 kernel on the same weights.
