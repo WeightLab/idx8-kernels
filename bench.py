@@ -14,17 +14,7 @@ import cupy as cp
 import numpy as np
 
 from kernels import Df11Unit, Idx8M4Unit, Idx8Unit, time_kernel
-from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
-
-ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
-         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
-
-
-def source_names(unit):
-    if unit.startswith("model.layers."):
-        return [f"{unit}.{a}.weight" for a in ATTRS]
-    return [f"{unit}.weight"]
-
+from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, unit_weight_names, words_be
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -54,7 +44,7 @@ def main():
     props = cp.cuda.runtime.getDeviceProperties(dev.id)
     rows = []
     for u in units:
-        want = np.concatenate([src.read(n).view("<u2") for n in source_names(u)])
+        want = np.concatenate([src.read(n).view("<u2") for n in unit_weight_names(a.idx8, u)])
         t11 = load_unit(d11, u, DF11_FIELDS)
         t8 = load_unit(i8, u, IDX8_FIELDS)
         ix = idx8_index(t8)
@@ -72,7 +62,7 @@ def main():
             ixm = idx8_index(tm)
             gm = Idx8M4Unit(tm, ixm, words_be(tm["encoded_exponent"]),
                             mr.read(f"{u}.m4_signs"), mr.read(f"{u}.m4_nibbles"), a.threads)
-            want_m4 = np.concatenate([ms.read(nm).view("<u2") for nm in source_names(u)])
+            want_m4 = np.concatenate([ms.read(nm).view("<u2") for nm in unit_weight_names(a.idx8, u)])
             okm = bool(np.array_equal(cp.asnumpy(gm.decode()), want_m4))
             msm, _ = time_kernel(gm.decode, a.repeat)
             m4row = {"bit_identical_to_rounded": okm, "ms": msm,

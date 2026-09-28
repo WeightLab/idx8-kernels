@@ -20,15 +20,14 @@ import torch
 import torch.nn.functional as F
 
 from kernels import FusedMatvec, FusedMatvec2, Idx8Unit, time_kernel
-from units import IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
+from units import IDX8_FIELDS, Dir, idx8_index, load_unit, unit_weight_names, words_be
 
-ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
-         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
 TOL = 1e-4
 
 
-def names(unit):
-    return [f"{unit}.{a}.weight" for a in ATTRS] if unit.startswith("model.layers.") else [f"{unit}.weight"]
+def names(directory, unit):
+    """The source weight names of a unit, from the idx8 directory's config.json."""
+    return unit_weight_names(directory, unit)
 
 
 def main():
@@ -51,7 +50,7 @@ def main():
         t = load_unit(i8, u, IDX8_FIELDS)
         g = Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=4, threads=768, syms=3)
         ws = [torch.frombuffer(bytearray(src.read(n).tobytes()), dtype=torch.bfloat16)
-              .reshape(src.index[n][3]["shape"]).cuda() for n in names(u)]
+              .reshape(src.index[n][3]["shape"]).cuda() for n in names(a.idx8, u)]
         for w in ws:
             xs.setdefault(w.shape[1], torch.randn(w.shape[1], dtype=torch.bfloat16, device="cuda"))
         ref = torch.cat([(w.double() @ xs[w.shape[1]].double()) for w in ws])

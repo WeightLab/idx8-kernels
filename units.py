@@ -234,3 +234,17 @@ def decode_block(t, ix, words, b, n):
         out[i - start] = ((s & 0x80) << 8) | (sym << 7) | (s & 0x7F)
         p += length
     return out
+
+
+def unit_weight_names(directory, unit):
+    """The source weight names a DF11 or idx8 unit holds, in its order, from the
+    pattern_dict in the directory's config.json (dfloat11_config or
+    df11pack_idx8_config): "{unit}.{attr}.weight" per attr, or "{unit}.weight" for a unit
+    that is one tensor."""
+    import re
+    cfg = json.loads((Path(directory) / "config.json").read_text())
+    pd = (cfg.get("dfloat11_config") or cfg.get("df11pack_idx8_config"))["pattern_dict"]
+    for pattern, attrs in pd.items():
+        if re.fullmatch(pattern, unit):
+            return [f"{unit}.{a}.weight" for a in attrs] if attrs else [f"{unit}.weight"]
+    raise KeyError(f"{unit}: no pattern in {directory}/config.json")
