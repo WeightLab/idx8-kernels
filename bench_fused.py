@@ -54,7 +54,8 @@ def main():
         ws = [torch.frombuffer(bytearray(src.read(n).tobytes()), dtype=torch.bfloat16)
               .reshape(src.index[n][3]["shape"]).cuda() for n in names(a.idx8, u)]
         for w in ws:
-            xs.setdefault(w.shape[1], torch.randn(w.shape[1], dtype=torch.bfloat16, device="cuda"))
+            if w.shape[1] not in xs:           # 8 spare elements: the kernel 4 mutant reads x shifted by 8
+                xs[w.shape[1]] = torch.randn(w.shape[1] + 8, dtype=torch.bfloat16, device="cuda")[: w.shape[1]]
         ref = torch.cat([(w.double() @ xs[w.shape[1]].double()) for w in ws])
         scale = ref.abs().max().item()
         cub = torch.cat([F.linear(xs[w.shape[1]].view(1, -1), w).view(-1) for w in ws])

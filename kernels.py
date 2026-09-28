@@ -1509,7 +1509,8 @@ class FusedMatvecAny:
     """y = W x for one matrix of one idx8 unit whose in_features is a multiple of 64 (the
     width FusedMatvec2 needs is a multiple of 2048): fused_moe_idx8_v4 with that unit
     alone selected. Rows are summed in a fixed order, BF16 out, as FusedMatvec2.
-    flip_sign (tests only): a deliberately wrong product (x read one element late)."""
+    flip_sign (tests only): a deliberately wrong product (x read 8 elements late, which
+    keeps the kernel's 16-byte loads of x aligned; x needs 8 readable elements past its end)."""
 
     def __init__(self, unit, first_block, out_features, in_features):
         self.multi = Idx8Multi([unit])
@@ -1518,7 +1519,7 @@ class FusedMatvecAny:
         self.out_f, self.in_f, self.T = out_features, in_features, self.fm.T
 
     def __call__(self, x_ptr, out_ptr, stream=None, flip_sign=False):
-        self.fm(self.sel.data.ptr, 1, int(x_ptr) + (2 if flip_sign else 0), 0, out_ptr, self.out_f, stream=stream)
+        self.fm(self.sel.data.ptr, 1, int(x_ptr) + (16 if flip_sign else 0), 0, out_ptr, self.out_f, stream=stream)
 
 
 class Idx8M4Unit(Idx8Unit):
