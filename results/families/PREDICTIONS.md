@@ -42,7 +42,7 @@ available). The df11-new-decoders results go to that repository's `results/famil
 
 NVIDIA L40S 48 GB (no A40 available), commits: idx8-decode 8c76d0e (first run), 911b2f8
 (follow-up); df11-new-decoders 14ae637, d0eb81b and later (see `SESSION.md`); DFloat11 fix
-18c2c9d, then 4ac4046 (gaps padding). Files in this directory and in
+18c2c9d, then 4ac4046 (gaps padding; amended before pushing to the fork as 54821e2, see SESSION.md). Files in this directory and in
 `../../../df11-new-decoders/results/families/`.
 
 | prediction | result | |

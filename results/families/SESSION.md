@@ -40,3 +40,12 @@ What happened, in order (`run_L40S.log`, `run_fix_L40S.log`):
    - DFloat11 fix 4ac4046 pads gaps in the loader: the same sequence decodes every module;
      the full run gives the same tokens with both kernels, 42/42 modules identical
      (`../../../df11-new-decoders/results/families/e2e_dfloat11_nemo12b_L40S.json`).
+
+After the session (2026-09-28): the gaps padding commit 4ac4046 (named in
+`run_fix_L40S.log`) was reviewed independently before pushing. Its message was made more
+exact, its code comment quotes the kernel's real index, and `compress_model`'s correctness
+check pads gaps too (not run: it needs a GPU). It was amended to 54821e2 and pushed to the
+public fork. The loader change is the one tested on the pod; the CPU checks were rerun on
+54821e2 (end to end on four models and three transformers versions, 20 releases loaded,
+11 mutants caught). Across all 973 compressed units of the 20 official releases (file
+headers), decode.cu reads exactly one byte past gaps.
