@@ -10,7 +10,7 @@ BIN=$(find $X/bin -name df11pack -type f | head -1)
 G=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | sed 's/^NVIDIA //; s/GeForce //; s/ /_/g')
 LOG=$PWD/$R/run_fix_$G.log
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
-log "start; idx8-decode $(cat COMMIT 2>/dev/null) + this fix"
+log "start; idx8-decode $(cat COMMIT 2>/dev/null), with kernels.py, bench_fused.py and this script from $(cat COMMIT_FIX 2>/dev/null)"
 fetch() {
     [ -f $3/config.json ] || $PY -c "
 from huggingface_hub import snapshot_download
