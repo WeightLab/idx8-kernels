@@ -9,6 +9,9 @@ G=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | sed 's/^NVIDIA
 LOG=$PWD/$R/run_f_$G.log
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
 log "start; mantissa_compression $(cat $C/mantissa_compression/COMMIT 2>/dev/null)"
+nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,temperature.gpu,power.draw,utilization.gpu,memory.used \
+    --format=csv -l 5 > $R/gpu_monitor_f_$G.csv 2>&1 &
+MON=$!
 fetch() {
     [ -f $3/config.json ] || $PY -c "
 from huggingface_hub import snapshot_download
@@ -29,3 +32,4 @@ log "F: SmolLM2-1.7B perplexity per method"
     | grep --line-buffered -v -i -E "warn|Loading|sequence length" | tee -a "$LOG")
 log "F done"
 bash pod/run_night_fix.sh
+kill $MON
