@@ -1,0 +1,13 @@
+[05:47:20] start, commit 7e3a19d8221ba540bf63ecf046e9d7a042513846
+{'unit': 'model.layers.35', 'fused_ms': 1.9132800102233887, 'fused_decode_only_ms': 1.123136043548584, 'cublas_matvec_ms': 0.614767998456955, 'v2_decode_ms': 1.3501279950141907}
+{
+ "gpu": "NVIDIA RTX A5000",
+ "date": "2026-09-28",
+ "units": 37,
+ "fused_ms": 73.38884824514389,
+ "fused_decode_only_ms": 44.11012786626816,
+ "cublas_matvec_ms": 23.887583941221237,
+ "v2_decode_ms": 53.11203175783157,
+ "decode_only_over_cublas": 1.8465713391026626,
+ "fused_over_cublas": 3.0722591462463296
+}

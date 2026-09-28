@@ -1,0 +1,62 @@
+[05:40:38] start, commit 490d684567576271937131ce9c34510d1ee48fab; variant 2, then variant 1 again in the same session
+[05:40:38] qwen3-0.6b variant 2
+mutant (signs flipped): error 2, caught=True
+ "all_ok": true,
+ "mutant_caught": true,
+ "all_same_on_rerun": true,
+ "fused_ms": 9.893184036016464,
+ "cublas_matvec_ms": 4.043440006673336,
+ "v2_decode_ms": 3.4713119976222515,
+ "official_decode_ms": 5.2911839708685875,
+ "min_frac_equal_to_rounded_ref": 0.9996744990348816,
+ "min_frac_equal_to_cublas": 0.9993489980697632,
+ "min_frac_cublas_equal_to_rounded_ref": 0.99951171875,
+ "fused_over_cublas": 2.446724576026514,
+ "v2_decode_plus_cublas_over_fused": 0.7595888216511372,
+ "official_decode_plus_cublas_over_fused": 0.9435409210582676
+[05:40:44] qwen3-8b variant 2
+mutant (signs flipped): error 2, caught=True
+ "all_ok": true,
+ "mutant_caught": true,
+ "all_same_on_rerun": true,
+ "fused_ms": 108.01383948326111,
+ "cublas_matvec_ms": 24.01366412639618,
+ "v2_decode_ms": 53.45809614658356,
+ "official_decode_ms": 93.06278383731842,
+ "min_frac_equal_to_rounded_ref": 0.9997944235801697,
+ "min_frac_equal_to_cublas": 0.7060546875,
+ "min_frac_cublas_equal_to_rounded_ref": 0.7060289978981018,
+ "fused_over_cublas": 4.498015751146061,
+ "v2_decode_plus_cublas_over_fused": 0.7172392041946211,
+ "official_decode_plus_cublas_over_fused": 1.0839022899640367
+[05:41:28] qwen3-0.6b variant 1
+mutant (signs flipped): error 2, caught=True
+ "all_ok": true,
+ "mutant_caught": true,
+ "all_same_on_rerun": true,
+ "fused_ms": 9.120032042264938,
+ "cublas_matvec_ms": 4.042864002287388,
+ "v2_decode_ms": 3.4177439995110035,
+ "official_decode_ms": 5.241632029414177,
+ "min_frac_equal_to_rounded_ref": 0.9996744990348816,
+ "min_frac_equal_to_cublas": 0.9993489980697632,
+ "min_frac_cublas_equal_to_rounded_ref": 0.99951171875,
+ "fused_over_cublas": 2.255834486914467,
+ "v2_decode_plus_cublas_over_fused": 0.8180462488754116,
+ "official_decode_plus_cublas_over_fused": 1.0180332688168694
+[05:41:32] qwen3-8b variant 1
+mutant (signs flipped): error 2, caught=True
+ "all_ok": true,
+ "mutant_caught": true,
+ "all_same_on_rerun": true,
+ "fused_ms": 75.56192022562027,
+ "cublas_matvec_ms": 24.041088074445724,
+ "v2_decode_ms": 54.260912120342255,
+ "official_decode_ms": 93.4269757270813,
+ "min_frac_equal_to_rounded_ref": 0.9997944235801697,
+ "min_frac_equal_to_cublas": 0.7060289978981018,
+ "min_frac_cublas_equal_to_rounded_ref": 0.7060289978981018,
+ "fused_over_cublas": 3.143032461410854,
+ "v2_decode_plus_cublas_over_fused": 1.0362627095895143,
+ "official_decode_plus_cublas_over_fused": 1.5545934175677276
+[05:42:18] ALL DONE

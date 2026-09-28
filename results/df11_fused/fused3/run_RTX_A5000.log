@@ -1,0 +1,38 @@
+[05:44:34] start, commit aab4b91ecc10c4599d0661101a1316196dd77417; variant 3, then variant 1 in the same session
+[05:44:34] qwen3-0.6b variant 3
+mutant (signs flipped): error 2, caught=True
+ "all_ok": true,
+ "mutant_caught": true,
+ "all_same_on_rerun": true,
+ "fused_ms": 9.90233600139618,
+ "cublas_matvec_ms": 3.993664026260376,
+ "min_frac_equal_to_rounded_ref": 0.9996744990348816,
+ "fused_over_cublas": 2.479511530334869,
+[05:44:39] qwen3-8b variant 3
+mutant (signs flipped): error 2, caught=True
+ "all_ok": true,
+ "mutant_caught": true,
+ "all_same_on_rerun": true,
+ "fused_ms": 115.33382415771484,
+ "cublas_matvec_ms": 24.078144073486328,
+ "min_frac_equal_to_rounded_ref": 0.9997687339782715,
+ "fused_over_cublas": 4.7899798176187005,
+[05:45:24] qwen3-0.6b variant 1
+mutant (signs flipped): error 2, caught=True
+ "all_ok": true,
+ "mutant_caught": true,
+ "all_same_on_rerun": true,
+ "fused_ms": 9.093295976519585,
+ "cublas_matvec_ms": 3.9199519902467728,
+ "min_frac_equal_to_rounded_ref": 0.9996744990348816,
+ "fused_over_cublas": 2.3197467721912415,
+[05:45:29] qwen3-8b variant 1
+mutant (signs flipped): error 2, caught=True
+ "all_ok": true,
+ "mutant_caught": true,
+ "all_same_on_rerun": true,
+ "fused_ms": 75.19380813837051,
+ "cublas_matvec_ms": 24.048992037773132,
+ "min_frac_equal_to_rounded_ref": 0.9997944235801697,
+ "fused_over_cublas": 3.126692712121387,
+[05:46:21] ALL DONE
