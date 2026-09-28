@@ -111,10 +111,12 @@ limits the kernel; occupancy was not measured (Nsight Compute was denied on RunP
 
 1. ~~Make the fused kernel reproducible and put it in the runtime.~~ Done
    2026-09-27 (README Result 8).
-2. Measure the fused runtime on the A100 (about $1 of GPU time).
+2. ~~Measure the fused runtime on the A100 (about $1 of GPU time).~~ Done 2026-09-28
+   (README Result 9).
 3. Find what limits the fused kernel. Nsight Compute was denied on RunPod
    (`ERR_NVGPUCTRPERM`); a local GPU or a host that allows counters would answer it
    directly instead of by trial variants.
 4. MoE: ~~a fused expert kernel would also remove the synchronising `grouped_mm`
    that stops CUDA graphs there.~~ Written and checked on a tiny random MoE
-   2026-09-27 (README, "Mixture of experts"); Qwen3-30B-A3B not yet measured.
+   2026-09-27 (README, "Mixture of experts"); ~~Qwen3-30B-A3B not yet measured.~~
+   Measured 2026-09-28 (README Result 9).

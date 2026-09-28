@@ -355,7 +355,7 @@ never calls `grouped_mm` and can be captured as a CUDA graph. At load the runtim
 checks layer 0's first and last expert against float64 products of the decoded
 weights. So far it has run only on a random 2-layer MoE with Qwen3-30B-A3B's expert
 shapes (hidden 2,048, expert width 768) but 16 experts, 4 per token, where every path gave the BF16 control's tokens (`results/next/SESSION.md`);
-the Qwen3-30B-A3B and A100 runs are `PART=full bash pod/run_next.sh`, with their
+the Qwen3-30B-A3B and A100 runs (`PART=full bash pod/run_next.sh`, done 2026-09-28: Result 9), with their
 predictions already in `results/next/PREDICTIONS.md`.
 
 ## Result 9: the fused runtime on the A100, dense and mixture of experts
