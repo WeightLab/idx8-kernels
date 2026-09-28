@@ -1,0 +1,1394 @@
+[08:35:52] start, idx8-decode 911b2f8, df11-new-decoders 14ae637b4338972cc21ab0f8b6059862e82bfca8
+  wrote 35 -> /root/w/idx8_llama8b
+[08:36:50] llama8b: idx8 v4 decode (768 threads, 3 symbols) vs DF11, bit for bit
+lm_head                      n=525,336,576  df11   2.626 ms  idx8   2.664 ms  x 0.99  ok=True
+model.embed_tokens           n=525,336,576  df11   2.631 ms  idx8   2.690 ms  x 0.98  ok=True
+model.layers.0               n=218,103,808  df11   1.099 ms  idx8   1.131 ms  x 0.97  ok=True
+model.layers.1               n=218,103,808  df11   1.100 ms  idx8   1.123 ms  x 0.98  ok=True
+model.layers.2               n=218,103,808  df11   1.098 ms  idx8   1.120 ms  x 0.98  ok=True
+model.layers.3               n=218,103,808  df11   1.096 ms  idx8   1.114 ms  x 0.98  ok=True
+model.layers.4               n=218,103,808  df11   1.096 ms  idx8   1.121 ms  x 0.98  ok=True
+model.layers.5               n=218,103,808  df11   1.096 ms  idx8   1.122 ms  x 0.98  ok=True
+model.layers.6               n=218,103,808  df11   1.096 ms  idx8   1.122 ms  x 0.98  ok=True
+model.layers.7               n=218,103,808  df11   1.092 ms  idx8   1.122 ms  x 0.97  ok=True
+model.layers.8               n=218,103,808  df11   1.097 ms  idx8   1.115 ms  x 0.98  ok=True
+model.layers.9               n=218,103,808  df11   1.096 ms  idx8   1.126 ms  x 0.97  ok=True
+model.layers.10              n=218,103,808  df11   1.095 ms  idx8   1.117 ms  x 0.98  ok=True
+model.layers.11              n=218,103,808  df11   1.096 ms  idx8   1.122 ms  x 0.98  ok=True
+model.layers.12              n=218,103,808  df11   1.096 ms  idx8   1.117 ms  x 0.98  ok=True
+model.layers.13              n=218,103,808  df11   1.097 ms  idx8   1.121 ms  x 0.98  ok=True
+model.layers.14              n=218,103,808  df11   1.098 ms  idx8   1.119 ms  x 0.98  ok=True
+model.layers.15              n=218,103,808  df11   1.091 ms  idx8   1.126 ms  x 0.97  ok=True
+model.layers.16              n=218,103,808  df11   1.097 ms  idx8   1.121 ms  x 0.98  ok=True
+model.layers.17              n=218,103,808  df11   1.097 ms  idx8   1.116 ms  x 0.98  ok=True
+model.layers.18              n=218,103,808  df11   1.097 ms  idx8   1.115 ms  x 0.98  ok=True
+model.layers.19              n=218,103,808  df11   1.095 ms  idx8   1.118 ms  x 0.98  ok=True
+model.layers.20              n=218,103,808  df11   1.097 ms  idx8   1.115 ms  x 0.98  ok=True
+model.layers.21              n=218,103,808  df11   1.092 ms  idx8   1.128 ms  x 0.97  ok=True
+model.layers.22              n=218,103,808  df11   1.099 ms  idx8   1.119 ms  x 0.98  ok=True
+model.layers.23              n=218,103,808  df11   1.095 ms  idx8   1.116 ms  x 0.98  ok=True
+model.layers.24              n=218,103,808  df11   1.095 ms  idx8   1.118 ms  x 0.98  ok=True
+model.layers.25              n=218,103,808  df11   1.097 ms  idx8   1.120 ms  x 0.98  ok=True
+model.layers.26              n=218,103,808  df11   1.090 ms  idx8   1.125 ms  x 0.97  ok=True
+model.layers.27              n=218,103,808  df11   1.098 ms  idx8   1.124 ms  x 0.98  ok=True
+model.layers.28              n=218,103,808  df11   1.095 ms  idx8   1.120 ms  x 0.98  ok=True
+model.layers.29              n=218,103,808  df11   1.095 ms  idx8   1.115 ms  x 0.98  ok=True
+model.layers.30              n=218,103,808  df11   1.093 ms  idx8   1.115 ms  x 0.98  ok=True
+model.layers.31              n=218,103,808  df11   1.096 ms  idx8   1.119 ms  x 0.98  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-28",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 768,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "units": 34,
+ "weights": 8029995008,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 40.32559996843338,
+  "idx8": 41.19467180967331
+ },
+ "speedup_idx8_over_df11": 0.9789032949393263,
+ "GBps_out": {
+  "df11": 398.25793115469224,
+  "idx8": 389.85600104304757
+ }
+}
+  wrote 43 -> /root/w/idx8_nemo12b
+[08:39:06] nemo12b: idx8 v4 decode (768 threads, 3 symbols) vs DF11, bit for bit
+lm_head                      n=671,088,640  df11   3.339 ms  idx8   3.396 ms  x 0.98  ok=True
+model.embed_tokens           n=671,088,640  df11   3.358 ms  idx8   3.430 ms  x 0.98  ok=True
+model.layers.0               n=272,629,760  df11   1.384 ms  idx8   1.406 ms  x 0.98  ok=True
+model.layers.1               n=272,629,760  df11   1.370 ms  idx8   1.396 ms  x 0.98  ok=True
+model.layers.2               n=272,629,760  df11   1.368 ms  idx8   1.421 ms  x 0.96  ok=True
+model.layers.3               n=272,629,760  df11   1.369 ms  idx8   1.396 ms  x 0.98  ok=True
+model.layers.4               n=272,629,760  df11   1.371 ms  idx8   1.407 ms  x 0.97  ok=True
+model.layers.5               n=272,629,760  df11   1.363 ms  idx8   1.398 ms  x 0.97  ok=True
+model.layers.6               n=272,629,760  df11   1.371 ms  idx8   1.400 ms  x 0.98  ok=True
+model.layers.7               n=272,629,760  df11   1.369 ms  idx8   1.388 ms  x 0.99  ok=True
+model.layers.8               n=272,629,760  df11   1.368 ms  idx8   1.404 ms  x 0.97  ok=True
+model.layers.9               n=272,629,760  df11   1.369 ms  idx8   1.409 ms  x 0.97  ok=True
+model.layers.10              n=272,629,760  df11   1.373 ms  idx8   1.387 ms  x 0.99  ok=True
+model.layers.11              n=272,629,760  df11   1.370 ms  idx8   1.396 ms  x 0.98  ok=True
+model.layers.12              n=272,629,760  df11   1.368 ms  idx8   1.395 ms  x 0.98  ok=True
+model.layers.13              n=272,629,760  df11   1.369 ms  idx8   1.393 ms  x 0.98  ok=True
+model.layers.14              n=272,629,760  df11   1.369 ms  idx8   1.389 ms  x 0.99  ok=True
+model.layers.15              n=272,629,760  df11   1.370 ms  idx8   1.389 ms  x 0.99  ok=True
+model.layers.16              n=272,629,760  df11   1.369 ms  idx8   1.400 ms  x 0.98  ok=True
+model.layers.17              n=272,629,760  df11   1.369 ms  idx8   1.388 ms  x 0.99  ok=True
+model.layers.18              n=272,629,760  df11   1.368 ms  idx8   1.389 ms  x 0.98  ok=True
+model.layers.19              n=272,629,760  df11   1.367 ms  idx8   1.391 ms  x 0.98  ok=True
+model.layers.20              n=272,629,760  df11   1.367 ms  idx8   1.397 ms  x 0.98  ok=True
+model.layers.21              n=272,629,760  df11   1.368 ms  idx8   1.391 ms  x 0.98  ok=True
+model.layers.22              n=272,629,760  df11   1.372 ms  idx8   1.393 ms  x 0.98  ok=True
+model.layers.23              n=272,629,760  df11   1.374 ms  idx8   1.396 ms  x 0.98  ok=True
+model.layers.24              n=272,629,760  df11   1.365 ms  idx8   1.387 ms  x 0.98  ok=True
+model.layers.25              n=272,629,760  df11   1.370 ms  idx8   1.397 ms  x 0.98  ok=True
+model.layers.26              n=272,629,760  df11   1.362 ms  idx8   1.394 ms  x 0.98  ok=True
+model.layers.27              n=272,629,760  df11   1.369 ms  idx8   1.394 ms  x 0.98  ok=True
+model.layers.28              n=272,629,760  df11   1.370 ms  idx8   1.390 ms  x 0.99  ok=True
+model.layers.29              n=272,629,760  df11   1.371 ms  idx8   1.396 ms  x 0.98  ok=True
+model.layers.30              n=272,629,760  df11   1.367 ms  idx8   1.399 ms  x 0.98  ok=True
+model.layers.31              n=272,629,760  df11   1.360 ms  idx8   1.395 ms  x 0.97  ok=True
+model.layers.32              n=272,629,760  df11   1.365 ms  idx8   1.395 ms  x 0.98  ok=True
+model.layers.33              n=272,629,760  df11   1.364 ms  idx8   1.400 ms  x 0.97  ok=True
+model.layers.34              n=272,629,760  df11   1.368 ms  idx8   1.389 ms  x 0.99  ok=True
+model.layers.35              n=272,629,760  df11   1.374 ms  idx8   1.395 ms  x 0.99  ok=True
+model.layers.36              n=272,629,760  df11   1.366 ms  idx8   1.405 ms  x 0.97  ok=True
+model.layers.37              n=272,629,760  df11   1.363 ms  idx8   1.403 ms  x 0.97  ok=True
+model.layers.38              n=272,629,760  df11   1.371 ms  idx8   1.397 ms  x 0.98  ok=True
+model.layers.39              n=272,629,760  df11   1.371 ms  idx8   1.394 ms  x 0.98  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-28",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 768,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "units": 42,
+ "weights": 12247367680,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 61.450639963150024,
+  "idx8": 62.67487984895706
+ },
+ "speedup_idx8_over_df11": 0.9804668171880443,
+ "GBps_out": {
+  "df11": 398.60830374897165,
+  "idx8": 390.8222148814794
+ }
+}
+[08:40:34] nemo12b: control
+bf16 (reused) {"prefill_ms": 76.39464503154159, "ms_per_token": 36.18943450356445, "gpu_peak_GB": 24.6532736, "weights_GB": 24.4955648, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4 {"prefill_ms": 127.77439900673926, "ms_per_token": 92.31715579517186, "gpu_peak_GB": 3.93341184, "compressed_GB": 16.490018816, "cached_units": 0, "total_GB": 20.423430656, "same_tokens": true, "compared_with": "bf16 (control)", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 36.19,
+  "x": 1.0,
+  "same": true
+ },
+ "idx8+v4": {
+  "ms_per_token": 92.32,
+  "x": 2.55,
+  "same": true
+ }
+}
+[08:41:32] nemo12b: end to end (transformers files only)
+bf16 (reused) {"prefill_ms": 76.39464503154159, "ms_per_token": 36.18943450356445, "gpu_peak_GB": 24.6532736, "weights_GB": 24.4955648, "same_tokens": true}
+bf16+graph {"prefill_ms": 74.60418692789972, "ms_per_token": 35.198410582457356, "graph": true, "gpu_peak_GB": 24.777926656, "same_tokens": true, "first_divergence": null}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+pipelined+graph {"prefill_ms": 131.41045509837568, "ms_per_token": 93.76739920300292, "graph": true, "gpu_peak_GB": 4.06029312, "compressed_GB": 16.490018816, "cached_units": 0, "total_GB": 20.550311936, "same_tokens": true, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 36.19,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 35.2,
+  "x": 0.97,
+  "same": true
+ },
+ "idx8+v4+pipelined+graph": {
+  "ms_per_token": 93.77,
+  "x": 2.59,
+  "same": true
+ }
+}
+[08:43:04] nemo12b: compute-sanitizer: /usr/local/cuda/bin/compute-sanitizer
+[08:43:04] nemo12b: dfloat11 (fix) + our decoder under compute-sanitizer
+========= COMPUTE-SANITIZER
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+official {"prefill_ms": 15123.639268102124, "ms_per_token": 14197.465292677018, "gpu_peak_GB": 28.524601856}
+Total model size: 16.5926 GB
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaMalloc.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::alloc_block(c10::cuda::CUDACachingAllocator::Native::(anonymous namespace)::AllocParams&, bool, std::shared_ptr<c10::GatheredContext> const&, std::unique_lock<std::recursive_mutex>&) [0x40616] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::malloc(signed char, unsigned long, CUstream_st*) [0x3d20e] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::malloc(void**, signed char, unsigned long, CUstream_st*) [0x3f5c4] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::allocate(unsigned long) [0x3fb3e] in libc10_cuda.so
+=========         Host Frame: c10::StorageImpl::StorageImpl(c10::StorageImpl::use_byte_size_t, c10::SymInt const&, c10::Allocator*, bool) [0x1722b1c] in libtorch_cpu.so
+=========         Host Frame: at::TensorBase at::detail::_empty_generic<long>(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171ee34] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_generic(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171f812] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::ScalarType, std::optional<c10::Device>, std::optional<c10::MemoryFormat>) [0xc7fb15] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>) [0xc7fcad] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::TensorOptions const&) [0xc7fdd4] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::create_out(c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions const&) [0x3307039] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::structured_mul_out_functional::set_output_raw_strided(long, c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions, c10::ArrayRef<at::Dimname>) [0x336ac3f] in libtorch_cuda.so
+=========         Host Frame: at::TensorIteratorBase::fast_set_up(at::TensorIteratorConfig const&) [0x17cacc7] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build(at::TensorIteratorConfig&) [0x17ce9f9] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build_borrowing_binary_op(at::TensorBase const&, at::TensorBase const&, at::TensorBase const&) [0x17cf96b] in libtorch_cpu.so
+=========         Host Frame: at::(anonymous namespace)::wrapper_CUDA_mul_Tensor(at::Tensor const&, at::Tensor const&) [0x3326e62] in libtorch_cuda.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (at::Tensor const&, at::Tensor const&), &at::(anonymous namespace)::wrapper_CUDA_mul_Tensor>, at::Tensor, c10::guts::typelist::typelist<at::Tensor const&, at::Tensor const&> >, at::Tensor (at::Tensor const&, at::Tensor const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [0x3326f0e] in libtorch_cuda.so
+=========         Host Frame: at::_ops::mul_Tensor::redispatch(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [0x2328888] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::VariableType::(anonymous namespace)::mul_Tensor(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [0x4b1e4d0] in libtorch_cpu.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, at::Tensor const&), &torch::autograd::VariableType::(anonymous namespace)::mul_Tensor>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, at::Tensor const&> >, at::Tensor (c10::DispatchKeySet, at::Tensor const&, at::Tensor const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [0x4b1eac1] in libtorch_cpu.so
+=========         Host Frame: at::_ops::mul_Tensor::call(at::Tensor const&, at::Tensor const&) [0x237752b] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::THPVariable_mul(_object*, _object*, _object*) [0x43f849] in libtorch_python.so
+=========         Host Frame: _object* torch::autograd::TypeError_to_NotImplemented_<&torch::autograd::THPVariable_mul>(_object*, _object*, _object*) [0x43f8c5] in libtorch_python.so
+=========         Host Frame:  [0x151237] in python
+=========         Host Frame:  [0x1a323e] in python
+=========         Host Frame:  [0x27907e] in python
+=========         Host Frame: PyNumber_Multiply [0x13e318] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d89b2] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a671] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x148e24] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: PyEval_EvalCode [0x1d571a] in python
+=========         Host Frame:  [0x2084c1] in python
+=========         Host Frame:  [0x2b44f2] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4259] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b408e] in python
+=========         Host Frame: Py_RunMain [0x2bc0f4] in python
+=========         Host Frame: Py_BytesMain [0x2bbbdc] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x257004] in python
+=========         Host Frame: forward in modeling_mistral.py:47
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:238
+=========         Host Frame: inner in module.py:1829
+=========         Host Frame: _call_impl in module.py:1881
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: __call__ in modeling_layers.py:109
+=========         Host Frame: forward in modeling_mistral.py:377
+=========         Host Frame: wrapper in output_capturing.py:286
+=========         Host Frame: wrapper in generic.py:1068
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:440
+=========         Host Frame: wrapper in generic.py:939
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: _prefill in utils.py:4109
+=========         Host Frame: _sample in utils.py:3002
+=========         Host Frame: generate in utils.py:2802
+=========         Host Frame: decorate_context in _contextlib.py:120
+=========         Host Frame: run in e2e_dfloat11.py:22
+=========         Host Frame: measure in e2e_dfloat11.py:26
+=========         Host Frame: main in e2e_dfloat11.py:87
+========= 
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaGetLastError.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::alloc_block(c10::cuda::CUDACachingAllocator::Native::(anonymous namespace)::AllocParams&, bool, std::shared_ptr<c10::GatheredContext> const&, std::unique_lock<std::recursive_mutex>&) [0x40b82] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::malloc(signed char, unsigned long, CUstream_st*) [0x3d20e] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::malloc(void**, signed char, unsigned long, CUstream_st*) [0x3f5c4] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::allocate(unsigned long) [0x3fb3e] in libc10_cuda.so
+=========         Host Frame: c10::StorageImpl::StorageImpl(c10::StorageImpl::use_byte_size_t, c10::SymInt const&, c10::Allocator*, bool) [0x1722b1c] in libtorch_cpu.so
+=========         Host Frame: at::TensorBase at::detail::_empty_generic<long>(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171ee34] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_generic(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171f812] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::ScalarType, std::optional<c10::Device>, std::optional<c10::MemoryFormat>) [0xc7fb15] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>) [0xc7fcad] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::TensorOptions const&) [0xc7fdd4] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::create_out(c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions const&) [0x3307039] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::structured_mul_out_functional::set_output_raw_strided(long, c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions, c10::ArrayRef<at::Dimname>) [0x336ac3f] in libtorch_cuda.so
+=========         Host Frame: at::TensorIteratorBase::fast_set_up(at::TensorIteratorConfig const&) [0x17cacc7] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build(at::TensorIteratorConfig&) [0x17ce9f9] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build_borrowing_binary_op(at::TensorBase const&, at::TensorBase const&, at::TensorBase const&) [0x17cf96b] in libtorch_cpu.so
+=========         Host Frame: at::(anonymous namespace)::wrapper_CUDA_mul_Tensor(at::Tensor const&, at::Tensor const&) [0x3326e62] in libtorch_cuda.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (at::Tensor const&, at::Tensor const&), &at::(anonymous namespace)::wrapper_CUDA_mul_Tensor>, at::Tensor, c10::guts::typelist::typelist<at::Tensor const&, at::Tensor const&> >, at::Tensor (at::Tensor const&, at::Tensor const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [0x3326f0e] in libtorch_cuda.so
+=========         Host Frame: at::_ops::mul_Tensor::redispatch(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [0x2328888] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::VariableType::(anonymous namespace)::mul_Tensor(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [0x4b1e4d0] in libtorch_cpu.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, at::Tensor const&), &torch::autograd::VariableType::(anonymous namespace)::mul_Tensor>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, at::Tensor const&> >, at::Tensor (c10::DispatchKeySet, at::Tensor const&, at::Tensor const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [0x4b1eac1] in libtorch_cpu.so
+=========         Host Frame: at::_ops::mul_Tensor::call(at::Tensor const&, at::Tensor const&) [0x237752b] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::THPVariable_mul(_object*, _object*, _object*) [0x43f849] in libtorch_python.so
+=========         Host Frame: _object* torch::autograd::TypeError_to_NotImplemented_<&torch::autograd::THPVariable_mul>(_object*, _object*, _object*) [0x43f8c5] in libtorch_python.so
+=========         Host Frame:  [0x151237] in python
+=========         Host Frame:  [0x1a323e] in python
+=========         Host Frame:  [0x27907e] in python
+=========         Host Frame: PyNumber_Multiply [0x13e318] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d89b2] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a671] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x148e24] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: PyEval_EvalCode [0x1d571a] in python
+=========         Host Frame:  [0x2084c1] in python
+=========         Host Frame:  [0x2b44f2] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4259] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b408e] in python
+=========         Host Frame: Py_RunMain [0x2bc0f4] in python
+=========         Host Frame: Py_BytesMain [0x2bbbdc] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x257004] in python
+=========         Host Frame: forward in modeling_mistral.py:47
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:238
+=========         Host Frame: inner in module.py:1829
+=========         Host Frame: _call_impl in module.py:1881
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: __call__ in modeling_layers.py:109
+=========         Host Frame: forward in modeling_mistral.py:377
+=========         Host Frame: wrapper in output_capturing.py:286
+=========         Host Frame: wrapper in generic.py:1068
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:440
+=========         Host Frame: wrapper in generic.py:939
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: _prefill in utils.py:4109
+=========         Host Frame: _sample in utils.py:3002
+=========         Host Frame: generate in utils.py:2802
+=========         Host Frame: decorate_context in _contextlib.py:120
+=========         Host Frame: run in e2e_dfloat11.py:22
+=========         Host Frame: measure in e2e_dfloat11.py:26
+=========         Host Frame: main in e2e_dfloat11.py:87
+========= 
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaMalloc.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::alloc_block(c10::cuda::CUDACachingAllocator::Native::(anonymous namespace)::AllocParams&, bool, std::shared_ptr<c10::GatheredContext> const&, std::unique_lock<std::recursive_mutex>&) [0x40616] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::malloc(signed char, unsigned long, CUstream_st*) [0x3d20e] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::malloc(void**, signed char, unsigned long, CUstream_st*) [0x3f5c4] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::allocate(unsigned long) [0x3fb3e] in libc10_cuda.so
+=========         Host Frame: c10::StorageImpl::StorageImpl(c10::StorageImpl::use_byte_size_t, c10::SymInt const&, c10::Allocator*, bool) [0x1722b1c] in libtorch_cpu.so
+=========         Host Frame: at::TensorBase at::detail::_empty_generic<long>(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171ee34] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_generic(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171f812] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::ScalarType, std::optional<c10::Device>, std::optional<c10::MemoryFormat>) [0xc7fb15] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>) [0xc7fcad] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::TensorOptions const&) [0xc7fdd4] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::create_out(c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions const&) [0x3307039] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::structured_pow_Tensor_Scalar_out_functional::set_output_raw_strided(long, c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions, c10::ArrayRef<at::Dimname>) [0x336393f] in libtorch_cuda.so
+=========         Host Frame: at::TensorIteratorBase::fast_set_up(at::TensorIteratorConfig const&) [0x17cacc7] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build(at::TensorIteratorConfig&) [0x17ce9f9] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build_output_borrowing_argument_owning_unary_op(at::TensorBase const&, at::TensorBase const&) [0x17cf35b] in libtorch_cpu.so
+=========         Host Frame: at::meta::structured_pow_Tensor_Scalar::meta(at::Tensor const&, c10::Scalar const&) [0x1d42fc0] in libtorch_cpu.so
+=========         Host Frame: at::(anonymous namespace)::wrapper_CUDA_pow_Tensor_Scalar(at::Tensor const&, c10::Scalar const&) [0x33271e2] in libtorch_cuda.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (at::Tensor const&, c10::Scalar const&), &at::(anonymous namespace)::wrapper_CUDA_pow_Tensor_Scalar>, at::Tensor, c10::guts::typelist::typelist<at::Tensor const&, c10::Scalar const&> >, at::Tensor (at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x332728e] in libtorch_cuda.so
+=========         Host Frame: at::_ops::pow_Tensor_Scalar::redispatch(c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x2353908] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::VariableType::(anonymous namespace)::pow_Tensor_Scalar(c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x4b11f95] in libtorch_cpu.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&), &torch::autograd::VariableType::(anonymous namespace)::pow_Tensor_Scalar>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&> >, at::Tensor (c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x4b12431] in libtorch_cpu.so
+=========         Host Frame: at::_ops::pow_Tensor_Scalar::call(at::Tensor const&, c10::Scalar const&) [0x238bde8] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::THPVariable_pow(_object*, _object*, _object*) [0x44d20d] in libtorch_python.so
+=========         Host Frame:  [0x151237] in python
+=========         Host Frame: PyObject_Vectorcall [0x149824] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a671] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x148e24] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: PyEval_EvalCode [0x1d571a] in python
+=========         Host Frame:  [0x2084c1] in python
+=========         Host Frame:  [0x2b44f2] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4259] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b408e] in python
+=========         Host Frame: Py_RunMain [0x2bc0f4] in python
+=========         Host Frame: Py_BytesMain [0x2bbbdc] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x257004] in python
+=========         Host Frame: forward in modeling_mistral.py:194
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:222
+=========         Host Frame: inner in module.py:1829
+=========         Host Frame: _call_impl in module.py:1881
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: __call__ in modeling_layers.py:109
+=========         Host Frame: forward in modeling_mistral.py:377
+=========         Host Frame: wrapper in output_capturing.py:286
+=========         Host Frame: wrapper in generic.py:1068
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:440
+=========         Host Frame: wrapper in generic.py:939
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: _prefill in utils.py:4109
+=========         Host Frame: _sample in utils.py:3002
+=========         Host Frame: generate in utils.py:2802
+=========         Host Frame: decorate_context in _contextlib.py:120
+=========         Host Frame: run in e2e_dfloat11.py:22
+=========         Host Frame: measure in e2e_dfloat11.py:26
+=========         Host Frame: main in e2e_dfloat11.py:87
+========= 
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaGetLastError.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::alloc_block(c10::cuda::CUDACachingAllocator::Native::(anonymous namespace)::AllocParams&, bool, std::shared_ptr<c10::GatheredContext> const&, std::unique_lock<std::recursive_mutex>&) [0x40b82] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::malloc(signed char, unsigned long, CUstream_st*) [0x3d20e] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::malloc(void**, signed char, unsigned long, CUstream_st*) [0x3f5c4] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::allocate(unsigned long) [0x3fb3e] in libc10_cuda.so
+=========         Host Frame: c10::StorageImpl::StorageImpl(c10::StorageImpl::use_byte_size_t, c10::SymInt const&, c10::Allocator*, bool) [0x1722b1c] in libtorch_cpu.so
+=========         Host Frame: at::TensorBase at::detail::_empty_generic<long>(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171ee34] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_generic(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171f812] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::ScalarType, std::optional<c10::Device>, std::optional<c10::MemoryFormat>) [0xc7fb15] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>) [0xc7fcad] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::TensorOptions const&) [0xc7fdd4] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::create_out(c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions const&) [0x3307039] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::structured_pow_Tensor_Scalar_out_functional::set_output_raw_strided(long, c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions, c10::ArrayRef<at::Dimname>) [0x336393f] in libtorch_cuda.so
+=========         Host Frame: at::TensorIteratorBase::fast_set_up(at::TensorIteratorConfig const&) [0x17cacc7] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build(at::TensorIteratorConfig&) [0x17ce9f9] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build_output_borrowing_argument_owning_unary_op(at::TensorBase const&, at::TensorBase const&) [0x17cf35b] in libtorch_cpu.so
+=========         Host Frame: at::meta::structured_pow_Tensor_Scalar::meta(at::Tensor const&, c10::Scalar const&) [0x1d42fc0] in libtorch_cpu.so
+=========         Host Frame: at::(anonymous namespace)::wrapper_CUDA_pow_Tensor_Scalar(at::Tensor const&, c10::Scalar const&) [0x33271e2] in libtorch_cuda.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (at::Tensor const&, c10::Scalar const&), &at::(anonymous namespace)::wrapper_CUDA_pow_Tensor_Scalar>, at::Tensor, c10::guts::typelist::typelist<at::Tensor const&, c10::Scalar const&> >, at::Tensor (at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x332728e] in libtorch_cuda.so
+=========         Host Frame: at::_ops::pow_Tensor_Scalar::redispatch(c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x2353908] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::VariableType::(anonymous namespace)::pow_Tensor_Scalar(c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x4b11f95] in libtorch_cpu.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&), &torch::autograd::VariableType::(anonymous namespace)::pow_Tensor_Scalar>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&> >, at::Tensor (c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x4b12431] in libtorch_cpu.so
+=========         Host Frame: at::_ops::pow_Tensor_Scalar::call(at::Tensor const&, c10::Scalar const&) [0x238bde8] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::THPVariable_pow(_object*, _object*, _object*) [0x44d20d] in libtorch_python.so
+=========         Host Frame:  [0x151237] in python
+=========         Host Frame: PyObject_Vectorcall [0x149824] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a671] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x148e24] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: PyEval_EvalCode [0x1d571a] in python
+=========         Host Frame:  [0x2084c1] in python
+=========         Host Frame:  [0x2b44f2] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4259] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b408e] in python
+=========         Host Frame: Py_RunMain [0x2bc0f4] in python
+=========         Host Frame: Py_BytesMain [0x2bbbdc] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x257004] in python
+=========         Host Frame: forward in modeling_mistral.py:194
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:222
+=========         Host Frame: inner in module.py:1829
+=========         Host Frame: _call_impl in module.py:1881
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: __call__ in modeling_layers.py:109
+=========         Host Frame: forward in modeling_mistral.py:377
+=========         Host Frame: wrapper in output_capturing.py:286
+=========         Host Frame: wrapper in generic.py:1068
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:440
+=========         Host Frame: wrapper in generic.py:939
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: _prefill in utils.py:4109
+=========         Host Frame: _sample in utils.py:3002
+=========         Host Frame: generate in utils.py:2802
+=========         Host Frame: decorate_context in _contextlib.py:120
+=========         Host Frame: run in e2e_dfloat11.py:22
+=========         Host Frame: measure in e2e_dfloat11.py:26
+=========         Host Frame: main in e2e_dfloat11.py:87
+========= 
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaMalloc.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::alloc_block(c10::cuda::CUDACachingAllocator::Native::(anonymous namespace)::AllocParams&, bool, std::shared_ptr<c10::GatheredContext> const&, std::unique_lock<std::recursive_mutex>&) [0x40616] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::malloc(signed char, unsigned long, CUstream_st*) [0x3db09] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::malloc(void**, signed char, unsigned long, CUstream_st*) [0x3f5c4] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::allocate(unsigned long) [0x3fb3e] in libc10_cuda.so
+=========         Host Frame: c10::StorageImpl::StorageImpl(c10::StorageImpl::use_byte_size_t, c10::SymInt const&, c10::Allocator*, bool) [0x1722b1c] in libtorch_cpu.so
+=========         Host Frame: at::TensorBase at::detail::_empty_generic<long>(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171ee34] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_generic(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171f812] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::ScalarType, std::optional<c10::Device>, std::optional<c10::MemoryFormat>) [0xc7fb15] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>) [0xc7fcad] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::TensorOptions const&) [0xc7fdd4] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::create_out(c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions const&) [0x3307039] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::structured_pow_Tensor_Scalar_out_functional::set_output_raw_strided(long, c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions, c10::ArrayRef<at::Dimname>) [0x336393f] in libtorch_cuda.so
+=========         Host Frame: at::TensorIteratorBase::fast_set_up(at::TensorIteratorConfig const&) [0x17cacc7] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build(at::TensorIteratorConfig&) [0x17ce9f9] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build_output_borrowing_argument_owning_unary_op(at::TensorBase const&, at::TensorBase const&) [0x17cf35b] in libtorch_cpu.so
+=========         Host Frame: at::meta::structured_pow_Tensor_Scalar::meta(at::Tensor const&, c10::Scalar const&) [0x1d42fc0] in libtorch_cpu.so
+=========         Host Frame: at::(anonymous namespace)::wrapper_CUDA_pow_Tensor_Scalar(at::Tensor const&, c10::Scalar const&) [0x33271e2] in libtorch_cuda.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (at::Tensor const&, c10::Scalar const&), &at::(anonymous namespace)::wrapper_CUDA_pow_Tensor_Scalar>, at::Tensor, c10::guts::typelist::typelist<at::Tensor const&, c10::Scalar const&> >, at::Tensor (at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x332728e] in libtorch_cuda.so
+=========         Host Frame: at::_ops::pow_Tensor_Scalar::redispatch(c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x2353908] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::VariableType::(anonymous namespace)::pow_Tensor_Scalar(c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x4b11f95] in libtorch_cpu.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&), &torch::autograd::VariableType::(anonymous namespace)::pow_Tensor_Scalar>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&> >, at::Tensor (c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x4b12431] in libtorch_cpu.so
+=========         Host Frame: at::_ops::pow_Tensor_Scalar::call(at::Tensor const&, c10::Scalar const&) [0x238bde8] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::THPVariable_pow(_object*, _object*, _object*) [0x44d20d] in libtorch_python.so
+=========         Host Frame:  [0x151237] in python
+=========         Host Frame: PyObject_Vectorcall [0x149824] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a671] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x148e24] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: PyEval_EvalCode [0x1d571a] in python
+=========         Host Frame:  [0x2084c1] in python
+=========         Host Frame:  [0x2b44f2] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4259] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b408e] in python
+=========         Host Frame: Py_RunMain [0x2bc0f4] in python
+=========         Host Frame: Py_BytesMain [0x2bbbdc] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x257004] in python
+=========         Host Frame: forward in modeling_mistral.py:194
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:222
+=========         Host Frame: inner in module.py:1829
+=========         Host Frame: _call_impl in module.py:1881
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: __call__ in modeling_layers.py:109
+=========         Host Frame: forward in modeling_mistral.py:377
+=========         Host Frame: wrapper in output_capturing.py:286
+=========         Host Frame: wrapper in generic.py:1068
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:440
+=========         Host Frame: wrapper in generic.py:939
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: _prefill in utils.py:4109
+=========         Host Frame: _sample in utils.py:3002
+=========         Host Frame: generate in utils.py:2802
+=========         Host Frame: decorate_context in _contextlib.py:120
+=========         Host Frame: run in e2e_dfloat11.py:22
+=========         Host Frame: measure in e2e_dfloat11.py:26
+=========         Host Frame: main in e2e_dfloat11.py:87
+========= 
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaGetLastError.
+=========     Saved host backtrace up to driver entry point at error
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::alloc_block(c10::cuda::CUDACachingAllocator::Native::(anonymous namespace)::AllocParams&, bool, std::shared_ptr<c10::GatheredContext> const&, std::unique_lock<std::recursive_mutex>&) [0x40b82] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::DeviceCachingAllocator::malloc(signed char, unsigned long, CUstream_st*) [0x3db09] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::malloc(void**, signed char, unsigned long, CUstream_st*) [0x3f5c4] in libc10_cuda.so
+=========         Host Frame: c10::cuda::CUDACachingAllocator::Native::NativeCachingAllocator::allocate(unsigned long) [0x3fb3e] in libc10_cuda.so
+=========         Host Frame: c10::StorageImpl::StorageImpl(c10::StorageImpl::use_byte_size_t, c10::SymInt const&, c10::Allocator*, bool) [0x1722b1c] in libtorch_cpu.so
+=========         Host Frame: at::TensorBase at::detail::_empty_generic<long>(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171ee34] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_generic(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [0x171f812] in libtorch_cpu.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::ScalarType, std::optional<c10::Device>, std::optional<c10::MemoryFormat>) [0xc7fb15] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, std::optional<c10::MemoryFormat>) [0xc7fcad] in libtorch_cuda.so
+=========         Host Frame: at::detail::empty_cuda(c10::ArrayRef<long>, c10::TensorOptions const&) [0xc7fdd4] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::create_out(c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions const&) [0x3307039] in libtorch_cuda.so
+=========         Host Frame: at::(anonymous namespace)::structured_pow_Tensor_Scalar_out_functional::set_output_raw_strided(long, c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions, c10::ArrayRef<at::Dimname>) [0x336393f] in libtorch_cuda.so
+=========         Host Frame: at::TensorIteratorBase::fast_set_up(at::TensorIteratorConfig const&) [0x17cacc7] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build(at::TensorIteratorConfig&) [0x17ce9f9] in libtorch_cpu.so
+=========         Host Frame: at::TensorIteratorBase::build_output_borrowing_argument_owning_unary_op(at::TensorBase const&, at::TensorBase const&) [0x17cf35b] in libtorch_cpu.so
+=========         Host Frame: at::meta::structured_pow_Tensor_Scalar::meta(at::Tensor const&, c10::Scalar const&) [0x1d42fc0] in libtorch_cpu.so
+=========         Host Frame: at::(anonymous namespace)::wrapper_CUDA_pow_Tensor_Scalar(at::Tensor const&, c10::Scalar const&) [0x33271e2] in libtorch_cuda.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (at::Tensor const&, c10::Scalar const&), &at::(anonymous namespace)::wrapper_CUDA_pow_Tensor_Scalar>, at::Tensor, c10::guts::typelist::typelist<at::Tensor const&, c10::Scalar const&> >, at::Tensor (at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x332728e] in libtorch_cuda.so
+=========         Host Frame: at::_ops::pow_Tensor_Scalar::redispatch(c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x2353908] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::VariableType::(anonymous namespace)::pow_Tensor_Scalar(c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x4b11f95] in libtorch_cpu.so
+=========         Host Frame: c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&), &torch::autograd::VariableType::(anonymous namespace)::pow_Tensor_Scalar>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&> >, at::Tensor (c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::Scalar const&) [0x4b12431] in libtorch_cpu.so
+=========         Host Frame: at::_ops::pow_Tensor_Scalar::call(at::Tensor const&, c10::Scalar const&) [0x238bde8] in libtorch_cpu.so
+=========         Host Frame: torch::autograd::THPVariable_pow(_object*, _object*, _object*) [0x44d20d] in libtorch_python.so
+=========         Host Frame:  [0x151237] in python
+=========         Host Frame: PyObject_Vectorcall [0x149824] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14c96c] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a671] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: _PyObject_MakeTpCall [0x148e24] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1d71d8] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame:  [0x14ca33] in python
+=========         Host Frame: PyObject_Call [0x14b054] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: _PyObject_Call_Prepend [0x14a739] in python
+=========         Host Frame:  [0x1a3397] in python
+=========         Host Frame: PyObject_Call [0x14afab] in python
+=========         Host Frame: _PyEval_EvalFrameDefault [0x1db2c9] in python
+=========         Host Frame: PyEval_EvalCode [0x1d571a] in python
+=========         Host Frame:  [0x2084c1] in python
+=========         Host Frame:  [0x2b44f2] in python
+=========         Host Frame: _PyRun_SimpleFileObject [0x2b4259] in python
+=========         Host Frame: _PyRun_AnyFileObject [0x2b408e] in python
+=========         Host Frame: Py_RunMain [0x2bc0f4] in python
+=========         Host Frame: Py_BytesMain [0x2bbbdc] in python
+=========         Host Frame:  [0x2a1c9] in libc.so.6
+=========         Host Frame: __libc_start_main [0x2a28a] in libc.so.6
+=========         Host Frame: _start [0x257004] in python
+=========         Host Frame: forward in modeling_mistral.py:194
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:222
+=========         Host Frame: inner in module.py:1829
+=========         Host Frame: _call_impl in module.py:1881
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: __call__ in modeling_layers.py:109
+=========         Host Frame: forward in modeling_mistral.py:377
+=========         Host Frame: wrapper in output_capturing.py:286
+=========         Host Frame: wrapper in generic.py:1068
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: forward in modeling_mistral.py:440
+=========         Host Frame: wrapper in generic.py:939
+=========         Host Frame: _call_impl in module.py:1786
+=========         Host Frame: _wrapped_call_impl in module.py:1775
+=========         Host Frame: _prefill in utils.py:4109
+=========         Host Frame: _sample in utils.py:3002
+=========         Host Frame: generate in utils.py:2802
+=========         Host Frame: decorate_context in _contextlib.py:120
+=========         Host Frame: run in e2e_dfloat11.py:22
+=========         Host Frame: measure in e2e_dfloat11.py:26
+=========         Host Frame: main in e2e_dfloat11.py:87
+========= 
+Traceback (most recent call last):
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 114, in <module>
+    main()
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 87, in main
+    r = measure(model, ids, a.new, a.repeat)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 26, in measure
+    run(4)
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 22, in run
+    out = model.generate(ids, max_new_tokens=n, min_new_tokens=n, do_sample=False)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 2802, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 3002, in _sample
+    outputs = self._prefill(
+              ^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 4109, in _prefill
+    return self(**model_inputs, return_dict=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 939, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/models/mistral/modeling_mistral.py", line 440, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1068, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 286, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/models/mistral/modeling_mistral.py", line 377, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 109, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1881, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1829, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/models/mistral/modeling_mistral.py", line 222, in forward
+    hidden_states = self.input_layernorm(hidden_states)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/transformers/models/mistral/modeling_mistral.py", line 194, in forward
+    variance = hidden_states.pow(2).mean(-1, keepdim=True)
+               ^^^^^^^^^^^^^^^^^^^^
+========= Target application returned an error
+========= ERROR SUMMARY: 6 errors
+  wrote 43 -> /root/w/idx8_phi4
+[08:48:02] phi4: idx8 v4 decode (768 threads, 3 symbols) vs DF11, bit for bit
+lm_head                      n=513,802,240  df11   2.563 ms  idx8   2.613 ms  x 0.98  ok=True
+model.embed_tokens           n=513,802,240  df11   2.574 ms  idx8   2.632 ms  x 0.98  ok=True
+model.layers.0               n=340,787,200  df11   1.709 ms  idx8   1.735 ms  x 0.99  ok=True
+model.layers.1               n=340,787,200  df11   1.712 ms  idx8   1.741 ms  x 0.98  ok=True
+model.layers.2               n=340,787,200  df11   1.710 ms  idx8   1.739 ms  x 0.98  ok=True
+model.layers.3               n=340,787,200  df11   1.704 ms  idx8   1.743 ms  x 0.98  ok=True
+model.layers.4               n=340,787,200  df11   1.703 ms  idx8   1.737 ms  x 0.98  ok=True
+model.layers.5               n=340,787,200  df11   1.713 ms  idx8   1.739 ms  x 0.98  ok=True
+model.layers.6               n=340,787,200  df11   1.705 ms  idx8   1.744 ms  x 0.98  ok=True
+model.layers.7               n=340,787,200  df11   1.701 ms  idx8   1.746 ms  x 0.97  ok=True
+model.layers.8               n=340,787,200  df11   1.697 ms  idx8   1.747 ms  x 0.97  ok=True
+model.layers.9               n=340,787,200  df11   1.704 ms  idx8   1.739 ms  x 0.98  ok=True
+model.layers.10              n=340,787,200  df11   1.705 ms  idx8   1.734 ms  x 0.98  ok=True
+model.layers.11              n=340,787,200  df11   1.707 ms  idx8   1.731 ms  x 0.99  ok=True
+model.layers.12              n=340,787,200  df11   1.708 ms  idx8   1.737 ms  x 0.98  ok=True
+model.layers.13              n=340,787,200  df11   1.706 ms  idx8   1.738 ms  x 0.98  ok=True
+model.layers.14              n=340,787,200  df11   1.706 ms  idx8   1.735 ms  x 0.98  ok=True
+model.layers.15              n=340,787,200  df11   1.705 ms  idx8   1.736 ms  x 0.98  ok=True
+model.layers.16              n=340,787,200  df11   1.708 ms  idx8   1.739 ms  x 0.98  ok=True
+model.layers.17              n=340,787,200  df11   1.710 ms  idx8   1.739 ms  x 0.98  ok=True
+model.layers.18              n=340,787,200  df11   1.695 ms  idx8   1.744 ms  x 0.97  ok=True
+model.layers.19              n=340,787,200  df11   1.703 ms  idx8   1.741 ms  x 0.98  ok=True
+model.layers.20              n=340,787,200  df11   1.705 ms  idx8   1.733 ms  x 0.98  ok=True
+model.layers.21              n=340,787,200  df11   1.706 ms  idx8   1.742 ms  x 0.98  ok=True
+model.layers.22              n=340,787,200  df11   1.705 ms  idx8   1.733 ms  x 0.98  ok=True
+model.layers.23              n=340,787,200  df11   1.704 ms  idx8   1.738 ms  x 0.98  ok=True
+model.layers.24              n=340,787,200  df11   1.706 ms  idx8   1.742 ms  x 0.98  ok=True
+model.layers.25              n=340,787,200  df11   1.707 ms  idx8   1.743 ms  x 0.98  ok=True
+model.layers.26              n=340,787,200  df11   1.706 ms  idx8   1.740 ms  x 0.98  ok=True
+model.layers.27              n=340,787,200  df11   1.705 ms  idx8   1.734 ms  x 0.98  ok=True
+model.layers.28              n=340,787,200  df11   1.699 ms  idx8   1.750 ms  x 0.97  ok=True
+model.layers.29              n=340,787,200  df11   1.705 ms  idx8   1.736 ms  x 0.98  ok=True
+model.layers.30              n=340,787,200  df11   1.706 ms  idx8   1.736 ms  x 0.98  ok=True
+model.layers.31              n=340,787,200  df11   1.706 ms  idx8   1.735 ms  x 0.98  ok=True
+model.layers.32              n=340,787,200  df11   1.703 ms  idx8   1.750 ms  x 0.97  ok=True
+model.layers.33              n=340,787,200  df11   1.706 ms  idx8   1.741 ms  x 0.98  ok=True
+model.layers.34              n=340,787,200  df11   1.710 ms  idx8   1.744 ms  x 0.98  ok=True
+model.layers.35              n=340,787,200  df11   1.709 ms  idx8   1.732 ms  x 0.99  ok=True
+model.layers.36              n=340,787,200  df11   1.701 ms  idx8   1.750 ms  x 0.97  ok=True
+model.layers.37              n=340,787,200  df11   1.705 ms  idx8   1.731 ms  x 0.99  ok=True
+model.layers.38              n=340,787,200  df11   1.700 ms  idx8   1.736 ms  x 0.98  ok=True
+model.layers.39              n=340,787,200  df11   1.707 ms  idx8   1.735 ms  x 0.98  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-28",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 768,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "units": 42,
+ "weights": 14659092480,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 73.34947192668915,
+  "idx8": 74.80983990430832
+ },
+ "speedup_idx8_over_df11": 0.9804789319227635,
+ "GBps_out": {
+  "df11": 399.70546739999367,
+  "idx8": 391.90278976003475
+ }
+}
+[08:49:44] ALL DONE
+[08:50:14] nemo12b: DF11 files again (df11-new-decoders d0eb81b, e2e_dfloat11 --modes)
+[08:50:41] nemo12b: our decoder alone (--modes new) under compute-sanitizer memcheck, CUDA_LAUNCH_BLOCKING=1
+========= COMPUTE-SANITIZER
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaMalloc.
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaGetLastError.
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaMalloc.
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaGetLastError.
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaMalloc.
+========= Program hit cudaErrorMemoryAllocation (error 2) due to "out of memory" on CUDA API call to cudaGetLastError.
+Traceback (most recent call last):
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 120, in <module>
+    main()
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 92, in main
+    r["weights"] = check_weights(model, a.bits)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 56, in check_weights
+    same = sum(torch.equal(decode(official, m), decode(new, m)) for m in mods)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 56, in <genexpr>
+    same = sum(torch.equal(decode(official, m), decode(new, m)) for m in mods)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 260.00 MiB. GPU 0 has a total capacity of 44.39 GiB of which 241.31 MiB is free. Including non-PyTorch memory, this process has 44.15 GiB memory in use. Of the allocated memory 43.20 GiB is allocated by PyTorch, and 381.86 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+========= Target application returned an error
+========= ERROR SUMMARY: 6 errors
+[08:52:31] nemo12b: dfloat11 (fix) + our decoder again, both kernels, no sanitizer
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+official {"prefill_ms": 136.934899026528, "ms_per_token": 95.35191966932062, "gpu_peak_GB": 18.1084032}
+Total model size: 16.5926 GB
+Traceback (most recent call last):
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 120, in <module>
+    main()
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 92, in main
+    r["weights"] = check_weights(model, a.bits)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 56, in check_weights
+    same = sum(torch.equal(decode(official, m), decode(new, m)) for m in mods)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 56, in <genexpr>
+    same = sum(torch.equal(decode(official, m), decode(new, m)) for m in mods)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 54, in decode
+    torch.cuda.synchronize()
+  File "/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py", line 1083, in synchronize
+    return torch._C._cuda_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Exception ignored in: 'cupy.cuda.function.Module.__dealloc__'
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Error in sys.excepthook:
+
+Original exception was:
+[08:55:26] nemo12b: gaps over-read test (df11-new-decoders 7af607a)
+{
+ "gpu": "NVIDIA L40S",
+ "as_is": {
+  "worst": {
+   "module": "model.layers.23",
+   "gaps": 6962240,
+   "overread": 1,
+   "room_after": 448
+  },
+  "pad": false,
+  "ok": true
+ },
+ "padded": {
+  "worst": {
+   "module": "model.layers.23",
+   "gaps": 6962240,
+   "overread": 1,
+   "room_after": 448
+  },
+  "pad": true,
+  "ok": true
+ }
+}
+[08:56:26] nemo12b: find the faulting module (df11-new-decoders a045a92)
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+Total model size: 16.5926 GB
+generation with our decoder: ok
+model.embed_tokens official n=671088640 bytes=224002813 gaps=17500480 shared=27644
+model.embed_tokens ours n=671088640 bytes=224002813 gaps=17500480 shared=27644
+model.layers.0 official n=272629760 bytes=95675043 gaps=7474880 shared=27192
+model.layers.0 ours n=272629760 bytes=95675043 gaps=7474880 shared=27192
+model.layers.1 official n=272629760 bytes=89810545 gaps=7016640 shared=27592
+model.layers.1 ours n=272629760 bytes=89810545 gaps=7016640 shared=27592
+model.layers.2 official n=272629760 bytes=89699673 gaps=7008000 shared=27602
+model.layers.2 ours n=272629760 bytes=89699673 gaps=7008000 shared=27602
+model.layers.3 official n=272629760 bytes=89659625 gaps=7004800 shared=27690
+model.layers.3 ours n=272629760 bytes=89659625 gaps=7004800 shared=27690
+model.layers.4 official n=272629760 bytes=89631476 gaps=7002560 shared=27556
+model.layers.4 ours n=272629760 bytes=89631476 gaps=7002560 shared=27556
+model.layers.5 official n=272629760 bytes=89674447 gaps=7006080 shared=27554
+model.layers.5 ours n=272629760 bytes=89674447 gaps=7006080 shared=27554
+model.layers.6 official n=272629760 bytes=89740718 gaps=7011200 shared=27590
+model.layers.6 ours n=272629760 bytes=89740718 gaps=7011200 shared=27590
+model.layers.7 official n=272629760 bytes=89407131 gaps=6984960 shared=27588
+model.layers.7 ours n=272629760 bytes=89407131 gaps=6984960 shared=27588
+model.layers.8 official n=272629760 bytes=89549939 gaps=6996160 shared=27546
+model.layers.8 ours n=272629760 bytes=89549939 gaps=6996160 shared=27546
+model.layers.9 official n=272629760 bytes=89602102 gaps=7000320 shared=27568
+model.layers.9 ours n=272629760 bytes=89602102 gaps=7000320 shared=27568
+model.layers.10 official n=272629760 bytes=89673207 gaps=7005760 shared=27546
+model.layers.10 ours n=272629760 bytes=89673207 gaps=7005760 shared=27546
+model.layers.11 official n=272629760 bytes=89746343 gaps=7011520 shared=27576
+model.layers.11 ours n=272629760 bytes=89746343 gaps=7011520 shared=27576
+model.layers.12 official n=272629760 bytes=89705881 gaps=7008320 shared=27552
+model.layers.12 ours n=272629760 bytes=89705881 gaps=7008320 shared=27552
+model.layers.13 official n=272629760 bytes=89769528 gaps=7013440 shared=27596
+model.layers.13 ours n=272629760 bytes=89769528 gaps=7013440 shared=27596
+model.layers.14 official n=272629760 bytes=89805140 gaps=7016320 shared=27552
+model.layers.14 ours n=272629760 bytes=89805140 gaps=7016320 shared=27552
+model.layers.15 official n=272629760 bytes=89736007 gaps=7010880 shared=27574
+model.layers.15 ours n=272629760 bytes=89736007 gaps=7010880 shared=27574
+model.layers.16 official n=272629760 bytes=89669261 gaps=7005440 shared=27542
+model.layers.16 ours n=272629760 bytes=89669261 gaps=7005440 shared=27542
+model.layers.17 official n=272629760 bytes=89650004 gaps=7004160 shared=27544
+model.layers.17 ours n=272629760 bytes=89650004 gaps=7004160 shared=27544
+model.layers.18 official n=272629760 bytes=89649855 gaps=7004160 shared=27564
+model.layers.18 ours n=272629760 bytes=89649855 gaps=7004160 shared=27564
+model.layers.19 official n=272629760 bytes=89469390 gaps=6990080 shared=27576
+model.layers.19 ours n=272629760 bytes=89469390 gaps=6990080 shared=27576
+model.layers.20 official n=272629760 bytes=89234923 gaps=6971520 shared=27614
+model.layers.20 ours n=272629760 bytes=89234923 gaps=6971520 shared=27614
+model.layers.21 official n=272629760 bytes=89127491 gaps=6963200 shared=27632
+Traceback (most recent call last):
+  File "/root/df11-new-decoders/dfloat11_fix/find_faulting_module.py", line 60, in <module>
+    main()
+  File "/root/df11-new-decoders/dfloat11_fix/find_faulting_module.py", line 54, in main
+    torch.cuda.synchronize()
+  File "/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py", line 1083, in synchronize
+    return torch._C._cuda_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Exception ignored in: 'cupy.cuda.function.Module.__dealloc__'
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Error in sys.excepthook:
+
+Original exception was:
+[08:57:35] nemo12b: faulting module, room after gaps, no pad (df11-new-decoders d2d1c0b)
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+Total model size: 16.5926 GB
+generation with our decoder: ok
+model.embed_tokens official n=671088640 bytes=224002813 gaps=17500480 room_after_gaps=1373888 padded=False
+model.embed_tokens ours n=671088640 bytes=224002813 gaps=17500480 room_after_gaps=1373888 padded=False
+model.layers.0 official n=272629760 bytes=95675043 gaps=7474880 room_after_gaps=4976960 padded=False
+model.layers.0 ours n=272629760 bytes=95675043 gaps=7474880 room_after_gaps=4976960 padded=False
+model.layers.1 official n=272629760 bytes=89810545 gaps=7016640 room_after_gaps=13954880 padded=False
+model.layers.1 ours n=272629760 bytes=89810545 gaps=7016640 room_after_gaps=13954880 padded=False
+model.layers.2 official n=272629760 bytes=89699673 gaps=7008000 room_after_gaps=6946560 padded=False
+model.layers.2 ours n=272629760 bytes=89699673 gaps=7008000 room_after_gaps=6946560 padded=False
+model.layers.3 official n=272629760 bytes=89659625 gaps=7004800 room_after_gaps=13966720 padded=False
+model.layers.3 ours n=272629760 bytes=89659625 gaps=7004800 room_after_gaps=13966720 padded=False
+model.layers.4 official n=272629760 bytes=89631476 gaps=7002560 room_after_gaps=6963776 padded=False
+model.layers.4 ours n=272629760 bytes=89631476 gaps=7002560 room_after_gaps=6963776 padded=False
+model.layers.5 official n=272629760 bytes=89674447 gaps=7006080 room_after_gaps=13965440 padded=False
+model.layers.5 ours n=272629760 bytes=89674447 gaps=7006080 room_after_gaps=13965440 padded=False
+model.layers.6 official n=272629760 bytes=89740718 gaps=7011200 room_after_gaps=6954112 padded=False
+model.layers.6 ours n=272629760 bytes=89740718 gaps=7011200 room_after_gaps=6954112 padded=False
+model.layers.7 official n=272629760 bytes=89407131 gaps=6984960 room_after_gaps=13986560 padded=False
+model.layers.7 ours n=272629760 bytes=89407131 gaps=6984960 room_after_gaps=13986560 padded=False
+model.layers.8 official n=272629760 bytes=89549939 gaps=6996160 room_after_gaps=6990144 padded=False
+model.layers.8 ours n=272629760 bytes=89549939 gaps=6996160 room_after_gaps=6990144 padded=False
+model.layers.9 official n=272629760 bytes=89602102 gaps=7000320 room_after_gaps=13971200 padded=False
+model.layers.9 ours n=272629760 bytes=89602102 gaps=7000320 room_after_gaps=13971200 padded=False
+model.layers.10 official n=272629760 bytes=89673207 gaps=7005760 room_after_gaps=6965184 padded=False
+model.layers.10 ours n=272629760 bytes=89673207 gaps=7005760 room_after_gaps=6965184 padded=False
+model.layers.11 official n=272629760 bytes=89746343 gaps=7011520 room_after_gaps=13960000 padded=False
+model.layers.11 ours n=272629760 bytes=89746343 gaps=7011520 room_after_gaps=13960000 padded=False
+model.layers.12 official n=272629760 bytes=89705881 gaps=7008320 room_after_gaps=6951360 padded=False
+model.layers.12 ours n=272629760 bytes=89705881 gaps=7008320 room_after_gaps=6951360 padded=False
+model.layers.13 official n=272629760 bytes=89769528 gaps=7013440 room_after_gaps=13958080 padded=False
+model.layers.13 ours n=272629760 bytes=89769528 gaps=7013440 room_after_gaps=13958080 padded=False
+model.layers.14 official n=272629760 bytes=89805140 gaps=7016320 room_after_gaps=6941312 padded=False
+model.layers.14 ours n=272629760 bytes=89805140 gaps=7016320 room_after_gaps=6941312 padded=False
+model.layers.15 official n=272629760 bytes=89736007 gaps=7010880 room_after_gaps=13960640 padded=False
+model.layers.15 ours n=272629760 bytes=89736007 gaps=7010880 room_after_gaps=13960640 padded=False
+model.layers.16 official n=272629760 bytes=89669261 gaps=7005440 room_after_gaps=6954752 padded=False
+model.layers.16 ours n=272629760 bytes=89669261 gaps=7005440 room_after_gaps=6954752 padded=False
+model.layers.17 official n=272629760 bytes=89650004 gaps=7004160 room_after_gaps=13967360 padded=False
+model.layers.17 ours n=272629760 bytes=89650004 gaps=7004160 room_after_gaps=13967360 padded=False
+model.layers.18 official n=272629760 bytes=89649855 gaps=7004160 room_after_gaps=6963200 padded=False
+model.layers.18 ours n=272629760 bytes=89649855 gaps=7004160 room_after_gaps=6963200 padded=False
+model.layers.19 official n=272629760 bytes=89469390 gaps=6990080 room_after_gaps=13981440 padded=False
+model.layers.19 ours n=272629760 bytes=89469390 gaps=6990080 room_after_gaps=13981440 padded=False
+model.layers.20 official n=272629760 bytes=89234923 gaps=6971520 room_after_gaps=18304 padded=False
+model.layers.20 ours n=272629760 bytes=89234923 gaps=6971520 room_after_gaps=18304 padded=False
+model.layers.21 official n=272629760 bytes=89127491 gaps=6963200 room_after_gaps=0 padded=False
+Traceback (most recent call last):
+  File "/root/df11-new-decoders/dfloat11_fix/find_faulting_module.py", line 73, in <module>
+    main()
+  File "/root/df11-new-decoders/dfloat11_fix/find_faulting_module.py", line 67, in main
+    torch.cuda.synchronize()
+  File "/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py", line 1083, in synchronize
+    return torch._C._cuda_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Exception ignored in: 'cupy.cuda.function.Module.__dealloc__'
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Error in sys.excepthook:
+
+Original exception was:
+[08:57:50] nemo12b: faulting module, room after gaps, --pad (df11-new-decoders d2d1c0b)
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+Total model size: 16.5926 GB
+generation with our decoder: ok
+model.embed_tokens official n=671088640 bytes=224002813 gaps=17500480 room_after_gaps=1373888 padded=True
+model.embed_tokens ours n=671088640 bytes=224002813 gaps=17500480 room_after_gaps=1373888 padded=False
+model.layers.0 official n=272629760 bytes=95675043 gaps=7474880 room_after_gaps=4976960 padded=True
+model.layers.0 ours n=272629760 bytes=95675043 gaps=7474880 room_after_gaps=4976960 padded=False
+model.layers.1 official n=272629760 bytes=89810545 gaps=7016640 room_after_gaps=13954880 padded=True
+model.layers.1 ours n=272629760 bytes=89810545 gaps=7016640 room_after_gaps=13954880 padded=False
+model.layers.2 official n=272629760 bytes=89699673 gaps=7008000 room_after_gaps=6946560 padded=True
+model.layers.2 ours n=272629760 bytes=89699673 gaps=7008000 room_after_gaps=6946560 padded=False
+model.layers.3 official n=272629760 bytes=89659625 gaps=7004800 room_after_gaps=13966720 padded=True
+model.layers.3 ours n=272629760 bytes=89659625 gaps=7004800 room_after_gaps=13966720 padded=False
+model.layers.4 official n=272629760 bytes=89631476 gaps=7002560 room_after_gaps=6963776 padded=True
+model.layers.4 ours n=272629760 bytes=89631476 gaps=7002560 room_after_gaps=6963776 padded=False
+model.layers.5 official n=272629760 bytes=89674447 gaps=7006080 room_after_gaps=13965440 padded=True
+model.layers.5 ours n=272629760 bytes=89674447 gaps=7006080 room_after_gaps=13965440 padded=False
+model.layers.6 official n=272629760 bytes=89740718 gaps=7011200 room_after_gaps=6954112 padded=True
+model.layers.6 ours n=272629760 bytes=89740718 gaps=7011200 room_after_gaps=6954112 padded=False
+model.layers.7 official n=272629760 bytes=89407131 gaps=6984960 room_after_gaps=13986560 padded=True
+model.layers.7 ours n=272629760 bytes=89407131 gaps=6984960 room_after_gaps=13986560 padded=False
+model.layers.8 official n=272629760 bytes=89549939 gaps=6996160 room_after_gaps=6990144 padded=True
+model.layers.8 ours n=272629760 bytes=89549939 gaps=6996160 room_after_gaps=6990144 padded=False
+model.layers.9 official n=272629760 bytes=89602102 gaps=7000320 room_after_gaps=13971200 padded=True
+model.layers.9 ours n=272629760 bytes=89602102 gaps=7000320 room_after_gaps=13971200 padded=False
+model.layers.10 official n=272629760 bytes=89673207 gaps=7005760 room_after_gaps=6965184 padded=True
+model.layers.10 ours n=272629760 bytes=89673207 gaps=7005760 room_after_gaps=6965184 padded=False
+model.layers.11 official n=272629760 bytes=89746343 gaps=7011520 room_after_gaps=13960000 padded=True
+model.layers.11 ours n=272629760 bytes=89746343 gaps=7011520 room_after_gaps=13960000 padded=False
+model.layers.12 official n=272629760 bytes=89705881 gaps=7008320 room_after_gaps=6951360 padded=True
+model.layers.12 ours n=272629760 bytes=89705881 gaps=7008320 room_after_gaps=6951360 padded=False
+model.layers.13 official n=272629760 bytes=89769528 gaps=7013440 room_after_gaps=13958080 padded=True
+model.layers.13 ours n=272629760 bytes=89769528 gaps=7013440 room_after_gaps=13958080 padded=False
+model.layers.14 official n=272629760 bytes=89805140 gaps=7016320 room_after_gaps=6941312 padded=True
+model.layers.14 ours n=272629760 bytes=89805140 gaps=7016320 room_after_gaps=6941312 padded=False
+model.layers.15 official n=272629760 bytes=89736007 gaps=7010880 room_after_gaps=13960640 padded=True
+model.layers.15 ours n=272629760 bytes=89736007 gaps=7010880 room_after_gaps=13960640 padded=False
+model.layers.16 official n=272629760 bytes=89669261 gaps=7005440 room_after_gaps=6954752 padded=True
+model.layers.16 ours n=272629760 bytes=89669261 gaps=7005440 room_after_gaps=6954752 padded=False
+model.layers.17 official n=272629760 bytes=89650004 gaps=7004160 room_after_gaps=13967360 padded=True
+model.layers.17 ours n=272629760 bytes=89650004 gaps=7004160 room_after_gaps=13967360 padded=False
+model.layers.18 official n=272629760 bytes=89649855 gaps=7004160 room_after_gaps=6963200 padded=True
+model.layers.18 ours n=272629760 bytes=89649855 gaps=7004160 room_after_gaps=6963200 padded=False
+model.layers.19 official n=272629760 bytes=89469390 gaps=6990080 room_after_gaps=13981440 padded=True
+model.layers.19 ours n=272629760 bytes=89469390 gaps=6990080 room_after_gaps=13981440 padded=False
+model.layers.20 official n=272629760 bytes=89234923 gaps=6971520 room_after_gaps=18304 padded=True
+model.layers.20 ours n=272629760 bytes=89234923 gaps=6971520 room_after_gaps=18304 padded=False
+model.layers.21 official n=272629760 bytes=89127491 gaps=6963200 room_after_gaps=0 padded=True
+model.layers.21 ours n=272629760 bytes=89127491 gaps=6963200 room_after_gaps=0 padded=False
+model.layers.22 official n=272629760 bytes=89120907 gaps=6962880 room_after_gaps=832 padded=True
+model.layers.22 ours n=272629760 bytes=89120907 gaps=6962880 room_after_gaps=832 padded=False
+model.layers.23 official n=272629760 bytes=89114825 gaps=6962240 room_after_gaps=2496 padded=True
+model.layers.23 ours n=272629760 bytes=89114825 gaps=6962240 room_after_gaps=2496 padded=False
+model.layers.24 official n=272629760 bytes=88984729 gaps=6952000 room_after_gaps=1984 padded=True
+model.layers.24 ours n=272629760 bytes=88984729 gaps=6952000 room_after_gaps=1984 padded=False
+model.layers.25 official n=272629760 bytes=88987484 gaps=6952320 room_after_gaps=2176 padded=True
+model.layers.25 ours n=272629760 bytes=88987484 gaps=6952320 room_after_gaps=2176 padded=False
+model.layers.26 official n=272629760 bytes=88881451 gaps=6944000 room_after_gaps=2304 padded=True
+model.layers.26 ours n=272629760 bytes=88881451 gaps=6944000 room_after_gaps=2304 padded=False
+model.layers.27 official n=272629760 bytes=88831803 gaps=6940160 room_after_gaps=1024 padded=True
+model.layers.27 ours n=272629760 bytes=88831803 gaps=6940160 room_after_gaps=1024 padded=False
+model.layers.28 official n=272629760 bytes=88987349 gaps=6952320 room_after_gaps=7028864 padded=True
+model.layers.28 ours n=272629760 bytes=88987349 gaps=6952320 room_after_gaps=7028864 padded=False
+model.layers.29 official n=272629760 bytes=88951595 gaps=6949440 room_after_gaps=1472 padded=True
+model.layers.29 ours n=272629760 bytes=88951595 gaps=6949440 room_after_gaps=1472 padded=False
+model.layers.30 official n=272629760 bytes=88894911 gaps=6944960 room_after_gaps=83776 padded=True
+model.layers.30 ours n=272629760 bytes=88894911 gaps=6944960 room_after_gaps=83776 padded=False
+model.layers.31 official n=272629760 bytes=88957729 gaps=6950080 room_after_gaps=14021440 padded=True
+model.layers.31 ours n=272629760 bytes=88957729 gaps=6950080 room_after_gaps=14021440 padded=False
+model.layers.32 official n=272629760 bytes=89005473 gaps=6953600 room_after_gaps=7067520 padded=True
+model.layers.32 ours n=272629760 bytes=89005473 gaps=6953600 room_after_gaps=7067520 padded=False
+model.layers.33 official n=272629760 bytes=88965146 gaps=6950720 room_after_gaps=116416 padded=True
+model.layers.33 ours n=272629760 bytes=88965146 gaps=6950720 room_after_gaps=116416 padded=False
+model.layers.34 official n=272629760 bytes=89274888 gaps=6974720 room_after_gaps=13996800 padded=True
+model.layers.34 ours n=272629760 bytes=89274888 gaps=6974720 room_after_gaps=13996800 padded=False
+model.layers.35 official n=272629760 bytes=89112050 gaps=6961920 room_after_gaps=7034624 padded=True
+model.layers.35 ours n=272629760 bytes=89112050 gaps=6961920 room_after_gaps=7034624 padded=False
+model.layers.36 official n=272629760 bytes=89206320 gaps=6969280 room_after_gaps=65088 padded=True
+model.layers.36 ours n=272629760 bytes=89206320 gaps=6969280 room_after_gaps=65088 padded=False
+model.layers.37 official n=272629760 bytes=89436574 gaps=6987520 room_after_gaps=13984000 padded=True
+model.layers.37 ours n=272629760 bytes=89436574 gaps=6987520 room_after_gaps=13984000 padded=False
+model.layers.38 official n=272629760 bytes=89726812 gaps=7009920 room_after_gaps=6973824 padded=True
+model.layers.38 ours n=272629760 bytes=89726812 gaps=7009920 room_after_gaps=6973824 padded=False
+model.layers.39 official n=272629760 bytes=89548010 gaps=6996160 room_after_gaps=13975360 padded=True
+model.layers.39 ours n=272629760 bytes=89548010 gaps=6996160 room_after_gaps=13975360 padded=False
+lm_head official n=671088640 bytes=220225345 gaps=17205120 room_after_gaps=1669248 padded=True
+lm_head ours n=671088640 bytes=220225345 gaps=17205120 room_after_gaps=1669248 padded=False
+all modules decoded without a fault
+[08:59:00] nemo12b: with the gaps padding fix (DFloat11 4ac4046): faulting-module sequence, no --pad
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+Total model size: 16.5926 GB
+generation with our decoder: ok
+model.embed_tokens official n=671088640 bytes=224002813 gaps=17500488 room_after_gaps=1373880 padded=False
+model.embed_tokens ours n=671088640 bytes=224002813 gaps=17500488 room_after_gaps=1373880 padded=False
+model.layers.0 official n=272629760 bytes=95675043 gaps=7474888 room_after_gaps=4976952 padded=False
+model.layers.0 ours n=272629760 bytes=95675043 gaps=7474888 room_after_gaps=4976952 padded=False
+model.layers.1 official n=272629760 bytes=89810545 gaps=7016648 room_after_gaps=13954872 padded=False
+model.layers.1 ours n=272629760 bytes=89810545 gaps=7016648 room_after_gaps=13954872 padded=False
+model.layers.2 official n=272629760 bytes=89699673 gaps=7008008 room_after_gaps=6946552 padded=False
+model.layers.2 ours n=272629760 bytes=89699673 gaps=7008008 room_after_gaps=6946552 padded=False
+model.layers.3 official n=272629760 bytes=89659625 gaps=7004808 room_after_gaps=13966712 padded=False
+model.layers.3 ours n=272629760 bytes=89659625 gaps=7004808 room_after_gaps=13966712 padded=False
+model.layers.4 official n=272629760 bytes=89631476 gaps=7002568 room_after_gaps=6963768 padded=False
+model.layers.4 ours n=272629760 bytes=89631476 gaps=7002568 room_after_gaps=6963768 padded=False
+model.layers.5 official n=272629760 bytes=89674447 gaps=7006088 room_after_gaps=13965432 padded=False
+model.layers.5 ours n=272629760 bytes=89674447 gaps=7006088 room_after_gaps=13965432 padded=False
+model.layers.6 official n=272629760 bytes=89740718 gaps=7011208 room_after_gaps=6954104 padded=False
+model.layers.6 ours n=272629760 bytes=89740718 gaps=7011208 room_after_gaps=6954104 padded=False
+model.layers.7 official n=272629760 bytes=89407131 gaps=6984968 room_after_gaps=13986552 padded=False
+model.layers.7 ours n=272629760 bytes=89407131 gaps=6984968 room_after_gaps=13986552 padded=False
+model.layers.8 official n=272629760 bytes=89549939 gaps=6996168 room_after_gaps=6990136 padded=False
+model.layers.8 ours n=272629760 bytes=89549939 gaps=6996168 room_after_gaps=6990136 padded=False
+model.layers.9 official n=272629760 bytes=89602102 gaps=7000328 room_after_gaps=13971192 padded=False
+model.layers.9 ours n=272629760 bytes=89602102 gaps=7000328 room_after_gaps=13971192 padded=False
+model.layers.10 official n=272629760 bytes=89673207 gaps=7005768 room_after_gaps=6965176 padded=False
+model.layers.10 ours n=272629760 bytes=89673207 gaps=7005768 room_after_gaps=6965176 padded=False
+model.layers.11 official n=272629760 bytes=89746343 gaps=7011528 room_after_gaps=13959992 padded=False
+model.layers.11 ours n=272629760 bytes=89746343 gaps=7011528 room_after_gaps=13959992 padded=False
+model.layers.12 official n=272629760 bytes=89705881 gaps=7008328 room_after_gaps=6951352 padded=False
+model.layers.12 ours n=272629760 bytes=89705881 gaps=7008328 room_after_gaps=6951352 padded=False
+model.layers.13 official n=272629760 bytes=89769528 gaps=7013448 room_after_gaps=13958072 padded=False
+model.layers.13 ours n=272629760 bytes=89769528 gaps=7013448 room_after_gaps=13958072 padded=False
+model.layers.14 official n=272629760 bytes=89805140 gaps=7016328 room_after_gaps=6941304 padded=False
+model.layers.14 ours n=272629760 bytes=89805140 gaps=7016328 room_after_gaps=6941304 padded=False
+model.layers.15 official n=272629760 bytes=89736007 gaps=7010888 room_after_gaps=13960632 padded=False
+model.layers.15 ours n=272629760 bytes=89736007 gaps=7010888 room_after_gaps=13960632 padded=False
+model.layers.16 official n=272629760 bytes=89669261 gaps=7005448 room_after_gaps=6954744 padded=False
+model.layers.16 ours n=272629760 bytes=89669261 gaps=7005448 room_after_gaps=6954744 padded=False
+model.layers.17 official n=272629760 bytes=89650004 gaps=7004168 room_after_gaps=13967352 padded=False
+model.layers.17 ours n=272629760 bytes=89650004 gaps=7004168 room_after_gaps=13967352 padded=False
+model.layers.18 official n=272629760 bytes=89649855 gaps=7004168 room_after_gaps=6962680 padded=False
+model.layers.18 ours n=272629760 bytes=89649855 gaps=7004168 room_after_gaps=6962680 padded=False
+model.layers.19 official n=272629760 bytes=89469390 gaps=6990088 room_after_gaps=13981432 padded=False
+model.layers.19 ours n=272629760 bytes=89469390 gaps=6990088 room_after_gaps=13981432 padded=False
+model.layers.20 official n=272629760 bytes=89234923 gaps=6971528 room_after_gaps=18296 padded=False
+model.layers.20 ours n=272629760 bytes=89234923 gaps=6971528 room_after_gaps=18296 padded=False
+model.layers.21 official n=272629760 bytes=89127491 gaps=6963208 room_after_gaps=504 padded=False
+model.layers.21 ours n=272629760 bytes=89127491 gaps=6963208 room_after_gaps=504 padded=False
+model.layers.22 official n=272629760 bytes=89120907 gaps=6962888 room_after_gaps=1848 padded=False
+model.layers.22 ours n=272629760 bytes=89120907 gaps=6962888 room_after_gaps=1848 padded=False
+model.layers.23 official n=272629760 bytes=89114825 gaps=6962248 room_after_gaps=7018936 padded=False
+model.layers.23 ours n=272629760 bytes=89114825 gaps=6962248 room_after_gaps=7018936 padded=False
+model.layers.24 official n=272629760 bytes=88984729 gaps=6952008 room_after_gaps=1976 padded=False
+model.layers.24 ours n=272629760 bytes=88984729 gaps=6952008 room_after_gaps=1976 padded=False
+model.layers.25 official n=272629760 bytes=88987484 gaps=6952328 room_after_gaps=2168 padded=False
+model.layers.25 ours n=272629760 bytes=88987484 gaps=6952328 room_after_gaps=2168 padded=False
+model.layers.26 official n=272629760 bytes=88881451 gaps=6944008 room_after_gaps=2296 padded=False
+model.layers.26 ours n=272629760 bytes=88881451 gaps=6944008 room_after_gaps=2296 padded=False
+model.layers.27 official n=272629760 bytes=88831803 gaps=6940168 room_after_gaps=1016 padded=False
+model.layers.27 ours n=272629760 bytes=88831803 gaps=6940168 room_after_gaps=1016 padded=False
+model.layers.28 official n=272629760 bytes=88987349 gaps=6952328 room_after_gaps=9848 padded=False
+model.layers.28 ours n=272629760 bytes=88987349 gaps=6952328 room_after_gaps=9848 padded=False
+model.layers.29 official n=272629760 bytes=88951595 gaps=6949448 room_after_gaps=1464 padded=False
+model.layers.29 ours n=272629760 bytes=88951595 gaps=6949448 room_after_gaps=1464 padded=False
+model.layers.30 official n=272629760 bytes=88894911 gaps=6944968 room_after_gaps=73528 padded=False
+model.layers.30 ours n=272629760 bytes=88894911 gaps=6944968 room_after_gaps=73528 padded=False
+model.layers.31 official n=272629760 bytes=88957729 gaps=6950088 room_after_gaps=14021432 padded=False
+model.layers.31 ours n=272629760 bytes=88957729 gaps=6950088 room_after_gaps=14021432 padded=False
+model.layers.32 official n=272629760 bytes=89005473 gaps=6953608 room_after_gaps=7067512 padded=False
+model.layers.32 ours n=272629760 bytes=89005473 gaps=6953608 room_after_gaps=7067512 padded=False
+model.layers.33 official n=272629760 bytes=88965146 gaps=6950728 room_after_gaps=116408 padded=False
+model.layers.33 ours n=272629760 bytes=88965146 gaps=6950728 room_after_gaps=116408 padded=False
+model.layers.34 official n=272629760 bytes=89274888 gaps=6974728 room_after_gaps=13996792 padded=False
+model.layers.34 ours n=272629760 bytes=89274888 gaps=6974728 room_after_gaps=13996792 padded=False
+model.layers.35 official n=272629760 bytes=89112050 gaps=6961928 room_after_gaps=7034616 padded=False
+model.layers.35 ours n=272629760 bytes=89112050 gaps=6961928 room_after_gaps=7034616 padded=False
+model.layers.36 official n=272629760 bytes=89206320 gaps=6969288 room_after_gaps=65080 padded=False
+model.layers.36 ours n=272629760 bytes=89206320 gaps=6969288 room_after_gaps=65080 padded=False
+model.layers.37 official n=272629760 bytes=89436574 gaps=6987528 room_after_gaps=13983992 padded=False
+model.layers.37 ours n=272629760 bytes=89436574 gaps=6987528 room_after_gaps=13983992 padded=False
+model.layers.38 official n=272629760 bytes=89726812 gaps=7009928 room_after_gaps=6973816 padded=False
+model.layers.38 ours n=272629760 bytes=89726812 gaps=7009928 room_after_gaps=6973816 padded=False
+model.layers.39 official n=272629760 bytes=89548010 gaps=6996168 room_after_gaps=13975352 padded=False
+model.layers.39 ours n=272629760 bytes=89548010 gaps=6996168 room_after_gaps=13975352 padded=False
+lm_head official n=671088640 bytes=220225345 gaps=17205128 room_after_gaps=1669240 padded=False
+lm_head ours n=671088640 bytes=220225345 gaps=17205128 room_after_gaps=1669240 padded=False
+all modules decoded without a fault
+[08:59:15] nemo12b: dfloat11 (fix + gaps padding) + our decoder, both kernels
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+official {"prefill_ms": 135.75729494914412, "ms_per_token": 95.33516518903647, "gpu_peak_GB": 18.1084032}
+Total model size: 16.5926 GB
+new {"prefill_ms": 134.77019197307527, "ms_per_token": 97.64050354257108, "gpu_peak_GB": 18.108374016, "weights": {"modules": 42, "identical": 42, "mutant_identical": 0}}
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "dfloat11": "0.5.0 (pinned)",
+  "python": "3.12.3"
+ },
+ "prompt_tokens": 512,
+ "new_tokens": 128,
+ "bits": 11,
+ "same_tokens": true,
+ "weights": {
+  "modules": 42,
+  "identical": 42,
+  "mutant_identical": 0
+ },
+ "official_ms_per_token": 95.33516518903647,
+ "new_ms_per_token": 97.64050354257108,
+ "official_over_new": 0.9763895282194086
+}

@@ -16,6 +16,27 @@ sign/mantissa bytes; only the index differs:
 On Qwen3-8B idx8 files are 0.66% smaller. We found no measurement of which
 decodes faster on the same data; this repo measures it.
 
+## Tested on (2026-09-28)
+
+Only these combinations were tested; each result below names its files.
+
+| what | models | GPUs |
+|---|---|---|
+| idx8 decode, bit for bit against the source | Qwen3-0.6B, 8B, 14B; DeepSeek-R1-Distill-Llama-8B; Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus | A100 SXM, H100 PCIe, L40S |
+| fused decode + matvec (kernel 2) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B | A100 SXM, A40, L40S |
+| runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first, not fused) | A100 SXM, A40, L40S |
+
+All with batch size 1, one GPU, torch 2.9.1 and transformers 5.17.0 (the versions the pod
+scripts pin; each session's `pip_freeze_*.txt` has the rest). What we expect beyond this, not tested: the decode is exact on any model
+df11pack compresses, since the format does not depend on the architecture, on NVIDIA
+GPUs of compute capability 8.0 or newer. The fused kernel and the runtime also need
+input widths that are multiples of 2,048 (not Mistral-Nemo or Phi-4) and the module
+names of Qwen3 and Llama (not Phi-4's fused `qkv_proj`). Speed depends on the GPU: the
+same idx8 decode is 2x DF11's speed on the A100 and 0.98x on the L40S. Measure on yours.
+
+Found a problem, or a number that does not match? Please tell us: `REPORTING.md` says
+what helps.
+
 ## Files
 
 - `units.py`: reads df11pack units, plus a CPU reference of the idx8 kernel;
@@ -45,6 +66,9 @@ decodes faster on the same data; this repo measures it.
   (`e2e.py` `measure_graph`, checked on the CPU by `test_e2e_loop.py`),
   `bench_parts.py` (decode without the write-out, cuBLAS matvec, copy bandwidth),
   `bench_fused.py` (the fused prototype); `pod/run_v4.sh` and `pod/run_v4_graph.sh`.
+- Result 10: `pod/run_families.sh` and `pod/run_families_fix.sh` (three more families),
+  `time_fused_phases.py` with `kernels.py` `fused_matvec2_probe_idx8_v4` (where the fused
+  kernel's time goes, without GPU counters), `make_prompt_text.py` (the prompt text).
 - `results/`: the measurements. `results/SESSION_OUTPUTS.md` is a transcription
   of terminal output that was printed on the pods but not saved as files.
 
@@ -394,6 +418,56 @@ End to end (`results/next/e2e_Qwen3-8B_A100-SXM4.json`, `e2e_Qwen3-30B-A3B_A100-
   compared with a BF16 graph run: the BF16 MoE step (grouped_mm) cannot be captured
   (Result 7), and transformers' faster BF16 expert path (`grouped_mm`, 60.3 ms/token on an A100
   SXM in Result 7, another session) is not graph-captured either.
+
+## Result 10: three more families, and where the fused kernel's time goes, L40S
+
+2026-09-28, NVIDIA L40S 48 GB (no A40 was available); session log
+`results/families/SESSION.md`, predictions and their check `results/families/PREDICTIONS.md`
+(4 right, 1 half, 5 wrong; the misses are kept there with their causes).
+
+Correctness (`results/families/bench_*_L40S_v4.json`, `fused_llama8b_L40S_k2.json`,
+`e2e_*_L40S.json`):
+
+- idx8 v4 decode: every unit bit for bit against the source, on DeepSeek-R1-Distill-Llama-8B,
+  Mistral-Nemo-Instruct-2407 and Phi-4-reasoning-plus.
+- Fused kernel 2 on the Llama model: within 2^-8, the same bits on every run, sign-flip
+  mutant caught, at least 99.98% of outputs equal to the float64 result rounded to BF16.
+  Not run on Mistral-Nemo or Phi-4: their input width (5,120) is not a multiple of 2,048.
+- Runtime end to end: Mistral-Nemo, idx8 decoded then cuBLAS, with CUDA graphs: all 128
+  tokens equal to BF16's graph run. Llama: every configuration, BF16's graph run against
+  eager BF16 included (same weights), first differs at token 6, so this prompt gives no
+  token evidence on that model; its weights are checked bit for bit above.
+
+Speed on this GPU:
+
+| DeepSeek-R1-Distill-Llama-8B, L40S | ms |
+|---|---|
+| cuBLAS BF16 matvec (all layers + LM head) | 21.62 |
+| fused kernel 2 | **17.91** (0.83x cuBLAS) |
+| BF16 generation, CUDA graph | 23.64 per token (16.3 GB) |
+| **idx8 fused, CUDA graph** | **20.88 per token** (13.7 GB) |
+
+On the L40S the fused runtime is faster than BF16 (0.88x its time per token) in 84% of its
+memory; on the A100 it took 1.92x (Result 9), on the A40 1.12x (Result 8). The idx8 v4
+decode alone is 0.98x DF11's speed here, against 2x on the A100.
+
+Where the fused kernel's time goes (`results/families/phases_llama8b_L40S.json`,
+`time_fused_phases.py`). Nsight Compute cannot read the GPU counters on RunPod, so a probe
+copy of the kernel switches phases off one at a time (it costs 3.5% more than the runtime
+kernel):
+
+| probe, Llama-8B, L40S | ms |
+|---|---|
+| every phase | 18.27 |
+| lookup tables loaded, nothing else | 2.96 |
+| no decode (constant exponents) | 12.85 |
+| no multiply (no reads of x or of the sign/mantissa bytes) | 8.61 |
+
+The multiply phase costs more than the decode (9.66 against 5.42 ms saved). It reads the
+sign-and-mantissa byte of every weight: 7.5 GB, about 8.7 ms at the L40S's 864 GB/s
+(specification; estimate). So on this GPU the fused kernel is close to the memory limit of
+the bytes it must read; the per-block table load, our first hypothesis, is about 16% of
+the time.
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
 

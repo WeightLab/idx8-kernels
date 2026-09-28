@@ -1,0 +1,73 @@
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "commit": "8c76d0ef63033e760380b82886871f3e01498065",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "cupy": "14.2.0",
+  "python": "3.12.3"
+ },
+ "source": "/root/w/src_llama8b",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 46.4193329680711,
+   "ms_per_token": 24.78172795253065,
+   "gpu_peak_GB": 16.197259776,
+   "weights_GB": 16.060522496,
+   "same_tokens": true,
+   "tokens_per_s": 40.35231126398845,
+   "slowdown_vs_bf16": 1.0
+  },
+  "bf16+graph": {
+   "prefill_ms": 47.56209813058376,
+   "ms_per_token": 23.64117363064484,
+   "graph": true,
+   "gpu_peak_GB": 16.316665856,
+   "same_tokens": false,
+   "first_divergence": 6,
+   "tokens_per_s": 42.299084454240095,
+   "slowdown_vs_bf16": 0.9539759969897764,
+   "slowdown_vs_bf16_graph": 1.0
+  },
+  "idx8+v4+pipelined+graph": {
+   "prefill_ms": 84.77342291735113,
+   "ms_per_token": 59.52464240258487,
+   "graph": true,
+   "gpu_peak_GB": 2.188808192,
+   "compressed_GB": 10.822977536,
+   "cached_units": 0,
+   "total_GB": 13.011785728,
+   "same_tokens": false,
+   "compared_with": "bf16+graph",
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": 6,
+   "tokens_per_s": 16.79976493158361,
+   "slowdown_vs_bf16": 2.4019568981067096,
+   "slowdown_vs_bf16_graph": 2.517837876095378
+  },
+  "idx8+v4+fused+graph": {
+   "prefill_ms": 82.63601502403617,
+   "ms_per_token": 20.88421590508908,
+   "graph": true,
+   "gpu_peak_GB": 2.863973376,
+   "compressed_GB": 10.822977536,
+   "cached_units": 0,
+   "total_GB": 13.686950912,
+   "same_tokens": false,
+   "compared_with": "bf16+graph",
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": 6,
+   "tokens_per_s": 47.88305218374607,
+   "slowdown_vs_bf16": 0.8427263807064928,
+   "slowdown_vs_bf16_graph": 0.8833832123299472
+  }
+ }
+}

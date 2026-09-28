@@ -1,0 +1,640 @@
+[08:09:10] start, idx8-decode 8c76d0ef63033e760380b82886871f3e01498065, df11-new-decoders 14ae637b4338972cc21ab0f8b6059862e82bfca8, DFloat11 fix 18c2c9d2aab9fb4888a727523459eb2137d824da; NVIDIA L40S, 46068 MiB, 595.91.07
+/root/mantissa_compression/data/wikitext2_test.txt: written, 1287656 bytes, checksum ok
+  wrote 35 -> /root/w/idx8_llama8b
+[08:10:39] llama8b: DF11 v2 decoder vs official kernel, bit for bit
+lm_head                  official   2.629 ms  2:11   2.707 (x0.97)  ok=True
+model.embed_tokens       official   2.630 ms  2:11   2.713 (x0.97)  ok=True
+model.layers.0           official   1.101 ms  2:11   1.149 (x0.96)  ok=True
+model.layers.1           official   1.100 ms  2:11   1.143 (x0.96)  ok=True
+model.layers.2           official   1.097 ms  2:11   1.134 (x0.97)  ok=True
+model.layers.3           official   1.094 ms  2:11   1.136 (x0.96)  ok=True
+model.layers.4           official   1.097 ms  2:11   1.135 (x0.97)  ok=True
+model.layers.5           official   1.095 ms  2:11   1.142 (x0.96)  ok=True
+model.layers.6           official   1.096 ms  2:11   1.135 (x0.97)  ok=True
+model.layers.7           official   1.098 ms  2:11   1.135 (x0.97)  ok=True
+model.layers.8           official   1.096 ms  2:11   1.133 (x0.97)  ok=True
+model.layers.9           official   1.097 ms  2:11   1.140 (x0.96)  ok=True
+model.layers.10          official   1.089 ms  2:11   1.135 (x0.96)  ok=True
+model.layers.11          official   1.097 ms  2:11   1.132 (x0.97)  ok=True
+model.layers.12          official   1.097 ms  2:11   1.138 (x0.96)  ok=True
+model.layers.13          official   1.098 ms  2:11   1.138 (x0.96)  ok=True
+model.layers.14          official   1.098 ms  2:11   1.136 (x0.97)  ok=True
+model.layers.15          official   1.096 ms  2:11   1.150 (x0.95)  ok=True
+model.layers.16          official   1.097 ms  2:11   1.134 (x0.97)  ok=True
+model.layers.17          official   1.097 ms  2:11   1.133 (x0.97)  ok=True
+model.layers.18          official   1.093 ms  2:11   1.136 (x0.96)  ok=True
+model.layers.19          official   1.094 ms  2:11   1.136 (x0.96)  ok=True
+model.layers.20          official   1.093 ms  2:11   1.135 (x0.96)  ok=True
+model.layers.21          official   1.095 ms  2:11   1.147 (x0.95)  ok=True
+model.layers.22          official   1.094 ms  2:11   1.136 (x0.96)  ok=True
+model.layers.23          official   1.101 ms  2:11   1.135 (x0.97)  ok=True
+model.layers.24          official   1.089 ms  2:11   1.134 (x0.96)  ok=True
+model.layers.25          official   1.094 ms  2:11   1.137 (x0.96)  ok=True
+model.layers.26          official   1.096 ms  2:11   1.140 (x0.96)  ok=True
+model.layers.27          official   1.095 ms  2:11   1.135 (x0.96)  ok=True
+model.layers.28          official   1.094 ms  2:11   1.134 (x0.96)  ok=True
+model.layers.29          official   1.091 ms  2:11   1.135 (x0.96)  ok=True
+model.layers.30          official   1.094 ms  2:11   1.132 (x0.97)  ok=True
+model.layers.31          official   1.092 ms  2:11   1.133 (x0.96)  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "units": 34,
+ "weights": 8029995008,
+ "all_bit_identical": true,
+ "total_ms": {
+  "official": 40.31121599674225,
+  "2:11": 41.80662399530411
+ },
+ "official_over": {
+  "2:11": 0.964230357401501
+ }
+}
+[08:13:35] llama8b: dfloat11 (fix) + our decoder, transformers 5.17
+Total model size: 10.8913 GB
+Allocated 525336576 bf16 on device cuda:0
+official {"prefill_ms": 89.73359689116478, "ms_per_token": 62.902229860073, "gpu_peak_GB": 12.08387328}
+Total model size: 10.8913 GB
+new {"prefill_ms": 88.7858949135989, "ms_per_token": 64.24773729215633, "gpu_peak_GB": 12.083867648, "weights": {"modules": 34, "identical": 34, "mutant_identical": 0}}
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "dfloat11": "0.5.0 (pinned)",
+  "python": "3.12.3"
+ },
+ "prompt_tokens": 512,
+ "new_tokens": 128,
+ "bits": 11,
+ "same_tokens": true,
+ "weights": {
+  "modules": 34,
+  "identical": 34,
+  "mutant_identical": 0
+ },
+ "official_ms_per_token": 62.902229860073,
+ "new_ms_per_token": 64.24773729215633,
+ "official_over_new": 0.9790575125476427
+}
+[08:14:36] llama8b: idx8 decode vs DF11, bit for bit
+lm_head                      n=525,336,576  df11   2.616 ms  idx8   5.004 ms  x 0.52  ok=True
+model.embed_tokens           n=525,336,576  df11   2.624 ms  idx8   5.096 ms  x 0.51  ok=True
+model.layers.0               n=218,103,808  df11   1.104 ms  idx8   2.107 ms  x 0.52  ok=True
+model.layers.1               n=218,103,808  df11   1.096 ms  idx8   2.040 ms  x 0.54  ok=True
+model.layers.2               n=218,103,808  df11   1.095 ms  idx8   2.048 ms  x 0.53  ok=True
+model.layers.3               n=218,103,808  df11   1.096 ms  idx8   2.061 ms  x 0.53  ok=True
+model.layers.4               n=218,103,808  df11   1.096 ms  idx8   2.087 ms  x 0.53  ok=True
+model.layers.5               n=218,103,808  df11   1.101 ms  idx8   2.047 ms  x 0.54  ok=True
+model.layers.6               n=218,103,808  df11   1.094 ms  idx8   2.114 ms  x 0.52  ok=True
+model.layers.7               n=218,103,808  df11   1.096 ms  idx8   2.058 ms  x 0.53  ok=True
+model.layers.8               n=218,103,808  df11   1.096 ms  idx8   2.059 ms  x 0.53  ok=True
+model.layers.9               n=218,103,808  df11   1.094 ms  idx8   2.091 ms  x 0.52  ok=True
+model.layers.10              n=218,103,808  df11   1.095 ms  idx8   2.110 ms  x 0.52  ok=True
+model.layers.11              n=218,103,808  df11   1.093 ms  idx8   2.091 ms  x 0.52  ok=True
+model.layers.12              n=218,103,808  df11   1.095 ms  idx8   2.137 ms  x 0.51  ok=True
+model.layers.13              n=218,103,808  df11   1.095 ms  idx8   2.092 ms  x 0.52  ok=True
+model.layers.14              n=218,103,808  df11   1.094 ms  idx8   2.080 ms  x 0.53  ok=True
+model.layers.15              n=218,103,808  df11   1.096 ms  idx8   2.106 ms  x 0.52  ok=True
+model.layers.16              n=218,103,808  df11   1.095 ms  idx8   2.075 ms  x 0.53  ok=True
+model.layers.17              n=218,103,808  df11   1.096 ms  idx8   2.070 ms  x 0.53  ok=True
+model.layers.18              n=218,103,808  df11   1.095 ms  idx8   2.059 ms  x 0.53  ok=True
+model.layers.19              n=218,103,808  df11   1.092 ms  idx8   2.080 ms  x 0.52  ok=True
+model.layers.20              n=218,103,808  df11   1.088 ms  idx8   2.079 ms  x 0.52  ok=True
+model.layers.21              n=218,103,808  df11   1.094 ms  idx8   2.088 ms  x 0.52  ok=True
+model.layers.22              n=218,103,808  df11   1.093 ms  idx8   2.082 ms  x 0.53  ok=True
+model.layers.23              n=218,103,808  df11   1.090 ms  idx8   2.098 ms  x 0.52  ok=True
+model.layers.24              n=218,103,808  df11   1.093 ms  idx8   2.076 ms  x 0.53  ok=True
+model.layers.25              n=218,103,808  df11   1.095 ms  idx8   2.078 ms  x 0.53  ok=True
+model.layers.26              n=218,103,808  df11   1.094 ms  idx8   2.103 ms  x 0.52  ok=True
+model.layers.27              n=218,103,808  df11   1.089 ms  idx8   2.080 ms  x 0.52  ok=True
+model.layers.28              n=218,103,808  df11   1.099 ms  idx8   2.074 ms  x 0.53  ok=True
+model.layers.29              n=218,103,808  df11   1.093 ms  idx8   2.058 ms  x 0.53  ok=True
+model.layers.30              n=218,103,808  df11   1.093 ms  idx8   2.088 ms  x 0.52  ok=True
+model.layers.31              n=218,103,808  df11   1.092 ms  idx8   2.061 ms  x 0.53  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-28",
+ "idx8_kernel_version": 1,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": null,
+ "units": 34,
+ "weights": 8029995008,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 40.26830369234085,
+  "idx8": 76.67521572113037
+ },
+ "speedup_idx8_over_df11": 0.5251801812830583,
+ "GBps_out": {
+  "df11": 398.8245975967112,
+  "idx8": 209.45477446598358
+ }
+}
+[08:17:39] llama8b: fused kernel 2
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 1.128 ms  cuBLAS 1.473 ms  v4 decode 2.673 ms  err 2.69e-03 (cuBLAS 2.69e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998830556869507, 'frac_equal_to_cublas': 0.9998440742492676, 'frac_cublas_equal_to_rounded_ref': 0.9998830556869507}
+model.layers.0           fused 0.526 ms  cuBLAS 0.630 ms  v4 decode 1.122 ms  err 1.55e-03 (cuBLAS 1.55e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.9999070167541504, 'frac_cublas_equal_to_rounded_ref': 0.9998605251312256}
+model.layers.1           fused 0.524 ms  cuBLAS 0.629 ms  v4 decode 1.110 ms  err 2.12e-03 (cuBLAS 2.12e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.9997442364692688, 'frac_cublas_equal_to_rounded_ref': 0.9997442364692688}
+model.layers.2           fused 0.528 ms  cuBLAS 0.629 ms  v4 decode 1.112 ms  err 3.17e-03 (cuBLAS 3.17e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.9999070167541504, 'frac_cublas_equal_to_rounded_ref': 0.9999302625656128}
+model.layers.3           fused 0.532 ms  cuBLAS 0.630 ms  v4 decode 1.113 ms  err 2.08e-03 (cuBLAS 2.08e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.9997442364692688, 'frac_cublas_equal_to_rounded_ref': 0.9998372793197632}
+model.layers.4           fused 0.525 ms  cuBLAS 0.629 ms  v4 decode 1.121 ms  err 2.33e-03 (cuBLAS 2.33e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.9999302625656128, 'frac_cublas_equal_to_rounded_ref': 0.999883770942688}
+model.layers.5           fused 0.520 ms  cuBLAS 0.630 ms  v4 decode 1.120 ms  err 3.12e-03 (cuBLAS 3.12e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.9998372793197632, 'frac_cublas_equal_to_rounded_ref': 0.9998140335083008}
+model.layers.6           fused 0.527 ms  cuBLAS 0.632 ms  v4 decode 1.115 ms  err 1.97e-03 (cuBLAS 1.97e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.9996744990348816, 'frac_cublas_equal_to_rounded_ref': 0.9997907280921936}
+model.layers.7           fused 0.526 ms  cuBLAS 0.629 ms  v4 decode 1.112 ms  err 2.19e-03 (cuBLAS 2.19e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.9997907280921936, 'frac_cublas_equal_to_rounded_ref': 0.9999070167541504}
+model.layers.8           fused 0.527 ms  cuBLAS 0.629 ms  v4 decode 1.112 ms  err 2.05e-03 (cuBLAS 2.05e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.9998605251312256, 'frac_cublas_equal_to_rounded_ref': 0.9998140335083008}
+model.layers.9           fused 0.527 ms  cuBLAS 0.629 ms  v4 decode 1.114 ms  err 2.41e-03 (cuBLAS 2.41e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.9998372793197632, 'frac_cublas_equal_to_rounded_ref': 0.999883770942688}
+model.layers.10          fused 0.529 ms  cuBLAS 0.629 ms  v4 decode 1.111 ms  err 2.17e-03 (cuBLAS 2.17e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.9998605251312256, 'frac_cublas_equal_to_rounded_ref': 0.999883770942688}
+model.layers.11          fused 0.527 ms  cuBLAS 0.629 ms  v4 decode 1.114 ms  err 1.85e-03 (cuBLAS 1.85e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.9998605251312256, 'frac_cublas_equal_to_rounded_ref': 0.9998372793197632}
+model.layers.12          fused 0.531 ms  cuBLAS 0.629 ms  v4 decode 1.123 ms  err 1.93e-03 (cuBLAS 1.93e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.9998605251312256, 'frac_cublas_equal_to_rounded_ref': 0.9998605251312256}
+model.layers.13          fused 0.526 ms  cuBLAS 0.629 ms  v4 decode 1.115 ms  err 1.95e-03 (cuBLAS 1.95e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.9997907280921936, 'frac_cublas_equal_to_rounded_ref': 0.9998140335083008}
+model.layers.14          fused 0.523 ms  cuBLAS 0.631 ms  v4 decode 1.112 ms  err 3.23e-03 (cuBLAS 3.23e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.999883770942688, 'frac_cublas_equal_to_rounded_ref': 0.9999070167541504}
+model.layers.15          fused 0.524 ms  cuBLAS 0.629 ms  v4 decode 1.114 ms  err 2.19e-03 (cuBLAS 2.19e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.9998140335083008, 'frac_cublas_equal_to_rounded_ref': 0.9998140335083008}
+model.layers.16          fused 0.526 ms  cuBLAS 0.630 ms  v4 decode 1.126 ms  err 2.20e-03 (cuBLAS 2.20e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.9997907280921936, 'frac_cublas_equal_to_rounded_ref': 0.9998140335083008}
+model.layers.17          fused 0.523 ms  cuBLAS 0.630 ms  v4 decode 1.114 ms  err 2.30e-03 (cuBLAS 2.30e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.9997907280921936, 'frac_cublas_equal_to_rounded_ref': 0.9998605251312256}
+model.layers.18          fused 0.522 ms  cuBLAS 0.629 ms  v4 decode 1.115 ms  err 2.04e-03 (cuBLAS 2.04e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.999883770942688, 'frac_cublas_equal_to_rounded_ref': 0.9999302625656128}
+model.layers.19          fused 0.527 ms  cuBLAS 0.630 ms  v4 decode 1.119 ms  err 2.53e-03 (cuBLAS 2.53e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.9999070167541504, 'frac_cublas_equal_to_rounded_ref': 0.9998605251312256}
+model.layers.20          fused 0.529 ms  cuBLAS 0.630 ms  v4 decode 1.114 ms  err 2.55e-03 (cuBLAS 2.55e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.9998140335083008, 'frac_cublas_equal_to_rounded_ref': 0.999883770942688}
+model.layers.21          fused 0.519 ms  cuBLAS 0.629 ms  v4 decode 1.114 ms  err 1.57e-03 (cuBLAS 1.57e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.9997442364692688, 'frac_cublas_equal_to_rounded_ref': 0.9998372793197632}
+model.layers.22          fused 0.525 ms  cuBLAS 0.631 ms  v4 decode 1.113 ms  err 2.51e-03 (cuBLAS 2.51e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.9998605251312256, 'frac_cublas_equal_to_rounded_ref': 0.9998605251312256}
+model.layers.23          fused 0.518 ms  cuBLAS 0.629 ms  v4 decode 1.114 ms  err 2.71e-03 (cuBLAS 2.71e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9997907280921936, 'frac_equal_to_cublas': 0.9998140335083008, 'frac_cublas_equal_to_rounded_ref': 0.9997907280921936}
+model.layers.24          fused 0.515 ms  cuBLAS 0.630 ms  v4 decode 1.114 ms  err 2.20e-03 (cuBLAS 2.20e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.9999302625656128, 'frac_cublas_equal_to_rounded_ref': 0.9999535083770752}
+model.layers.25          fused 0.516 ms  cuBLAS 0.629 ms  v4 decode 1.108 ms  err 1.98e-03 (cuBLAS 1.98e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.9997674822807312, 'frac_cublas_equal_to_rounded_ref': 0.9997907280921936}
+model.layers.26          fused 0.522 ms  cuBLAS 0.629 ms  v4 decode 1.114 ms  err 1.90e-03 (cuBLAS 1.90e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.9999070167541504, 'frac_cublas_equal_to_rounded_ref': 0.999883770942688}
+model.layers.27          fused 0.522 ms  cuBLAS 0.630 ms  v4 decode 1.113 ms  err 3.03e-03 (cuBLAS 3.03e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.999883770942688, 'frac_cublas_equal_to_rounded_ref': 0.9998140335083008}
+model.layers.28          fused 0.522 ms  cuBLAS 0.630 ms  v4 decode 1.117 ms  err 2.35e-03 (cuBLAS 2.35e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.9997907280921936, 'frac_cublas_equal_to_rounded_ref': 0.9997907280921936}
+model.layers.29          fused 0.532 ms  cuBLAS 0.629 ms  v4 decode 1.116 ms  err 2.40e-03 (cuBLAS 2.40e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.9999070167541504, 'frac_cublas_equal_to_rounded_ref': 0.999883770942688}
+model.layers.30          fused 0.516 ms  cuBLAS 0.629 ms  v4 decode 1.114 ms  err 2.45e-03 (cuBLAS 2.45e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998372793197632, 'frac_equal_to_cublas': 0.9998372793197632, 'frac_cublas_equal_to_rounded_ref': 0.9999070167541504}
+model.layers.31          fused 0.527 ms  cuBLAS 0.629 ms  v4 decode 1.117 ms  err 2.06e-03 (cuBLAS 2.06e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.9999070167541504, 'frac_cublas_equal_to_rounded_ref': 0.9999070167541504}
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "kernel": 2,
+ "threads": "per matrix",
+ "units": 33,
+ "weights": 7504658432,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 17.911087960004807,
+ "cublas_matvec_ms": 21.618463903665543,
+ "v4_decode_ms": 38.35243201255798,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9997907280921936,
+ "min_frac_equal_to_cublas": 0.9996744990348816,
+ "min_frac_cublas_equal_to_rounded_ref": 0.9997442364692688,
+ "fused_over_cublas": 0.8285088172692914,
+ "decode_plus_matvec_over_fused": 3.3482553404984468
+}
+[08:18:19] llama8b: fused kernel phases (probe)
+lm_head {'runtime': 1.119, 'probe_all': 1.163, 'probe_tables_only': 0.092, 'probe_no_decode': 0.766, 'probe_no_multiply': 0.571}
+model.layers.0 {'runtime': 1.637, 'probe_all': 1.696, 'probe_tables_only': 0.177, 'probe_no_decode': 1.142, 'probe_no_multiply': 0.829}
+model.layers.1 {'runtime': 2.156, 'probe_all': 2.233, 'probe_tables_only': 0.285, 'probe_no_decode': 1.524, 'probe_no_multiply': 1.08}
+model.layers.2 {'runtime': 2.674, 'probe_all': 2.77, 'probe_tables_only': 0.368, 'probe_no_decode': 1.901, 'probe_no_multiply': 1.337}
+model.layers.3 {'runtime': 3.197, 'probe_all': 3.309, 'probe_tables_only': 0.452, 'probe_no_decode': 2.281, 'probe_no_multiply': 1.589}
+model.layers.4 {'runtime': 3.719, 'probe_all': 3.845, 'probe_tables_only': 0.536, 'probe_no_decode': 2.665, 'probe_no_multiply': 1.848}
+model.layers.5 {'runtime': 4.233, 'probe_all': 4.38, 'probe_tables_only': 0.643, 'probe_no_decode': 3.039, 'probe_no_multiply': 2.094}
+model.layers.6 {'runtime': 4.756, 'probe_all': 4.919, 'probe_tables_only': 0.728, 'probe_no_decode': 3.419, 'probe_no_multiply': 2.347}
+model.layers.7 {'runtime': 5.273, 'probe_all': 5.457, 'probe_tables_only': 0.812, 'probe_no_decode': 3.793, 'probe_no_multiply': 2.598}
+model.layers.8 {'runtime': 5.8, 'probe_all': 5.997, 'probe_tables_only': 0.896, 'probe_no_decode': 4.182, 'probe_no_multiply': 2.854}
+model.layers.9 {'runtime': 6.321, 'probe_all': 6.539, 'probe_tables_only': 0.98, 'probe_no_decode': 4.561, 'probe_no_multiply': 3.108}
+model.layers.10 {'runtime': 6.84, 'probe_all': 7.074, 'probe_tables_only': 1.063, 'probe_no_decode': 4.939, 'probe_no_multiply': 3.36}
+model.layers.11 {'runtime': 7.361, 'probe_all': 7.613, 'probe_tables_only': 1.147, 'probe_no_decode': 5.317, 'probe_no_multiply': 3.612}
+model.layers.12 {'runtime': 7.885, 'probe_all': 8.156, 'probe_tables_only': 1.255, 'probe_no_decode': 5.696, 'probe_no_multiply': 3.868}
+model.layers.13 {'runtime': 8.402, 'probe_all': 8.69, 'probe_tables_only': 1.339, 'probe_no_decode': 6.071, 'probe_no_multiply': 4.128}
+model.layers.14 {'runtime': 8.916, 'probe_all': 9.225, 'probe_tables_only': 1.423, 'probe_no_decode': 6.447, 'probe_no_multiply': 4.377}
+model.layers.15 {'runtime': 9.436, 'probe_all': 9.763, 'probe_tables_only': 1.531, 'probe_no_decode': 6.822, 'probe_no_multiply': 4.631}
+model.layers.16 {'runtime': 9.955, 'probe_all': 10.297, 'probe_tables_only': 1.614, 'probe_no_decode': 7.197, 'probe_no_multiply': 4.883}
+model.layers.17 {'runtime': 10.47, 'probe_all': 10.828, 'probe_tables_only': 1.697, 'probe_no_decode': 7.574, 'probe_no_multiply': 5.133}
+model.layers.18 {'runtime': 10.988, 'probe_all': 11.364, 'probe_tables_only': 1.781, 'probe_no_decode': 7.959, 'probe_no_multiply': 5.38}
+model.layers.19 {'runtime': 11.502, 'probe_all': 11.894, 'probe_tables_only': 1.889, 'probe_no_decode': 8.333, 'probe_no_multiply': 5.629}
+model.layers.20 {'runtime': 12.018, 'probe_all': 12.433, 'probe_tables_only': 1.996, 'probe_no_decode': 8.708, 'probe_no_multiply': 5.881}
+model.layers.21 {'runtime': 12.532, 'probe_all': 12.965, 'probe_tables_only': 2.079, 'probe_no_decode': 9.084, 'probe_no_multiply': 6.129}
+model.layers.22 {'runtime': 13.046, 'probe_all': 13.495, 'probe_tables_only': 2.163, 'probe_no_decode': 9.459, 'probe_no_multiply': 6.378}
+model.layers.23 {'runtime': 13.556, 'probe_all': 14.021, 'probe_tables_only': 2.246, 'probe_no_decode': 9.832, 'probe_no_multiply': 6.621}
+model.layers.24 {'runtime': 14.059, 'probe_all': 14.543, 'probe_tables_only': 2.354, 'probe_no_decode': 10.211, 'probe_no_multiply': 6.867}
+model.layers.25 {'runtime': 14.57, 'probe_all': 15.07, 'probe_tables_only': 2.46, 'probe_no_decode': 10.588, 'probe_no_multiply': 7.11}
+model.layers.26 {'runtime': 15.084, 'probe_all': 15.599, 'probe_tables_only': 2.544, 'probe_no_decode': 10.965, 'probe_no_multiply': 7.357}
+model.layers.27 {'runtime': 15.596, 'probe_all': 16.13, 'probe_tables_only': 2.628, 'probe_no_decode': 11.343, 'probe_no_multiply': 7.603}
+model.layers.28 {'runtime': 16.11, 'probe_all': 16.664, 'probe_tables_only': 2.712, 'probe_no_decode': 11.719, 'probe_no_multiply': 7.851}
+model.layers.29 {'runtime': 16.627, 'probe_all': 17.203, 'probe_tables_only': 2.796, 'probe_no_decode': 12.098, 'probe_no_multiply': 8.111}
+model.layers.30 {'runtime': 17.138, 'probe_all': 17.734, 'probe_tables_only': 2.88, 'probe_no_decode': 12.472, 'probe_no_multiply': 8.357}
+model.layers.31 {'runtime': 17.658, 'probe_all': 18.271, 'probe_tables_only': 2.965, 'probe_no_decode': 12.847, 'probe_no_multiply': 8.612}
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "units": 33,
+ "cuda_blocks": 237216,
+ "total_ms": {
+  "runtime": 17.658304005861282,
+  "probe_all": 18.27142408490181,
+  "probe_tables_only": 2.9647519923746586,
+  "probe_no_decode": 12.847024023532867,
+  "probe_no_multiply": 8.611631989479065
+ },
+ "probe_over_runtime": 1.0347213457666724,
+ "median_block_cycles": 25537.0,
+ "phases": {
+  "tables": {
+   "median_cycles": 2430.0,
+   "median_share_of_block": 0.08858665251920442
+  },
+  "index + prefix": {
+   "median_cycles": 1502.0,
+   "median_share_of_block": 0.05188847596940546
+  },
+  "decode": {
+   "median_cycles": 8280.0,
+   "median_share_of_block": 0.32450481040471696
+  },
+  "multiply + reduce": {
+   "median_cycles": 12175.0,
+   "median_share_of_block": 0.4366304225753793
+  },
+  "write rows": {
+   "median_cycles": 1043.0,
+   "median_share_of_block": 0.03557733904375795
+  }
+ }
+}
+[08:18:31] llama8b: control
+bf16 {"prefill_ms": 46.4193329680711, "ms_per_token": 24.78172795253065, "gpu_peak_GB": 16.197259776, "weights_GB": 16.060522496, "same_tokens": true}
+[08:18:49] llama8b: end to end
+bf16 (reused) {"prefill_ms": 46.4193329680711, "ms_per_token": 24.78172795253065, "gpu_peak_GB": 16.197259776, "weights_GB": 16.060522496, "same_tokens": true}
+bf16+graph {"prefill_ms": 47.56209813058376, "ms_per_token": 23.64117363064484, "graph": true, "gpu_peak_GB": 16.316665856, "same_tokens": false, "first_divergence": 6}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+pipelined+graph {"prefill_ms": 84.77342291735113, "ms_per_token": 59.52464240258487, "graph": true, "gpu_peak_GB": 2.188808192, "compressed_GB": 10.822977536, "cached_units": 0, "total_GB": 13.011785728, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 6}
+idx8+v4+fused+graph {"prefill_ms": 82.63601502403617, "ms_per_token": 20.88421590508908, "graph": true, "gpu_peak_GB": 2.863973376, "compressed_GB": 10.822977536, "cached_units": 0, "total_GB": 13.686950912, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 6}
+{
+ "bf16 (control)": {
+  "ms_per_token": 24.78,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 23.64,
+  "x": 0.95,
+  "same": false
+ },
+ "idx8+v4+pipelined+graph": {
+  "ms_per_token": 59.52,
+  "x": 2.4,
+  "same": false
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 20.88,
+  "x": 0.84,
+  "same": false
+ }
+}
+  wrote 43 -> /root/w/idx8_nemo12b
+[08:22:30] nemo12b: DF11 v2 decoder vs official kernel, bit for bit
+lm_head                  official   3.355 ms  2:11   3.448 (x0.97)  ok=True
+model.embed_tokens       official   3.359 ms  2:11   3.462 (x0.97)  ok=True
+model.layers.0           official   1.384 ms  2:11   1.423 (x0.97)  ok=True
+model.layers.1           official   1.363 ms  2:11   1.413 (x0.96)  ok=True
+model.layers.2           official   1.369 ms  2:11   1.423 (x0.96)  ok=True
+model.layers.3           official   1.361 ms  2:11   1.423 (x0.96)  ok=True
+model.layers.4           official   1.370 ms  2:11   1.409 (x0.97)  ok=True
+model.layers.5           official   1.370 ms  2:11   1.423 (x0.96)  ok=True
+model.layers.6           official   1.369 ms  2:11   1.414 (x0.97)  ok=True
+model.layers.7           official   1.368 ms  2:11   1.412 (x0.97)  ok=True
+model.layers.8           official   1.370 ms  2:11   1.427 (x0.96)  ok=True
+model.layers.9           official   1.368 ms  2:11   1.423 (x0.96)  ok=True
+model.layers.10          official   1.375 ms  2:11   1.415 (x0.97)  ok=True
+model.layers.11          official   1.376 ms  2:11   1.413 (x0.97)  ok=True
+model.layers.12          official   1.369 ms  2:11   1.415 (x0.97)  ok=True
+model.layers.13          official   1.375 ms  2:11   1.425 (x0.96)  ok=True
+model.layers.14          official   1.372 ms  2:11   1.419 (x0.97)  ok=True
+model.layers.15          official   1.366 ms  2:11   1.426 (x0.96)  ok=True
+model.layers.16          official   1.367 ms  2:11   1.414 (x0.97)  ok=True
+model.layers.17          official   1.371 ms  2:11   1.423 (x0.96)  ok=True
+model.layers.18          official   1.364 ms  2:11   1.418 (x0.96)  ok=True
+model.layers.19          official   1.365 ms  2:11   1.416 (x0.96)  ok=True
+model.layers.20          official   1.368 ms  2:11   1.430 (x0.96)  ok=True
+model.layers.21          official   1.369 ms  2:11   1.426 (x0.96)  ok=True
+model.layers.22          official   1.367 ms  2:11   1.430 (x0.96)  ok=True
+model.layers.23          official   1.369 ms  2:11   1.413 (x0.97)  ok=True
+model.layers.24          official   1.371 ms  2:11   1.418 (x0.97)  ok=True
+model.layers.25          official   1.367 ms  2:11   1.414 (x0.97)  ok=True
+model.layers.26          official   1.373 ms  2:11   1.419 (x0.97)  ok=True
+model.layers.27          official   1.368 ms  2:11   1.415 (x0.97)  ok=True
+model.layers.28          official   1.376 ms  2:11   1.423 (x0.97)  ok=True
+model.layers.29          official   1.372 ms  2:11   1.414 (x0.97)  ok=True
+model.layers.30          official   1.378 ms  2:11   1.427 (x0.97)  ok=True
+model.layers.31          official   1.365 ms  2:11   1.416 (x0.96)  ok=True
+model.layers.32          official   1.363 ms  2:11   1.417 (x0.96)  ok=True
+model.layers.33          official   1.367 ms  2:11   1.439 (x0.95)  ok=True
+model.layers.34          official   1.372 ms  2:11   1.415 (x0.97)  ok=True
+model.layers.35          official   1.367 ms  2:11   1.413 (x0.97)  ok=True
+model.layers.36          official   1.368 ms  2:11   1.408 (x0.97)  ok=True
+model.layers.37          official   1.362 ms  2:11   1.423 (x0.96)  ok=True
+model.layers.38          official   1.372 ms  2:11   1.425 (x0.96)  ok=True
+model.layers.39          official   1.372 ms  2:11   1.413 (x0.97)  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "units": 42,
+ "weights": 12247367680,
+ "all_bit_identical": true,
+ "total_ms": {
+  "official": 61.48790401220322,
+  "2:11": 63.68379205465317
+ },
+ "official_over": {
+  "2:11": 0.9655188868061524
+ }
+}
+[08:23:35] nemo12b: dfloat11 (fix) + our decoder, transformers 5.17
+Total model size: 16.5926 GB
+Allocated 671088640 bf16 on device cuda:0
+official {"prefill_ms": 135.83461404778063, "ms_per_token": 95.2979189904744, "gpu_peak_GB": 18.1084032}
+Total model size: 16.5926 GB
+Traceback (most recent call last):
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 114, in <module>
+    main()
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 90, in main
+    r["weights"] = check_weights(model, a.bits)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 56, in check_weights
+    same = sum(torch.equal(decode(official, m), decode(new, m)) for m in mods)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 56, in <genexpr>
+    same = sum(torch.equal(decode(official, m), decode(new, m)) for m in mods)
+                           ^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-new-decoders/e2e_dfloat11.py", line 54, in decode
+    torch.cuda.synchronize()
+  File "/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py", line 1083, in synchronize
+    return torch._C._cuda_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Exception ignored in: 'cupy.cuda.function.Module.__dealloc__'
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: CUDA_ERROR_ILLEGAL_ADDRESS: an illegal memory access was encountered
+Error in sys.excepthook:
+
+Original exception was:
+[08:25:03] nemo12b: idx8 decode vs DF11, bit for bit
+lm_head                      n=671,088,640  df11   3.349 ms  idx8   6.474 ms  x 0.52  ok=True
+model.embed_tokens           n=671,088,640  df11   3.357 ms  idx8   6.545 ms  x 0.51  ok=True
+model.layers.0               n=272,629,760  df11   1.376 ms  idx8   2.694 ms  x 0.51  ok=True
+model.layers.1               n=272,629,760  df11   1.368 ms  idx8   2.666 ms  x 0.51  ok=True
+model.layers.2               n=272,629,760  df11   1.369 ms  idx8   2.686 ms  x 0.51  ok=True
+model.layers.3               n=272,629,760  df11   1.368 ms  idx8   2.655 ms  x 0.52  ok=True
+model.layers.4               n=272,629,760  df11   1.367 ms  idx8   2.668 ms  x 0.51  ok=True
+model.layers.5               n=272,629,760  df11   1.369 ms  idx8   2.664 ms  x 0.51  ok=True
+model.layers.6               n=272,629,760  df11   1.367 ms  idx8   2.640 ms  x 0.52  ok=True
+model.layers.7               n=272,629,760  df11   1.367 ms  idx8   2.660 ms  x 0.51  ok=True
+model.layers.8               n=272,629,760  df11   1.366 ms  idx8   2.683 ms  x 0.51  ok=True
+model.layers.9               n=272,629,760  df11   1.368 ms  idx8   2.662 ms  x 0.51  ok=True
+model.layers.10              n=272,629,760  df11   1.367 ms  idx8   2.672 ms  x 0.51  ok=True
+model.layers.11              n=272,629,760  df11   1.365 ms  idx8   2.656 ms  x 0.51  ok=True
+model.layers.12              n=272,629,760  df11   1.368 ms  idx8   2.632 ms  x 0.52  ok=True
+model.layers.13              n=272,629,760  df11   1.368 ms  idx8   2.661 ms  x 0.51  ok=True
+model.layers.14              n=272,629,760  df11   1.371 ms  idx8   2.658 ms  x 0.52  ok=True
+model.layers.15              n=272,629,760  df11   1.368 ms  idx8   2.663 ms  x 0.51  ok=True
+model.layers.16              n=272,629,760  df11   1.369 ms  idx8   2.674 ms  x 0.51  ok=True
+model.layers.17              n=272,629,760  df11   1.367 ms  idx8   2.651 ms  x 0.52  ok=True
+model.layers.18              n=272,629,760  df11   1.366 ms  idx8   2.642 ms  x 0.52  ok=True
+model.layers.19              n=272,629,760  df11   1.369 ms  idx8   2.650 ms  x 0.52  ok=True
+model.layers.20              n=272,629,760  df11   1.366 ms  idx8   2.650 ms  x 0.52  ok=True
+model.layers.21              n=272,629,760  df11   1.365 ms  idx8   2.648 ms  x 0.52  ok=True
+model.layers.22              n=272,629,760  df11   1.367 ms  idx8   2.656 ms  x 0.51  ok=True
+model.layers.23              n=272,629,760  df11   1.365 ms  idx8   2.665 ms  x 0.51  ok=True
+model.layers.24              n=272,629,760  df11   1.367 ms  idx8   2.682 ms  x 0.51  ok=True
+model.layers.25              n=272,629,760  df11   1.367 ms  idx8   2.683 ms  x 0.51  ok=True
+model.layers.26              n=272,629,760  df11   1.366 ms  idx8   2.650 ms  x 0.52  ok=True
+model.layers.27              n=272,629,760  df11   1.364 ms  idx8   2.653 ms  x 0.51  ok=True
+model.layers.28              n=272,629,760  df11   1.365 ms  idx8   2.628 ms  x 0.52  ok=True
+model.layers.29              n=272,629,760  df11   1.367 ms  idx8   2.511 ms  x 0.54  ok=True
+model.layers.30              n=272,629,760  df11   1.366 ms  idx8   2.648 ms  x 0.52  ok=True
+model.layers.31              n=272,629,760  df11   1.360 ms  idx8   2.657 ms  x 0.51  ok=True
+model.layers.32              n=272,629,760  df11   1.364 ms  idx8   2.656 ms  x 0.51  ok=True
+model.layers.33              n=272,629,760  df11   1.365 ms  idx8   2.641 ms  x 0.52  ok=True
+model.layers.34              n=272,629,760  df11   1.367 ms  idx8   2.636 ms  x 0.52  ok=True
+model.layers.35              n=272,629,760  df11   1.369 ms  idx8   2.627 ms  x 0.52  ok=True
+model.layers.36              n=272,629,760  df11   1.367 ms  idx8   2.630 ms  x 0.52  ok=True
+model.layers.37              n=272,629,760  df11   1.366 ms  idx8   2.646 ms  x 0.52  ok=True
+model.layers.38              n=272,629,760  df11   1.367 ms  idx8   2.620 ms  x 0.52  ok=True
+model.layers.39              n=272,629,760  df11   1.371 ms  idx8   2.664 ms  x 0.51  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-28",
+ "idx8_kernel_version": 1,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": null,
+ "units": 42,
+ "weights": 12247367680,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 61.39220827817917,
+  "idx8": 119.10403192043304
+ },
+ "speedup_idx8_over_df11": 0.5154502940689025,
+ "GBps_out": {
+  "df11": 398.9876899200292,
+  "idx8": 205.65832209915118
+ }
+}
+[08:26:25] nemo12b: control
+bf16 {"prefill_ms": 76.39464503154159, "ms_per_token": 36.18943450356445, "gpu_peak_GB": 24.6532736, "weights_GB": 24.4955648, "same_tokens": true}
+[08:26:50] nemo12b: end to end
+bf16 (reused) {"prefill_ms": 76.39464503154159, "ms_per_token": 36.18943450356445, "gpu_peak_GB": 24.6532736, "weights_GB": 24.4955648, "same_tokens": true}
+bf16+graph {"prefill_ms": 76.20347291231155, "ms_per_token": 35.20028533846668, "graph": true, "gpu_peak_GB": 24.777926656, "same_tokens": true, "first_divergence": null}
+idx8+v4+pipelined+graph FAILED AssertionError(['layers.0.attention.wk.weight', 'layers.0.attention.wo.weight', 'layers.0.attention.wq.weight', 'layers.0.attention.wv.weight', 'layers.0.attention_norm.weight'])
+{
+ "bf16 (control)": {
+  "ms_per_token": 36.19,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 35.2,
+  "x": 0.97,
+  "same": true
+ },
+ "idx8+v4+pipelined+graph": {
+  "error": "AssertionError(['layers.0.attention.wk.weight', 'layers.0.attention.wo.weight', 'layers.0.attention.wq.weight', 'layers.0.attention.wv.weight', 'layers.0.attention_norm.weight'])"
+ }
+}
+  wrote 43 -> /root/w/idx8_phi4
+[08:29:45] phi4: DF11 v2 decoder vs official kernel, bit for bit
+lm_head                  official   2.569 ms  2:11   2.646 (x0.97)  ok=True
+model.embed_tokens       official   2.571 ms  2:11   2.651 (x0.97)  ok=True
+model.layers.0           official   1.705 ms  2:11   1.772 (x0.96)  ok=True
+model.layers.1           official   1.709 ms  2:11   1.760 (x0.97)  ok=True
+model.layers.2           official   1.709 ms  2:11   1.765 (x0.97)  ok=True
+model.layers.3           official   1.706 ms  2:11   1.764 (x0.97)  ok=True
+model.layers.4           official   1.706 ms  2:11   1.775 (x0.96)  ok=True
+model.layers.5           official   1.707 ms  2:11   1.762 (x0.97)  ok=True
+model.layers.6           official   1.706 ms  2:11   1.760 (x0.97)  ok=True
+model.layers.7           official   1.706 ms  2:11   1.763 (x0.97)  ok=True
+model.layers.8           official   1.695 ms  2:11   1.763 (x0.96)  ok=True
+model.layers.9           official   1.711 ms  2:11   1.768 (x0.97)  ok=True
+model.layers.10          official   1.712 ms  2:11   1.768 (x0.97)  ok=True
+model.layers.11          official   1.707 ms  2:11   1.765 (x0.97)  ok=True
+model.layers.12          official   1.706 ms  2:11   1.763 (x0.97)  ok=True
+model.layers.13          official   1.704 ms  2:11   1.759 (x0.97)  ok=True
+model.layers.14          official   1.706 ms  2:11   1.759 (x0.97)  ok=True
+model.layers.15          official   1.707 ms  2:11   1.772 (x0.96)  ok=True
+model.layers.16          official   1.708 ms  2:11   1.762 (x0.97)  ok=True
+model.layers.17          official   1.706 ms  2:11   1.763 (x0.97)  ok=True
+model.layers.18          official   1.702 ms  2:11   1.770 (x0.96)  ok=True
+model.layers.19          official   1.709 ms  2:11   1.758 (x0.97)  ok=True
+model.layers.20          official   1.702 ms  2:11   1.771 (x0.96)  ok=True
+model.layers.21          official   1.695 ms  2:11   1.775 (x0.95)  ok=True
+model.layers.22          official   1.703 ms  2:11   1.761 (x0.97)  ok=True
+model.layers.23          official   1.708 ms  2:11   1.772 (x0.96)  ok=True
+model.layers.24          official   1.708 ms  2:11   1.770 (x0.97)  ok=True
+model.layers.25          official   1.707 ms  2:11   1.769 (x0.96)  ok=True
+model.layers.26          official   1.712 ms  2:11   1.772 (x0.97)  ok=True
+model.layers.27          official   1.695 ms  2:11   1.761 (x0.96)  ok=True
+model.layers.28          official   1.706 ms  2:11   1.761 (x0.97)  ok=True
+model.layers.29          official   1.707 ms  2:11   1.772 (x0.96)  ok=True
+model.layers.30          official   1.705 ms  2:11   1.762 (x0.97)  ok=True
+model.layers.31          official   1.706 ms  2:11   1.775 (x0.96)  ok=True
+model.layers.32          official   1.708 ms  2:11   1.759 (x0.97)  ok=True
+model.layers.33          official   1.706 ms  2:11   1.758 (x0.97)  ok=True
+model.layers.34          official   1.693 ms  2:11   1.759 (x0.96)  ok=True
+model.layers.35          official   1.707 ms  2:11   1.764 (x0.97)  ok=True
+model.layers.36          official   1.711 ms  2:11   1.768 (x0.97)  ok=True
+model.layers.37          official   1.709 ms  2:11   1.766 (x0.97)  ok=True
+model.layers.38          official   1.705 ms  2:11   1.760 (x0.97)  ok=True
+model.layers.39          official   1.712 ms  2:11   1.771 (x0.97)  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "units": 42,
+ "weights": 14659092480,
+ "all_bit_identical": true,
+ "total_ms": {
+  "official": 73.37187206745148,
+  "2:11": 75.91526418924332
+ },
+ "official_over": {
+  "2:11": 0.9664969601442522
+ }
+}
+[08:31:06] phi4: dfloat11 (fix) + our decoder, transformers 5.17
+Total model size: 19.8308 GB
+Allocated 513802240 bf16 on device cuda:0
+official {"prefill_ms": 159.93842296302319, "ms_per_token": 114.09949915718258, "gpu_peak_GB": 21.145271808}
+Total model size: 19.8308 GB
+new {"prefill_ms": 158.7241468951106, "ms_per_token": 117.03091065443348, "gpu_peak_GB": 21.145271808, "weights": {"modules": 42, "identical": 42, "mutant_identical": 0}}
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "dfloat11": "0.5.0 (pinned)",
+  "python": "3.12.3"
+ },
+ "prompt_tokens": 512,
+ "new_tokens": 128,
+ "bits": 11,
+ "same_tokens": true,
+ "weights": {
+  "modules": 42,
+  "identical": 42,
+  "mutant_identical": 0
+ },
+ "official_ms_per_token": 114.09949915718258,
+ "new_ms_per_token": 117.03091065443348,
+ "official_over_new": 0.9749518184481473
+}
+[08:32:50] phi4: idx8 decode vs DF11, bit for bit
+lm_head                      n=513,802,240  df11   2.565 ms  idx8   5.005 ms  x 0.51  ok=True
+model.embed_tokens           n=513,802,240  df11   2.564 ms  idx8   5.054 ms  x 0.51  ok=True
+model.layers.0               n=340,787,200  df11   1.697 ms  idx8   3.393 ms  x 0.50  ok=True
+model.layers.1               n=340,787,200  df11   1.706 ms  idx8   3.367 ms  x 0.51  ok=True
+model.layers.2               n=340,787,200  df11   1.696 ms  idx8   3.189 ms  x 0.53  ok=True
+model.layers.3               n=340,787,200  df11   1.709 ms  idx8   3.360 ms  x 0.51  ok=True
+model.layers.4               n=340,787,200  df11   1.706 ms  idx8   3.378 ms  x 0.51  ok=True
+model.layers.5               n=340,787,200  df11   1.708 ms  idx8   3.362 ms  x 0.51  ok=True
+model.layers.6               n=340,787,200  df11   1.696 ms  idx8   3.366 ms  x 0.50  ok=True
+model.layers.7               n=340,787,200  df11   1.706 ms  idx8   3.335 ms  x 0.51  ok=True
+model.layers.8               n=340,787,200  df11   1.709 ms  idx8   3.356 ms  x 0.51  ok=True
+model.layers.9               n=340,787,200  df11   1.707 ms  idx8   3.370 ms  x 0.51  ok=True
+model.layers.10              n=340,787,200  df11   1.707 ms  idx8   3.344 ms  x 0.51  ok=True
+model.layers.11              n=340,787,200  df11   1.707 ms  idx8   3.358 ms  x 0.51  ok=True
+model.layers.12              n=340,787,200  df11   1.705 ms  idx8   3.126 ms  x 0.55  ok=True
+model.layers.13              n=340,787,200  df11   1.703 ms  idx8   3.346 ms  x 0.51  ok=True
+model.layers.14              n=340,787,200  df11   1.705 ms  idx8   3.353 ms  x 0.51  ok=True
+model.layers.15              n=340,787,200  df11   1.699 ms  idx8   3.338 ms  x 0.51  ok=True
+model.layers.16              n=340,787,200  df11   1.702 ms  idx8   3.321 ms  x 0.51  ok=True
+model.layers.17              n=340,787,200  df11   1.704 ms  idx8   3.352 ms  x 0.51  ok=True
+model.layers.18              n=340,787,200  df11   1.702 ms  idx8   3.353 ms  x 0.51  ok=True
+model.layers.19              n=340,787,200  df11   1.702 ms  idx8   3.337 ms  x 0.51  ok=True
+model.layers.20              n=340,787,200  df11   1.701 ms  idx8   3.331 ms  x 0.51  ok=True
+model.layers.21              n=340,787,200  df11   1.704 ms  idx8   3.345 ms  x 0.51  ok=True
+model.layers.22              n=340,787,200  df11   1.705 ms  idx8   3.353 ms  x 0.51  ok=True
+model.layers.23              n=340,787,200  df11   1.704 ms  idx8   3.324 ms  x 0.51  ok=True
+model.layers.24              n=340,787,200  df11   1.704 ms  idx8   3.343 ms  x 0.51  ok=True
+model.layers.25              n=340,787,200  df11   1.703 ms  idx8   3.342 ms  x 0.51  ok=True
+model.layers.26              n=340,787,200  df11   1.701 ms  idx8   3.347 ms  x 0.51  ok=True
+model.layers.27              n=340,787,200  df11   1.705 ms  idx8   3.338 ms  x 0.51  ok=True
+model.layers.28              n=340,787,200  df11   1.703 ms  idx8   3.347 ms  x 0.51  ok=True
+model.layers.29              n=340,787,200  df11   1.702 ms  idx8   3.331 ms  x 0.51  ok=True
+model.layers.30              n=340,787,200  df11   1.702 ms  idx8   3.309 ms  x 0.51  ok=True
+model.layers.31              n=340,787,200  df11   1.703 ms  idx8   3.204 ms  x 0.53  ok=True
+model.layers.32              n=340,787,200  df11   1.706 ms  idx8   3.358 ms  x 0.51  ok=True
+model.layers.33              n=340,787,200  df11   1.704 ms  idx8   3.329 ms  x 0.51  ok=True
+model.layers.34              n=340,787,200  df11   1.705 ms  idx8   3.285 ms  x 0.52  ok=True
+model.layers.35              n=340,787,200  df11   1.708 ms  idx8   3.308 ms  x 0.52  ok=True
+model.layers.36              n=340,787,200  df11   1.705 ms  idx8   3.313 ms  x 0.51  ok=True
+model.layers.37              n=340,787,200  df11   1.703 ms  idx8   3.292 ms  x 0.52  ok=True
+model.layers.38              n=340,787,200  df11   1.708 ms  idx8   3.308 ms  x 0.52  ok=True
+model.layers.39              n=340,787,200  df11   1.700 ms  idx8   3.289 ms  x 0.52  ok=True
+{
+ "gpu": "NVIDIA L40S",
+ "cuda_runtime": 12090,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-09-28",
+ "idx8_kernel_version": 1,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": null,
+ "units": 42,
+ "weights": 14659092480,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 73.28286403417587,
+  "idx8": 143.16105592250824
+ },
+ "speedup_idx8_over_df11": 0.5118910555803892,
+ "GBps_out": {
+  "df11": 400.06876568480317,
+  "idx8": 204.7916227711373
+ }
+}
+[08:34:22] ALL DONE

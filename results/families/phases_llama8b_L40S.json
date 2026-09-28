@@ -1,0 +1,37 @@
+{
+ "gpu": "NVIDIA L40S",
+ "date": "2026-09-28",
+ "units": 33,
+ "cuda_blocks": 237216,
+ "total_ms": {
+  "runtime": 17.658304005861282,
+  "probe_all": 18.27142408490181,
+  "probe_tables_only": 2.9647519923746586,
+  "probe_no_decode": 12.847024023532867,
+  "probe_no_multiply": 8.611631989479065
+ },
+ "probe_over_runtime": 1.0347213457666724,
+ "median_block_cycles": 25537.0,
+ "phases": {
+  "tables": {
+   "median_cycles": 2430.0,
+   "median_share_of_block": 0.08858665251920442
+  },
+  "index + prefix": {
+   "median_cycles": 1502.0,
+   "median_share_of_block": 0.05188847596940546
+  },
+  "decode": {
+   "median_cycles": 8280.0,
+   "median_share_of_block": 0.32450481040471696
+  },
+  "multiply + reduce": {
+   "median_cycles": 12175.0,
+   "median_share_of_block": 0.4366304225753793
+  },
+  "write rows": {
+   "median_cycles": 1043.0,
+   "median_share_of_block": 0.03557733904375795
+  }
+ }
+}
