@@ -19,7 +19,10 @@ What happened, in order (`run_L40S.log`, `run_fix_L40S.log`):
      tensor names); it was compressed along, and the idx8 runtime refused the unknown
      tensors (`e2e_nemo12b_L40S.json` of that run, overwritten later).
    - Mistral-Nemo through dfloat11 + our decoder stopped with "an illegal memory access".
-2. `pod/run_families_fix.sh` (911b2f8): idx8 v4 decode on all three
+2. Before it ran, `pod/run_families_fix.sh` was found to hold revision hashes typed from
+   memory, not fetched (5 of 6 wrong); they were replaced with the ones from Hugging Face
+   used in step 1, so no download used a wrong one.
+   `pod/run_families_fix.sh` (911b2f8): idx8 v4 decode on all three
    (`bench_*_L40S_v4.json`); Mistral-Nemo downloaded without `consolidated.*`, then the
    end to end (`e2e_nemo12b_L40S.json`); the illegal access under compute-sanitizer, which
    ran out of memory (its own overhead) before reaching the fault: inconclusive.
