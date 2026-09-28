@@ -118,8 +118,9 @@ limits the kernel; occupancy was not measured (Nsight Compute was denied on RunP
    directly instead of by trial variants. Partly answered 2026-09-28 without counters
    (README Result 10): a probe copy of the kernel with phases switched off, on an L40S
    with Llama-8B, puts the multiply (reading every weight's sign/mantissa byte) first
-   and the decode second; the table load is about 16%. A variant that loads those bytes
-   before decoding is being tested (`results/night/`).
+   and the decode second; the table load is about 16%. The variant that loads those
+   bytes before decoding gives the same outputs and is 3.2% faster on an A40 (README
+   Result 11, 2026-09-28); the runtime does not use it yet.
 4. MoE: ~~a fused expert kernel would also remove the synchronising `grouped_mm`
    that stops CUDA graphs there.~~ Written and checked on a tiny random MoE
    2026-09-27 (README, "Mixture of experts"); ~~Qwen3-30B-A3B not yet measured.~~

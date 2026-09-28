@@ -1,0 +1,298 @@
+[22:08:36] start; commits: idx8-decode 8a279cf, df11-new-decoders f42c68a, mantissa_compression 9b10e4b, df11pack 27f9e85, DFloat11 a3dd379; NVIDIA A40, 46068 MiB, 570.195.03; Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+/root/mantissa_compression/data/wikitext2_test.txt: written, 1287656 bytes, checksum ok
+[22:09:04] df11pack: df11pack 0.1.1
+[22:09:24] B: Llama-8B 12-bit coverage
+{
+ "model": "src_llama8b",
+ "tensors": 226,
+ "weights": 8029995008,
+ "escape_fraction_top16": 0.00019144470182963283,
+ "escape_fraction_window16": 0.0002610113702327223,
+ "tensors_with_no_escape_top16": 0,
+ "worst_tensor_top16": {
+  "tensor": "model.layers.0.self_attn.q_proj.weight",
+  "weights": 16777216,
+  "escapes_top16": 38786,
+  "distinct_exponents": 34
+ },
+ "max_distinct_exponents_in_a_tensor": 58
+}
+[22:10:54] A: Chroma byte comparison finished
+  wrote 35 safetensors files + config.json + generation_config.json -> /root/w/idx8_llama8b
+[22:10:59] B: Llama-8B fused kernel 2
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 1.991 ms  cuBLAS 1.868 ms  v4 decode 3.357 ms  err 2.69e-03 (cuBLAS 2.69e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998830556869507, 'frac_equal_to_cublas': 0.9998674392700195, 'frac_cublas_equal_to_rounded_ref': 0.9998830556869507}
+model.layers.0           fused 0.947 ms  cuBLAS 0.822 ms  v4 decode 1.416 ms  err 1.55e-03 (cuBLAS 2.29e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.7796456813812256, 'frac_cublas_equal_to_rounded_ref': 0.7796456813812256}
+model.layers.1           fused 0.943 ms  cuBLAS 0.823 ms  v4 decode 1.520 ms  err 2.12e-03 (cuBLAS 3.40e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.7810407280921936, 'frac_cublas_equal_to_rounded_ref': 0.781063973903656}
+model.layers.2           fused 0.943 ms  cuBLAS 0.825 ms  v4 decode 1.565 ms  err 3.17e-03 (cuBLAS 3.33e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.7798781991004944, 'frac_cublas_equal_to_rounded_ref': 0.7798781991004944}
+model.layers.3           fused 0.941 ms  cuBLAS 0.822 ms  v4 decode 1.545 ms  err 2.08e-03 (cuBLAS 3.42e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.7787388563156128, 'frac_cublas_equal_to_rounded_ref': 0.77880859375}
+model.layers.4           fused 0.942 ms  cuBLAS 0.824 ms  v4 decode 1.573 ms  err 2.33e-03 (cuBLAS 3.93e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.777157723903656, 'frac_cublas_equal_to_rounded_ref': 0.777157723903656}
+model.layers.5           fused 0.924 ms  cuBLAS 0.823 ms  v4 decode 1.569 ms  err 3.12e-03 (cuBLAS 3.16e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7789713740348816, 'frac_cublas_equal_to_rounded_ref': 0.7789713740348816}
+model.layers.6           fused 0.938 ms  cuBLAS 0.823 ms  v4 decode 1.586 ms  err 1.97e-03 (cuBLAS 3.48e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.7729957103729248, 'frac_cublas_equal_to_rounded_ref': 0.7729724645614624}
+model.layers.7           fused 0.942 ms  cuBLAS 0.823 ms  v4 decode 1.554 ms  err 2.19e-03 (cuBLAS 3.57e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.7804362177848816, 'frac_cublas_equal_to_rounded_ref': 0.7804827094078064}
+model.layers.8           fused 0.932 ms  cuBLAS 0.826 ms  v4 decode 1.562 ms  err 2.05e-03 (cuBLAS 3.75e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7778785228729248, 'frac_cublas_equal_to_rounded_ref': 0.7778785228729248}
+model.layers.9           fused 0.955 ms  cuBLAS 0.825 ms  v4 decode 1.424 ms  err 2.41e-03 (cuBLAS 4.14e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7793201208114624, 'frac_cublas_equal_to_rounded_ref': 0.7793433666229248}
+model.layers.10          fused 0.945 ms  cuBLAS 0.826 ms  v4 decode 1.572 ms  err 2.17e-03 (cuBLAS 4.16e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7833194136619568, 'frac_cublas_equal_to_rounded_ref': 0.7833194136619568}
+model.layers.11          fused 0.945 ms  cuBLAS 0.826 ms  v4 decode 1.593 ms  err 1.85e-03 (cuBLAS 2.48e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.77978515625, 'frac_cublas_equal_to_rounded_ref': 0.7797619104385376}
+model.layers.12          fused 0.952 ms  cuBLAS 0.831 ms  v4 decode 1.600 ms  err 1.93e-03 (cuBLAS 4.22e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.782040536403656, 'frac_cublas_equal_to_rounded_ref': 0.7820172905921936}
+model.layers.13          fused 0.947 ms  cuBLAS 0.835 ms  v4 decode 1.553 ms  err 1.95e-03 (cuBLAS 3.64e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7782970666885376, 'frac_cublas_equal_to_rounded_ref': 0.7783203125}
+model.layers.14          fused 0.934 ms  cuBLAS 0.830 ms  v4 decode 1.551 ms  err 3.23e-03 (cuBLAS 3.23e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.7777622938156128, 'frac_cublas_equal_to_rounded_ref': 0.7777855396270752}
+model.layers.15          fused 0.930 ms  cuBLAS 0.828 ms  v4 decode 1.537 ms  err 2.19e-03 (cuBLAS 4.06e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.7787853479385376, 'frac_cublas_equal_to_rounded_ref': 0.7787156105041504}
+model.layers.16          fused 0.946 ms  cuBLAS 0.824 ms  v4 decode 1.560 ms  err 2.20e-03 (cuBLAS 3.96e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.775948703289032, 'frac_cublas_equal_to_rounded_ref': 0.775948703289032}
+model.layers.17          fused 0.939 ms  cuBLAS 0.823 ms  v4 decode 1.565 ms  err 2.30e-03 (cuBLAS 4.56e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.77734375, 'frac_cublas_equal_to_rounded_ref': 0.7773669958114624}
+model.layers.18          fused 0.936 ms  cuBLAS 0.824 ms  v4 decode 1.571 ms  err 2.04e-03 (cuBLAS 3.14e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7799014449119568, 'frac_cublas_equal_to_rounded_ref': 0.7799246907234192}
+model.layers.19          fused 0.931 ms  cuBLAS 0.823 ms  v4 decode 1.554 ms  err 2.53e-03 (cuBLAS 6.38e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.7792038917541504, 'frac_cublas_equal_to_rounded_ref': 0.7792503833770752}
+model.layers.20          fused 0.943 ms  cuBLAS 0.826 ms  v4 decode 1.556 ms  err 2.55e-03 (cuBLAS 3.93e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.7780877947807312, 'frac_cublas_equal_to_rounded_ref': 0.7780877947807312}
+model.layers.21          fused 0.931 ms  cuBLAS 0.825 ms  v4 decode 1.570 ms  err 1.57e-03 (cuBLAS 2.70e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.7770647406578064, 'frac_cublas_equal_to_rounded_ref': 0.7771112322807312}
+model.layers.22          fused 0.939 ms  cuBLAS 0.826 ms  v4 decode 1.583 ms  err 2.51e-03 (cuBLAS 3.99e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.7754836678504944, 'frac_cublas_equal_to_rounded_ref': 0.7754371166229248}
+model.layers.23          fused 0.933 ms  cuBLAS 0.826 ms  v4 decode 1.598 ms  err 2.71e-03 (cuBLAS 3.82e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9997907280921936, 'frac_equal_to_cublas': 0.7774600386619568, 'frac_cublas_equal_to_rounded_ref': 0.7774367928504944}
+model.layers.24          fused 0.924 ms  cuBLAS 0.824 ms  v4 decode 1.550 ms  err 2.20e-03 (cuBLAS 3.95e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.776181161403656, 'frac_cublas_equal_to_rounded_ref': 0.776181161403656}
+model.layers.25          fused 0.928 ms  cuBLAS 0.826 ms  v4 decode 1.567 ms  err 1.98e-03 (cuBLAS 3.77e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.7794596552848816, 'frac_cublas_equal_to_rounded_ref': 0.7794596552848816}
+model.layers.26          fused 0.931 ms  cuBLAS 0.827 ms  v4 decode 1.569 ms  err 1.90e-03 (cuBLAS 2.91e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.7763439416885376, 'frac_cublas_equal_to_rounded_ref': 0.7763439416885376}
+model.layers.27          fused 0.930 ms  cuBLAS 0.823 ms  v4 decode 1.581 ms  err 3.03e-03 (cuBLAS 3.07e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.7770879864692688, 'frac_cublas_equal_to_rounded_ref': 0.7771112322807312}
+model.layers.28          fused 0.921 ms  cuBLAS 0.824 ms  v4 decode 1.563 ms  err 2.35e-03 (cuBLAS 4.70e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.777901828289032, 'frac_cublas_equal_to_rounded_ref': 0.7778552770614624}
+model.layers.29          fused 0.940 ms  cuBLAS 0.826 ms  v4 decode 1.573 ms  err 2.40e-03 (cuBLAS 4.84e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.7779948115348816, 'frac_cublas_equal_to_rounded_ref': 0.7779483199119568}
+model.layers.30          fused 0.921 ms  cuBLAS 0.824 ms  v4 decode 1.573 ms  err 2.45e-03 (cuBLAS 3.88e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998372793197632, 'frac_equal_to_cublas': 0.7743210792541504, 'frac_cublas_equal_to_rounded_ref': 0.7743443250656128}
+model.layers.31          fused 0.947 ms  cuBLAS 0.827 ms  v4 decode 1.425 ms  err 2.06e-03 (cuBLAS 3.51e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.777715802192688, 'frac_cublas_equal_to_rounded_ref': 0.7776925563812256}
+{
+ "gpu": "NVIDIA A40",
+ "date": "2026-09-28",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "kernel": 2,
+ "threads": "per matrix",
+ "units": 33,
+ "weights": 7504658432,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 31.990735977888107,
+ "cublas_matvec_ms": 28.28633612394333,
+ "v4_decode_ms": 53.03592038154602,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9997907280921936,
+ "min_frac_equal_to_cublas": 0.7729957103729248,
+ "min_frac_cublas_equal_to_rounded_ref": 0.7729724645614624,
+ "fused_over_cublas": 1.1309607521353444,
+ "decode_plus_matvec_over_fused": 2.5420564428933123
+}
+[22:11:47] B: Llama-8B fused variant 4 (bench_fused --kernel 5)
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 1.942 ms  cuBLAS 1.869 ms  v4 decode 3.350 ms  err 2.69e-03 (cuBLAS 2.69e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998830556869507, 'frac_equal_to_cublas': 0.9998674392700195, 'frac_cublas_equal_to_rounded_ref': 0.9998830556869507}
+model.layers.0           fused 0.919 ms  cuBLAS 0.826 ms  v4 decode 1.417 ms  err 1.55e-03 (cuBLAS 2.29e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.7796456813812256, 'frac_cublas_equal_to_rounded_ref': 0.7796456813812256}
+model.layers.1           fused 0.916 ms  cuBLAS 0.827 ms  v4 decode 1.578 ms  err 2.12e-03 (cuBLAS 3.40e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.7810407280921936, 'frac_cublas_equal_to_rounded_ref': 0.781063973903656}
+model.layers.2           fused 0.920 ms  cuBLAS 0.830 ms  v4 decode 1.561 ms  err 3.17e-03 (cuBLAS 3.33e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.7798781991004944, 'frac_cublas_equal_to_rounded_ref': 0.7798781991004944}
+model.layers.3           fused 0.910 ms  cuBLAS 0.833 ms  v4 decode 1.544 ms  err 2.08e-03 (cuBLAS 3.42e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.7787388563156128, 'frac_cublas_equal_to_rounded_ref': 0.77880859375}
+model.layers.4           fused 0.918 ms  cuBLAS 0.833 ms  v4 decode 1.578 ms  err 2.33e-03 (cuBLAS 3.93e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.777157723903656, 'frac_cublas_equal_to_rounded_ref': 0.777157723903656}
+model.layers.5           fused 0.902 ms  cuBLAS 0.827 ms  v4 decode 1.571 ms  err 3.12e-03 (cuBLAS 3.16e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7789713740348816, 'frac_cublas_equal_to_rounded_ref': 0.7789713740348816}
+model.layers.6           fused 0.923 ms  cuBLAS 0.836 ms  v4 decode 1.590 ms  err 1.97e-03 (cuBLAS 3.48e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.7729957103729248, 'frac_cublas_equal_to_rounded_ref': 0.7729724645614624}
+model.layers.7           fused 0.910 ms  cuBLAS 0.826 ms  v4 decode 1.550 ms  err 2.19e-03 (cuBLAS 3.57e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.7804362177848816, 'frac_cublas_equal_to_rounded_ref': 0.7804827094078064}
+model.layers.8           fused 0.908 ms  cuBLAS 0.824 ms  v4 decode 1.564 ms  err 2.05e-03 (cuBLAS 3.75e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7778785228729248, 'frac_cublas_equal_to_rounded_ref': 0.7778785228729248}
+model.layers.9           fused 0.915 ms  cuBLAS 0.824 ms  v4 decode 1.425 ms  err 2.41e-03 (cuBLAS 4.14e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7793201208114624, 'frac_cublas_equal_to_rounded_ref': 0.7793433666229248}
+model.layers.10          fused 0.914 ms  cuBLAS 0.824 ms  v4 decode 1.566 ms  err 2.17e-03 (cuBLAS 4.16e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7833194136619568, 'frac_cublas_equal_to_rounded_ref': 0.7833194136619568}
+model.layers.11          fused 0.914 ms  cuBLAS 0.827 ms  v4 decode 1.593 ms  err 1.85e-03 (cuBLAS 2.48e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.77978515625, 'frac_cublas_equal_to_rounded_ref': 0.7797619104385376}
+model.layers.12          fused 0.910 ms  cuBLAS 0.826 ms  v4 decode 1.592 ms  err 1.93e-03 (cuBLAS 4.22e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.782040536403656, 'frac_cublas_equal_to_rounded_ref': 0.7820172905921936}
+model.layers.13          fused 0.920 ms  cuBLAS 0.832 ms  v4 decode 1.551 ms  err 1.95e-03 (cuBLAS 3.64e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7782970666885376, 'frac_cublas_equal_to_rounded_ref': 0.7783203125}
+model.layers.14          fused 0.908 ms  cuBLAS 0.826 ms  v4 decode 1.551 ms  err 3.23e-03 (cuBLAS 3.23e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.7777622938156128, 'frac_cublas_equal_to_rounded_ref': 0.7777855396270752}
+model.layers.15          fused 0.908 ms  cuBLAS 0.826 ms  v4 decode 1.534 ms  err 2.19e-03 (cuBLAS 4.06e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.7787853479385376, 'frac_cublas_equal_to_rounded_ref': 0.7787156105041504}
+model.layers.16          fused 0.914 ms  cuBLAS 0.826 ms  v4 decode 1.560 ms  err 2.20e-03 (cuBLAS 3.96e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.775948703289032, 'frac_cublas_equal_to_rounded_ref': 0.775948703289032}
+model.layers.17          fused 0.907 ms  cuBLAS 0.828 ms  v4 decode 1.566 ms  err 2.30e-03 (cuBLAS 4.56e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.77734375, 'frac_cublas_equal_to_rounded_ref': 0.7773669958114624}
+model.layers.18          fused 0.905 ms  cuBLAS 0.825 ms  v4 decode 1.574 ms  err 2.04e-03 (cuBLAS 3.14e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.7799014449119568, 'frac_cublas_equal_to_rounded_ref': 0.7799246907234192}
+model.layers.19          fused 0.905 ms  cuBLAS 0.829 ms  v4 decode 1.557 ms  err 2.53e-03 (cuBLAS 6.38e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.7792038917541504, 'frac_cublas_equal_to_rounded_ref': 0.7792503833770752}
+model.layers.20          fused 0.908 ms  cuBLAS 0.832 ms  v4 decode 1.560 ms  err 2.55e-03 (cuBLAS 3.93e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.7780877947807312, 'frac_cublas_equal_to_rounded_ref': 0.7780877947807312}
+model.layers.21          fused 0.909 ms  cuBLAS 0.829 ms  v4 decode 1.572 ms  err 1.57e-03 (cuBLAS 2.70e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.7770647406578064, 'frac_cublas_equal_to_rounded_ref': 0.7771112322807312}
+model.layers.22          fused 0.903 ms  cuBLAS 0.826 ms  v4 decode 1.582 ms  err 2.51e-03 (cuBLAS 3.99e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998605251312256, 'frac_equal_to_cublas': 0.7754836678504944, 'frac_cublas_equal_to_rounded_ref': 0.7754371166229248}
+model.layers.23          fused 0.898 ms  cuBLAS 0.824 ms  v4 decode 1.594 ms  err 2.71e-03 (cuBLAS 3.82e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9997907280921936, 'frac_equal_to_cublas': 0.7774600386619568, 'frac_cublas_equal_to_rounded_ref': 0.7774367928504944}
+model.layers.24          fused 0.896 ms  cuBLAS 0.824 ms  v4 decode 1.543 ms  err 2.20e-03 (cuBLAS 3.95e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999535083770752, 'frac_equal_to_cublas': 0.776181161403656, 'frac_cublas_equal_to_rounded_ref': 0.776181161403656}
+model.layers.25          fused 0.899 ms  cuBLAS 0.823 ms  v4 decode 1.562 ms  err 1.98e-03 (cuBLAS 3.77e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.7794596552848816, 'frac_cublas_equal_to_rounded_ref': 0.7794596552848816}
+model.layers.26          fused 0.901 ms  cuBLAS 0.825 ms  v4 decode 1.567 ms  err 1.90e-03 (cuBLAS 2.91e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.7763439416885376, 'frac_cublas_equal_to_rounded_ref': 0.7763439416885376}
+model.layers.27          fused 0.902 ms  cuBLAS 0.823 ms  v4 decode 1.579 ms  err 3.03e-03 (cuBLAS 3.07e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998140335083008, 'frac_equal_to_cublas': 0.7770879864692688, 'frac_cublas_equal_to_rounded_ref': 0.7771112322807312}
+model.layers.28          fused 0.892 ms  cuBLAS 0.824 ms  v4 decode 1.558 ms  err 2.35e-03 (cuBLAS 4.70e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999883770942688, 'frac_equal_to_cublas': 0.777901828289032, 'frac_cublas_equal_to_rounded_ref': 0.7778552770614624}
+model.layers.29          fused 0.899 ms  cuBLAS 0.823 ms  v4 decode 1.572 ms  err 2.40e-03 (cuBLAS 4.84e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302625656128, 'frac_equal_to_cublas': 0.7779948115348816, 'frac_cublas_equal_to_rounded_ref': 0.7779483199119568}
+model.layers.30          fused 0.891 ms  cuBLAS 0.824 ms  v4 decode 1.570 ms  err 2.45e-03 (cuBLAS 3.88e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998372793197632, 'frac_equal_to_cublas': 0.7743210792541504, 'frac_cublas_equal_to_rounded_ref': 0.7743443250656128}
+model.layers.31          fused 0.910 ms  cuBLAS 0.823 ms  v4 decode 1.421 ms  err 2.06e-03 (cuBLAS 3.51e-03) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999070167541504, 'frac_equal_to_cublas': 0.777715802192688, 'frac_cublas_equal_to_rounded_ref': 0.7776925563812256}
+{
+ "gpu": "NVIDIA A40",
+ "date": "2026-09-28",
+ "torch": "2.9.1+cu128",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "kernel": 5,
+ "threads": "per matrix",
+ "units": 33,
+ "weights": 7504658432,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 30.996448069810867,
+ "cublas_matvec_ms": 28.33046418428421,
+ "v4_decode_ms": 53.04977571964264,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9997907280921936,
+ "min_frac_equal_to_cublas": 0.7729957103729248,
+ "min_frac_cublas_equal_to_rounded_ref": 0.7729724645614624,
+ "fused_over_cublas": 1.0941030781629608,
+ "decode_plus_matvec_over_fused": 2.625469851275879
+}
+[22:12:33] B: variant 4 against variant 2, bit for bit
+fused_ms k2 31.990735977888107 k5 30.996448069810867 k2/k5 1.0320774788723497
+frac equal to rounded ref, min: k2 0.9997907280921936 k5 0.9997907280921936
+[22:12:51] C: Mistral-Nemo 12-bit coverage
+{
+ "model": "src_nemo12b",
+ "tensors": 282,
+ "weights": 12247367680,
+ "escape_fraction_top16": 0.0002403066582875709,
+ "escape_fraction_window16": 0.0005356346907680982,
+ "tensors_with_no_escape_top16": 0,
+ "worst_tensor_top16": {
+  "tensor": "model.layers.0.self_attn.q_proj.weight",
+  "weights": 20971520,
+  "escapes_top16": 56522,
+  "distinct_exponents": 35
+ },
+ "max_distinct_exponents_in_a_tensor": 57
+}
+  wrote 43 safetensors files + config.json + generation_config.json -> /root/w/idx8_nemo12b
+[22:14:35] C: Mistral-Nemo FusedMatvecAny (bench_fused --kernel 4)
+Traceback (most recent call last):
+  File "/root/idx8-decode/bench_fused.py", line 146, in <module>
+    main()
+  File "/root/idx8-decode/bench_fused.py", line 107, in main
+    e_mut = (run(flip=True) - ref).abs().max().item() / scale
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: misaligned address
+Search for `cudaErrorMisalignedAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Error in sys.excepthook:
+
+Original exception was:
+[22:14:43] C: Mistral-Nemo control
+bf16 {"prefill_ms": 131.95432629436255, "ms_per_token": 54.07939343823222, "gpu_peak_GB": 24.6532736, "weights_GB": 24.4955648, "same_tokens": true}
+[22:15:18] C: Mistral-Nemo end to end, fused
+bf16 (reused) {"prefill_ms": 131.95432629436255, "ms_per_token": 54.07939343823222, "gpu_peak_GB": 24.6532736, "weights_GB": 24.4955648, "same_tokens": true}
+bf16+graph {"prefill_ms": 133.9475680142641, "ms_per_token": 47.11696072151576, "graph": true, "gpu_peak_GB": 24.7716352, "same_tokens": false, "first_divergence": 55}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+fused+graph {"prefill_ms": 211.3476749509573, "ms_per_token": 54.76281920990606, "graph": true, "gpu_peak_GB": 4.934038528, "compressed_GB": 15.582670336, "cached_units": 0, "total_GB": 20.516708864, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 9}
+{
+ "bf16 (control)": {
+  "ms_per_token": 54.08,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 47.12,
+  "x": 0.87,
+  "same": false
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 54.76,
+  "x": 1.01,
+  "same": false
+ }
+}
+[22:17:05] D: Qwen3-8B 12-bit coverage
+{
+ "model": "src_qwen3_8b",
+ "tensors": 254,
+ "weights": 8190427136,
+ "escape_fraction_top16": 0.00021934069739827546,
+ "escape_fraction_window16": 0.00021934069739827546,
+ "tensors_with_no_escape_top16": 0,
+ "worst_tensor_top16": {
+  "tensor": "model.layers.3.mlp.gate_proj.weight",
+  "weights": 50331648,
+  "escapes_top16": 233968,
+  "distinct_exponents": 36
+ },
+ "max_distinct_exponents_in_a_tensor": 37
+}
+  wrote 29 safetensors files + config.json + generation_config.json -> /root/w/df11_qwen3_06
+[22:17:53] E: host time per launch
+Total model size: 1.2229 GB
+{
+ "gpu": "NVIDIA A40",
+ "modules": 28,
+ "calls_per_module": 200,
+ "median_us_per_launch": {
+  "official": 5.902270786464214,
+  "uncached": 14.087636955082417,
+  "cached": 8.585064206272364
+ },
+ "note": "host time to issue one launch; GPU time not included"
+}
+[22:18:04] E: per token, with the cache
+Total model size: 1.2229 GB
+Allocated 15728640 bf16 on device cuda:0
+official {"prefill_ms": 36.028156988322735, "ms_per_token": 27.56742278744621, "gpu_peak_GB": 1.07163136}
+Total model size: 1.2229 GB
+new {"prefill_ms": 32.33569860458374, "ms_per_token": 28.075216132707485, "gpu_peak_GB": 1.07268608, "weights": {"modules": 28, "identical": 28, "mutant_identical": 0}}
+{
+ "gpu": "NVIDIA A40",
+ "date": "2026-09-28",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "dfloat11": "0.5.0 (pinned)",
+  "python": "3.12.3"
+ },
+ "prompt_tokens": 512,
+ "new_tokens": 128,
+ "bits": 11,
+ "same_tokens": true,
+ "weights": {
+  "modules": 28,
+  "identical": 28,
+  "mutant_identical": 0
+ },
+ "official_ms_per_token": 27.56742278744621,
+ "new_ms_per_token": 28.075216132707485,
+ "official_over_new": 0.9819131100234095
+}
+[22:18:36] E: per token, without the cache
+Total model size: 1.2229 GB
+Allocated 15728640 bf16 on device cuda:0
+official {"prefill_ms": 30.01729305833578, "ms_per_token": 26.880920497979236, "gpu_peak_GB": 1.07163136}
+Total model size: 1.2229 GB
+new {"prefill_ms": 37.340148352086544, "ms_per_token": 28.671469840067108, "gpu_peak_GB": 1.07268608, "weights": {"modules": 28, "identical": 28, "mutant_identical": 0}}
+{
+ "gpu": "NVIDIA A40",
+ "date": "2026-09-28",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "dfloat11": "0.5.0 (pinned)",
+  "python": "3.12.3"
+ },
+ "prompt_tokens": 512,
+ "new_tokens": 128,
+ "bits": 11,
+ "same_tokens": true,
+ "weights": {
+  "modules": 28,
+  "identical": 28,
+  "mutant_identical": 0
+ },
+ "official_ms_per_token": 26.880920497979236,
+ "new_ms_per_token": 28.671469840067108,
+ "official_over_new": 0.9375494401899948
+}
+[22:19:09] F: quantizer mutants
+unchanged: exit 0: K = 16 math ok: True
+CAUGHT  GPTQ without error feedback inside a batch: exit 1: AssertionError: ('lazy batch updates differ', 0.022613525390625)
+CAUGHT  NF4 farthest level: exit 1: AssertionError: NF4 did not pick the nearest level
+CAUGHT  SeedLM worst seed: exit 1: AssertionError: (0.016921071335673332, 795279424.0, 4.0)
+CAUGHT  RTN scale halved: exit 1: AssertionError
+all mutants caught by an assertion
+[22:19:23] F: Qwen3-0.6B perplexity per method
+self_check {'gptq_output_err': 54.5786247253418, 'rtn_output_err': 120.55648803710938, 'seedlm_numpy_err': 0.016921071335673332, 'seedlm_torch_err': 0.016921071335673332}
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (298938 > 131072). Running this sequence through the model will result in indexing errors
+bf16         ppl   27.7408  bits 16.000  rel sq err 0.000e+00  (6.0 s)
+rtn4_g128    ppl   39.5723  bits 4.125  rel sq err 1.498e-02  (5.4 s)
+rtn3_g128    ppl  722.4935  bits 3.125  rel sq err 8.094e-02  (5.4 s)
+nf4_g64      ppl   31.6895  bits 4.250  rel sq err 8.648e-03  (5.7 s)
+gptq4_g128   ppl   30.8883  bits 4.125  rel sq err 2.498e-02  (59.6 s)
+gptq3_g128   ppl   64.8074  bits 3.125  rel sq err 1.319e-01  (59.2 s)
+[22:31:48] stopped by hand during F (SeedLM on Qwen3-0.6B): the torch seed search would take over 10 hours; F reruns in run_f_A40.log (pod/run_night_f.sh)

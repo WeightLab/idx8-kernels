@@ -1,0 +1,55 @@
+{
+ "gpu": "NVIDIA A40",
+ "date": "2026-09-28",
+ "commit": "8a279cf",
+ "versions": {
+  "torch": "2.9.1+cu128",
+  "transformers": "5.17.0",
+  "cupy": "14.2.0",
+  "python": "3.12.3"
+ },
+ "source": "/root/w/src_nemo12b",
+ "prompt_tokens": 512,
+ "experts_impl_control": null,
+ "new_tokens": 128,
+ "configs": {
+  "bf16 (control)": {
+   "prefill_ms": 131.95432629436255,
+   "ms_per_token": 54.07939343823222,
+   "gpu_peak_GB": 24.6532736,
+   "weights_GB": 24.4955648,
+   "same_tokens": true,
+   "tokens_per_s": 18.491331659297703,
+   "slowdown_vs_bf16": 1.0
+  },
+  "bf16+graph": {
+   "prefill_ms": 133.9475680142641,
+   "ms_per_token": 47.11696072151576,
+   "graph": true,
+   "gpu_peak_GB": 24.7716352,
+   "same_tokens": false,
+   "first_divergence": 55,
+   "tokens_per_s": 21.223779817006623,
+   "slowdown_vs_bf16": 0.8712553474796507,
+   "slowdown_vs_bf16_graph": 1.0
+  },
+  "idx8+v4+fused+graph": {
+   "prefill_ms": 211.3476749509573,
+   "ms_per_token": 54.76281920990606,
+   "graph": true,
+   "gpu_peak_GB": 4.934038528,
+   "compressed_GB": 15.582670336,
+   "cached_units": 0,
+   "total_GB": 20.516708864,
+   "same_tokens": false,
+   "compared_with": "bf16+graph",
+   "cache_GB": 0.0,
+   "kernel": 4,
+   "experts_impl": null,
+   "first_divergence": 9,
+   "tokens_per_s": 18.26056463906646,
+   "slowdown_vs_bf16": 1.0126374526085324,
+   "slowdown_vs_bf16_graph": 1.1622740170695869
+  }
+ }
+}

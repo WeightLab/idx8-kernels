@@ -27,14 +27,16 @@ Only these combinations were tested; each result below names its files.
 |---|---|---|
 | idx8 decode, bit for bit against the source | Qwen3-0.6B, 8B, 14B; DeepSeek-R1-Distill-Llama-8B; Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus | A100 SXM, H100 PCIe, L40S |
 | fused decode + matvec (kernel 2) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B | A100 SXM, A40, L40S |
-| runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first, not fused) | A100 SXM, A40, L40S |
+| fused, any width a multiple of 64 (FusedMatvecAny) | Mistral-Nemo-Instruct-2407; DeepSeek-R1-Distill-Llama-8B | A40 |
+| runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first on the L40S, fused on the A40) | A100 SXM, A40, L40S |
 
 All with batch size 1, one GPU, torch 2.9.1 and transformers 5.17.0 (the versions the pod
 scripts pin; each session's `pip_freeze_*.txt` has the rest). What we expect beyond this, not tested: the decode is exact on any model
 df11pack compresses, since the format does not depend on the architecture, on NVIDIA
-GPUs of compute capability 8.0 or newer. The fused kernel and the runtime also need
-input widths that are multiples of 2,048 (not Mistral-Nemo or Phi-4) and the module
-names of Qwen3 and Llama (not Phi-4's fused `qkv_proj`). Speed depends on the GPU: the
+GPUs of compute capability 8.0 or newer. The fused runtime also needs input widths
+that are multiples of 64, with at most 1,024 threads per CUDA block for the widths
+that are not multiples of 2,048 (Phi-4's `down_proj`, 17,920 wide, needs 1,120), and
+the module names of Qwen3, Llama and Mistral (not Phi-4's fused `qkv_proj`). Speed depends on the GPU: the
 same idx8 decode is 2x DF11's speed on the A100 and 0.98x on the L40S. Measure on yours.
 
 Found a problem, or a number that does not match? Please tell us: `REPORTING.md` says
@@ -436,6 +438,7 @@ Correctness (`results/families/bench_*_L40S_v4.json`, `fused_llama8b_L40S_k2.jso
 - Fused kernel 2 on the Llama model: within 2^-8, the same bits on every run, sign-flip
   mutant caught, at least 99.98% of outputs equal to the float64 result rounded to BF16.
   Not run on Mistral-Nemo or Phi-4: their input width (5,120) is not a multiple of 2,048.
+  (2026-09-28: FusedMatvecAny now covers Mistral-Nemo, Result 11.)
 - Runtime end to end: Mistral-Nemo, idx8 decoded then cuBLAS, with CUDA graphs: all 128
   tokens equal to BF16's graph run. Llama: every configuration, BF16's graph run against
   eager BF16 included (same weights), first differs at token 6, so this prompt gives no
@@ -471,6 +474,30 @@ sign-and-mantissa byte of every weight: 7.5 GB, about 8.7 ms at the L40S's 864 G
 (specification; estimate). So on this GPU the fused kernel is close to the memory limit of
 the bytes it must read; the per-block table load, our first hypothesis, is about 16% of
 the time.
+
+## Result 11: fused kernels for any width, and a faster variant, A40
+
+2026-09-28, NVIDIA A40; session log `results/night/SESSION.md`, predictions and their
+check `results/night/PREDICTIONS.md` (4 right, 1 half, 1 right with a changed mutant).
+
+- `kernels.py` `FusedMatvecAny` runs one matrix whose input width is a multiple of 64,
+  not of 2,048, through the MoE kernel with one unit selected; the runtime uses it for
+  such widths. Mistral-Nemo-Instruct-2407 (hidden size 5,120), all 40 layers + LM head
+  (`results/night/fused_nemo12b_A40_fix_k4.json`): within 2^-8, the same bits on every
+  run, at least 99.967% of outputs equal to the float64 result rounded to BF16, a
+  mutant caught; 51.61 ms against 42.70 ms for the cuBLAS BF16 matvec (1.21x).
+- Variant 4 of kernel 2 (`fused_matvec4_idx8_v4`, `bench_fused --kernel 5`) reads each
+  weight's sign/mantissa bytes before decoding the exponents. On DeepSeek-R1-Distill-Llama-8B
+  it gives exactly kernel 2's outputs (0 of 1,504,512 differ) and is 3.2% faster
+  (30.96 against 32.04 ms; cuBLAS 28.28 ms, `results/night/fused_llama8b_A40_fix_k*.json`).
+  The runtime still uses kernel 2. On the same matrices FusedMatvecAny takes 34.10 ms
+  (6% more than kernel 2), and 234 outputs differ from kernel 2's (another summation
+  order, both within 2^-8).
+- Mistral-Nemo end to end, fused, CUDA graph (`results/night/e2e_nemo12b_A40.json`):
+  54.76 ms per token against 47.12 for BF16's graph run (1.16x), in 20.5 GB against
+  24.8 GB. Its tokens first differ from BF16's graph run at token 9 of 128, and BF16's
+  graph run from eager BF16 at token 55, so this prompt gives no token evidence here;
+  the weights are checked bit for bit above.
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
 

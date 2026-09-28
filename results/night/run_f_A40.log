@@ -1,0 +1,186 @@
+[22:31:48] start; mantissa_compression b5686d4
+[22:32:28] F: quantizer mutants
+unchanged: exit 0: K = 16 math ok: True
+CAUGHT  GPTQ without error feedback inside a batch: exit 1: AssertionError: ('lazy batch updates differ', 0.022613525390625)
+CAUGHT  NF4 farthest level: exit 1: AssertionError: NF4 did not pick the nearest level
+CAUGHT  SeedLM worst seed: exit 1: AssertionError: (0.016921071335673332, 795279424.0, 4.0)
+CAUGHT  SeedLM fast search keeps the worst seed: exit 1: AssertionError: ('seedlm_fast not the best seed', 4, 0.0)
+CAUGHT  RTN scale halved: exit 1: AssertionError
+all mutants caught by an assertion
+[22:32:49] F: Qwen3-0.6B perplexity per method
+seedlm_fast 4-bit: same seed on 1.0000 of blocks, error ratio to the torch search 0.9999986-1.0000013
+seedlm_fast 3-bit: same seed on 1.0000 of blocks, error ratio to the torch search 0.9999994-1.0000006
+self_check {'gptq_output_err': 54.5786247253418, 'rtn_output_err': 120.55648803710938, 'seedlm_numpy_err': 0.016921071335673332, 'seedlm_torch_err': 0.016921071335673332, 'seedlm_fast_4bit_same_seed': 1.0, 'seedlm_fast_4bit_max_err_ratio': 1.000001311302185, 'seedlm_fast_3bit_same_seed': 1.0, 'seedlm_fast_3bit_max_err_ratio': 1.0000005960464478}
+bf16         ppl   27.7408  bits 16.000  rel sq err 0.000e+00  (5.4 s)
+rtn4_g128    ppl   39.5723  bits 4.125  rel sq err 1.498e-02  (5.5 s)
+rtn3_g128    ppl  722.4935  bits 3.125  rel sq err 8.094e-02  (5.3 s)
+nf4_g64      ppl   31.6895  bits 4.250  rel sq err 8.648e-03  (5.6 s)
+gptq4_g128   ppl   30.8883  bits 4.125  rel sq err 2.498e-02  (59.8 s)
+gptq3_g128   ppl   64.8074  bits 3.125  rel sq err 1.319e-01  (60.5 s)
+seedlm4      ppl   41.3802  bits 4.000  rel sq err 1.587e-02  (50.6 s)
+seedlm3      ppl  212.3875  bits 3.000  rel sq err 5.226e-02  (59.2 s)
+{
+ "model": "src_qwen3_06",
+ "windows": 64,
+ "ctx": 512,
+ "calib_windows": 128,
+ "gpu": "NVIDIA A40",
+ "torch": "2.9.1+cu128",
+ "self_check": {
+  "gptq_output_err": 54.5786247253418,
+  "rtn_output_err": 120.55648803710938,
+  "seedlm_numpy_err": 0.016921071335673332,
+  "seedlm_torch_err": 0.016921071335673332,
+  "seedlm_fast_4bit_same_seed": 1.0,
+  "seedlm_fast_4bit_max_err_ratio": 1.000001311302185,
+  "seedlm_fast_3bit_same_seed": 1.0,
+  "seedlm_fast_3bit_max_err_ratio": 1.0000005960464478
+ },
+ "methods": {
+  "bf16": {
+   "perplexity": 27.74075560571599,
+   "bits_per_weight_quantized": 16.0,
+   "rel_sq_error_weighted": 0.0,
+   "quantized_weights": 0,
+   "seconds": 5.4
+  },
+  "rtn4_g128": {
+   "perplexity": 39.57230398646831,
+   "bits_per_weight_quantized": 4.125,
+   "rel_sq_error_weighted": 0.01497672064939425,
+   "quantized_weights": 440401920,
+   "seconds": 5.5
+  },
+  "rtn3_g128": {
+   "perplexity": 722.4935232757574,
+   "bits_per_weight_quantized": 3.125,
+   "rel_sq_error_weighted": 0.0809356057927722,
+   "quantized_weights": 440401920,
+   "seconds": 5.3
+  },
+  "nf4_g64": {
+   "perplexity": 31.689515744412343,
+   "bits_per_weight_quantized": 4.25,
+   "rel_sq_error_weighted": 0.008647884277715569,
+   "quantized_weights": 440401920,
+   "seconds": 5.6
+  },
+  "gptq4_g128": {
+   "perplexity": 30.888291508686578,
+   "bits_per_weight_quantized": 4.125,
+   "rel_sq_error_weighted": 0.024979512287037712,
+   "quantized_weights": 440401920,
+   "seconds": 59.8
+  },
+  "gptq3_g128": {
+   "perplexity": 64.80735734748552,
+   "bits_per_weight_quantized": 3.125,
+   "rel_sq_error_weighted": 0.13191983653675943,
+   "quantized_weights": 440401920,
+   "seconds": 60.5
+  },
+  "seedlm4": {
+   "perplexity": 41.38017176259552,
+   "bits_per_weight_quantized": 4.0,
+   "rel_sq_error_weighted": 0.015870063095575287,
+   "quantized_weights": 440401920,
+   "seconds": 50.6
+  },
+  "seedlm3": {
+   "perplexity": 212.38745268254388,
+   "bits_per_weight_quantized": 3.000019836425781,
+   "rel_sq_error_weighted": 0.052258791508419174,
+   "quantized_weights": 440401920,
+   "seconds": 59.2
+  }
+ }
+}
+[22:37:19] F: SmolLM2-1.7B perplexity per method
+seedlm_fast 4-bit: same seed on 1.0000 of blocks, error ratio to the torch search 0.9999986-1.0000013
+seedlm_fast 3-bit: same seed on 1.0000 of blocks, error ratio to the torch search 0.9999994-1.0000006
+self_check {'gptq_output_err': 54.5786247253418, 'rtn_output_err': 120.55648803710938, 'seedlm_numpy_err': 0.016921071335673332, 'seedlm_torch_err': 0.016921071335673332, 'seedlm_fast_4bit_same_seed': 1.0, 'seedlm_fast_4bit_max_err_ratio': 1.000001311302185, 'seedlm_fast_3bit_same_seed': 1.0, 'seedlm_fast_3bit_max_err_ratio': 1.0000005960464478}
+bf16         ppl   10.6488  bits 16.000  rel sq err 0.000e+00  (10.9 s)
+rtn4_g128    ppl   13.5019  bits 4.125  rel sq err 1.466e-02  (11.3 s)
+rtn3_g128    ppl   76.7651  bits 3.125  rel sq err 7.929e-02  (11.3 s)
+nf4_g64      ppl   12.2806  bits 4.250  rel sq err 8.586e-03  (12.7 s)
+gptq4_g128   ppl   11.9942  bits 4.125  rel sq err 2.070e-02  (127.8 s)
+gptq3_g128   ppl   19.8149  bits 3.125  rel sq err 1.095e-01  (128.7 s)
+seedlm4      ppl   15.6173  bits 4.000  rel sq err 1.581e-02  (166.1 s)
+seedlm3      ppl  374.7405  bits 3.000  rel sq err 5.205e-02  (182.7 s)
+{
+ "model": "src_smollm2",
+ "windows": 64,
+ "ctx": 512,
+ "calib_windows": 128,
+ "gpu": "NVIDIA A40",
+ "torch": "2.9.1+cu128",
+ "self_check": {
+  "gptq_output_err": 54.5786247253418,
+  "rtn_output_err": 120.55648803710938,
+  "seedlm_numpy_err": 0.016921071335673332,
+  "seedlm_torch_err": 0.016921071335673332,
+  "seedlm_fast_4bit_same_seed": 1.0,
+  "seedlm_fast_4bit_max_err_ratio": 1.000001311302185,
+  "seedlm_fast_3bit_same_seed": 1.0,
+  "seedlm_fast_3bit_max_err_ratio": 1.0000005960464478
+ },
+ "methods": {
+  "bf16": {
+   "perplexity": 10.648798754629942,
+   "bits_per_weight_quantized": 16.0,
+   "rel_sq_error_weighted": 0.0,
+   "quantized_weights": 0,
+   "seconds": 10.9
+  },
+  "rtn4_g128": {
+   "perplexity": 13.501921619048288,
+   "bits_per_weight_quantized": 4.125,
+   "rel_sq_error_weighted": 0.01465992616431322,
+   "quantized_weights": 1610612736,
+   "seconds": 11.3
+  },
+  "rtn3_g128": {
+   "perplexity": 76.76510540409635,
+   "bits_per_weight_quantized": 3.125,
+   "rel_sq_error_weighted": 0.07928639805565278,
+   "quantized_weights": 1610612736,
+   "seconds": 11.3
+  },
+  "nf4_g64": {
+   "perplexity": 12.28064288368446,
+   "bits_per_weight_quantized": 4.25,
+   "rel_sq_error_weighted": 0.008586408172656471,
+   "quantized_weights": 1610612736,
+   "seconds": 12.7
+  },
+  "gptq4_g128": {
+   "perplexity": 11.994201698595907,
+   "bits_per_weight_quantized": 4.125,
+   "rel_sq_error_weighted": 0.020697683624651592,
+   "quantized_weights": 1610612736,
+   "seconds": 127.8
+  },
+  "gptq3_g128": {
+   "perplexity": 19.814855274169865,
+   "bits_per_weight_quantized": 3.125,
+   "rel_sq_error_weighted": 0.10953701130347326,
+   "quantized_weights": 1610612736,
+   "seconds": 128.7
+  },
+  "seedlm4": {
+   "perplexity": 15.617326313256862,
+   "bits_per_weight_quantized": 4.0,
+   "rel_sq_error_weighted": 0.015809041389729828,
+   "quantized_weights": 1610612736,
+   "seconds": 166.1
+  },
+  "seedlm3": {
+   "perplexity": 374.74053235635813,
+   "bits_per_weight_quantized": 3.0000054240226746,
+   "rel_sq_error_weighted": 0.052047304527756445,
+   "quantized_weights": 1610612736,
+   "seconds": 182.7
+  }
+ }
+}
+[22:48:34] F done
