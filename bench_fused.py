@@ -41,6 +41,7 @@ def main():
                          "5: FusedMatvec2 variant 4 (sign/mantissa loaded before the decode)")
     ap.add_argument("--repeat", type=int, default=20)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--save-y", type=Path, help="kernels 2-5: every unit's BF16 outputs, in order, as .npy (int16 bits)")
     a = ap.parse_args()
     i8, src = Dir(a.idx8), Dir(a.source)
     units = [u for u in i8.units() if u != "model.embed_tokens"][: a.units or None]
@@ -48,6 +49,7 @@ def main():
     xs = {}
     rows = []
     mutant_caught = None
+    saved_y = []
     for u in units:
         t = load_unit(i8, u, IDX8_FIELDS)
         g = Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=4, threads=768, syms=3)
@@ -95,6 +97,8 @@ def main():
                 for m, w, o in zip(mats, ws, offs):
                     m(xs[w.shape[1]].data_ptr(), yb[o:].data_ptr())
         err = (run() - ref).abs().max().item() / scale
+        if a.save_y is not None and a.kernel >= 2:
+            saved_y.append(yb.view(torch.int16).cpu().numpy().copy())
         if a.kernel >= 2:
             again = yb.clone()
             run()
@@ -138,6 +142,10 @@ def main():
     summary["fused_over_cublas"] = summary["fused_ms"] / summary["cublas_matvec_ms"]
     summary["decode_plus_matvec_over_fused"] = (summary["v4_decode_ms"] + summary["cublas_matvec_ms"]) / summary["fused_ms"]
     print(json.dumps(summary, indent=1))
+    if saved_y:
+        import numpy as np
+        a.save_y.parent.mkdir(parents=True, exist_ok=True)
+        np.save(a.save_y, np.concatenate(saved_y))
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps({"summary": summary, "units": rows}, indent=1))
