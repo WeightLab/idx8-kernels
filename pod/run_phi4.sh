@@ -18,7 +18,7 @@ nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,temperature.gpu,power.draw
     --format=csv -l 5 > $R/gpu_monitor_$G.csv 2>&1 &
 MON=$!
 [ -x $X/venv/bin/python ] || python3 -m venv --system-site-packages $X/venv
-$X/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub accelerate 'transformers==5.17.0' \
+$X/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub pyarrow accelerate 'transformers==5.17.0' \
     safetensors tqdm 2>&1 | tail -1
 PY=$X/venv/bin/python
 $X/venv/bin/pip freeze > $R/pip_freeze_$G.txt

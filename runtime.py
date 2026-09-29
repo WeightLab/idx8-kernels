@@ -184,7 +184,10 @@ class CompressedModel:
         self.freed = {}                         # (class, index) -> event: last user done
         self.index = {u: i for i, (u, *_) in enumerate(self.units)}
         for i, (u, mods, dec, n) in enumerate(self.units):
-            mods[0][0].register_forward_pre_hook(self._hook(i))
+            # Decode on entry to the unit's module (a decoder layer, an attention block, the
+            # embedding, the LM head), which runs before any of its linears whatever the
+            # unit's order (Phi-4's layer units start with o_proj).
+            model.get_submodule(u).register_forward_pre_hook(self._hook(i), with_kwargs=True)
             if fused:
                 first = 0
                 for m, (o, k) in mods:
@@ -467,9 +470,11 @@ class CompressedModel:
             off += k
 
     def _hook(self, i):
-        def hook(module, args):
-            if self.fused and self.units[i][0] != "model.embed_tokens" and args[0].numel() == args[0].shape[-1]:
-                return                          # one token: the fused matvecs need no decode
+        def hook(module, args, kwargs):
+            if self.fused and self.units[i][0] != "model.embed_tokens":
+                x = args[0] if args else kwargs["hidden_states"]
+                if x.numel() == x.shape[-1]:
+                    return                      # one token: the fused matvecs need no decode
             u = self.units[i][0]
             cur = torch.cuda.current_stream()
             first = self.graph and i == 0
