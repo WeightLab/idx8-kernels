@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 2026-09-29: e2e.py's "+fused" became variant 4; the results this script produced used variant 2,
+# now pinned as "+fused2" (their JSON keys say "+fused"). Variant 4 gave exactly variant 2's outputs on Llama-8B.
 # Three more model families, one GPU (2026-09-28): DeepSeek-R1-Distill-Llama-8B (Llama),
 # Mistral-Nemo-Instruct-2407 (Mistral), Phi-4-reasoning-plus (Phi-3 layout, fused qkv and
 # gate_up). One model at a time, deleted before the next. Per model:
@@ -58,7 +60,7 @@ for line in $MODELS; do
     fi
     if [ $rt = y ]; then
         cfgs="bf16+graph idx8+v4+pipelined+graph"
-        [ $fused = y ] && cfgs="$cfgs idx8+v4+fused+graph"
+        [ $fused = y ] && cfgs="$cfgs idx8+v4+fused2+graph"
         run "$n: control" $PY e2e.py --source $s --idx8 $i --control $R/control_${n}_$G.json --control-only --configs idx8+v4
         run "$n: end to end" $PY e2e.py --source $s --idx8 $i --control $R/control_${n}_$G.json --configs $cfgs --out $R/e2e_${n}_$G.json
     fi

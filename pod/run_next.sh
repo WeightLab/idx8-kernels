@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 2026-09-29: e2e.py's "+fused" became variant 4; the results this script produced used variant 2,
+# now pinned as "+fused2" (their JSON keys say "+fused"). Variant 4 gave exactly variant 2's outputs on Llama-8B.
 # The fused runtime on mixture-of-experts steps, and the A100 measurements that had
 # to wait for funds (README Result 9). Output: results/next/.
 #
@@ -59,10 +61,10 @@ if [ $PART = tiny ]; then
     done
     log "tiny dense"
     e2e tiny_dense --source $W/tiny_dense --idx8 $W/tiny_dense_idx8 --new 32 --repeat 1 \
-        --configs bf16+graph idx8+v4+fused+graph idx8+v4+fused
+        --configs bf16+graph idx8+v4+fused2+graph idx8+v4+fused2
     log "tiny MoE"
     e2e tiny_moe --source $W/tiny_moe --idx8 $W/tiny_moe_idx8 --new 32 --repeat 1 \
-        --configs idx8+v4 idx8+v4+fused idx8+v4+fused+graph
+        --configs idx8+v4 idx8+v4+fused2 idx8+v4+fused2+graph
 fi
 
 if [ $PART = full ]; then
@@ -72,7 +74,7 @@ if [ $PART = full ]; then
     $PY bench_fused.py --idx8 $W/idx8_8b --source $W/src8 --kernel 2 --out $R/fused_qwen3-8b_${G}_k2.json 2>&1 \
         | grep -v -i warn | tee -a "$LOG" | sed -n '/^{/,/^}/p'
     e2e Qwen3-8B --source $W/src8 --idx8 $W/idx8_8b --control $R/control_Qwen3-8B_${G}.json \
-        --configs bf16+graph idx8+v4+pipelined+graph idx8+v4+fused+graph idx8+v4+fused
+        --configs bf16+graph idx8+v4+pipelined+graph idx8+v4+fused2+graph idx8+v4+fused2
     rm -rf $W/src8 $W/idx8_8b
     log "Qwen3-30B-A3B"
     fetch Qwen/Qwen3-30B-A3B ad44e777bcd18fa416d9da3bd8f70d33ebb85d39 $W/src30
@@ -82,6 +84,6 @@ if [ $PART = full ]; then
     [ -f $R/control_Qwen3-30B-A3B_${G}.json ] || $PY e2e.py --source $W/src30 --idx8 $W/idx8_30b \
         --control $R/control_Qwen3-30B-A3B_${G}.json --control-only --configs idx8+v4 2>&1 | grep -E "^bf16" | tee -a "$LOG"
     e2e Qwen3-30B-A3B --source $W/src30 --idx8 $W/idx8_30b --control $R/control_Qwen3-30B-A3B_${G}.json \
-        --configs idx8+v4+pipelined idx8+v4+fused idx8+v4+fused+graph
+        --configs idx8+v4+pipelined idx8+v4+fused2 idx8+v4+fused2+graph
 fi
 log "ALL DONE ($PART)"

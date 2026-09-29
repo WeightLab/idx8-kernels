@@ -1,4 +1,4 @@
-"""Run a Qwen3-style model with its weights compressed on the GPU and decompressed
+"""Run a Qwen3-style model (also Llama, Mistral and Phi-3/Phi-4 layouts) with its weights compressed on the GPU and decompressed
 on the fly, one unit (a layer's seven matrices, the embedding, the LM head) just
 before it is used: the way a DFloat11 runtime works.
 
@@ -25,7 +25,9 @@ Either way the model computes exactly what BF16 with the same experts
 implementation computes, except with fused= (below), which rounds its sums
 differently from cuBLAS.
 
-fused=2 or 3 (the kernel variant; idx8, kernel v4, 3 symbols; no pipelining, no cache): a step that feeds
+fused=4, 2 or 3 (the kernel variant; 4, which loads the sign/mantissa bytes before decoding,
+is the default of e2e.py's "+fused" since 2026-09-29 (exactly variant 2's outputs on Llama-8B);
+idx8, kernel v4, 3 symbols; no pipelining, no cache): a step that feeds
 one token runs each linear layer as kernels.FusedMatvec2 (or kernels.FusedMatvecAny when
 in_features is not a multiple of 2048), which decodes the weights inside the matvec and
 never writes them; when the hidden size is not a multiple of 2048 the embedding is decoded
@@ -51,11 +53,8 @@ import torch
 from transformers import AutoConfig, AutoModelForCausalLM
 
 from kernels import Df11Unit, FusedMatvec2, FusedMatvecAny, FusedMoE, Idx8Multi, Idx8Unit
-from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, words_be
+from units import DF11_FIELDS, IDX8_FIELDS, Dir, idx8_index, load_unit, unit_weight_names, words_be
 
-ATTRS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
-         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
-ATTN = ["q_proj", "k_proj", "v_proj", "o_proj"]
 UNIT_SUFFIXES = set(DF11_FIELDS) | set(IDX8_FIELDS) | {"split_positions"}
 
 _TORCH = {"BF16": torch.bfloat16, "F16": torch.float16, "F32": torch.float32,
@@ -72,7 +71,7 @@ class CompressedModel:
                  embed_rows=True, kernel=3, syms=3, graph=False, fused=False):
         self.fmt, self.pipeline, self.experts_mode, self.graph = fmt, pipeline, experts, graph
         self.fused = fused
-        assert fused in (0, 2, 3), "fused is 0 (off) or the kernel variant, 2 or 3"
+        assert fused in (0, 2, 3, 4), "fused is 0 (off) or the kernel variant, 2, 3 or 4"
         assert not fused or (fmt == "idx8" and kernel == 4 and syms == 3 and not pipeline and cache_gb == 0), \
             "fused needs idx8, kernel v4 with 3 symbols, no pipelining and no cache"
         cfg = AutoConfig.from_pretrained(source)
@@ -118,7 +117,7 @@ class CompressedModel:
             + [layer_unit.format(i) for i in range(cfg.num_hidden_layers)] + ["lm_head"]
         self.units = []                         # (name, [(module, shape)], decoder, n)
         for u in order:
-            mods = self._modules(model, u)
+            mods = self._modules(model, packed, u)
             shapes = [tuple(m.weight.shape) for m in mods]
             for m in mods:
                 del m.weight                    # it becomes a plain attribute, set per use
@@ -199,13 +198,14 @@ class CompressedModel:
         self.model = model.eval()
 
     @staticmethod
-    def _modules(model, unit):
-        if unit == "lm_head":
-            return [model.lm_head]
-        if unit == "model.embed_tokens":
-            return [model.model.embed_tokens]
-        m = model.get_submodule(unit)
-        return [m.get_submodule(a) for a in (ATTN if unit.endswith("self_attn") else ATTRS)]
+    def _modules(model, packed, unit):
+        """The modules whose weights a unit holds, in the unit's order: the names come
+        from the pattern_dict in the compressed model's config.json (so Phi-3's fused
+        qkv_proj and gate_up_proj work as Qwen3's separate projections do). The embedding
+        and the LM head are one tensor each and may have no pattern."""
+        if unit in ("lm_head", "model.embed_tokens"):
+            return [model.get_submodule(unit)]
+        return [model.get_submodule(n.removesuffix(".weight")) for n in unit_weight_names(packed, unit)]
 
     def _init_embed_rows(self, emb, dec, device):
         """The embedding decodes only the rows of the tokens it is asked for."""

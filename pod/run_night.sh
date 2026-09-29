@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 2026-09-29: e2e.py's "+fused" became variant 4; the results this script produced used variant 2,
+# now pinned as "+fused2" (their JSON keys say "+fused"). Variant 4 gave exactly variant 2's outputs on Llama-8B.
 # One GPU session for items 2-7 of 2026-09-28's list (predictions: results/night/PREDICTIONS.md,
 # ../df11-new-decoders/results/adapter/PREDICTIONS.md, ../mantissa_compression/side_quests/
 # seed_hunt/PREDICTIONS.md). Repositories next to each other under /root: idx8-decode (here),
@@ -69,7 +71,7 @@ run "C: Mistral-Nemo 12-bit coverage" $PY $COV/coverage.py $s --out $COV/results
 run "C: Mistral-Nemo FusedMatvecAny (bench_fused --kernel 4)" $PY bench_fused.py --idx8 $i --source $s --kernel 4 --out $R/fused_nemo12b_${G}_any.json
 run "C: Mistral-Nemo control" $PY e2e.py --source $s --idx8 $i --control $R/control_nemo12b_$G.json --control-only --configs idx8+v4
 run "C: Mistral-Nemo end to end, fused" $PY e2e.py --source $s --idx8 $i --control $R/control_nemo12b_$G.json \
-    --configs bf16+graph idx8+v4+fused+graph --out $R/e2e_nemo12b_$G.json
+    --configs bf16+graph idx8+v4+fused2+graph --out $R/e2e_nemo12b_$G.json
 rm -rf $s $i
 
 # D: Qwen3-8B coverage

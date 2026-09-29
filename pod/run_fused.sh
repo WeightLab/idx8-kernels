@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 2026-09-29: e2e.py's "+fused" became variant 4; the results this script produced used variant 2,
+# now pinned as "+fused2" (their JSON keys say "+fused"). Variant 4 gave exactly variant 2's outputs on Llama-8B.
 # The fused decode + matvec in the runtime (README Result 8), on one small pod (an
 # A40 on 2026-09-27: the A100 had to wait for funds). Output: results/fused/.
 #
@@ -49,7 +51,7 @@ for k in 1 2; do
         --out $R/fused_tiny_k$k.json 2>&1 | grep -v -i warn | tee -a "$LOG" | tail -4
 done
 $PY e2e.py --source $W/tiny --idx8 $W/tiny_idx8 --new 32 --repeat 1 --out $R/e2e_tiny.json \
-    --configs bf16+graph idx8+v4+graph idx8+v4+fused+graph idx8+v4+fused 2>&1 \
+    --configs bf16+graph idx8+v4+graph idx8+v4+fused2+graph idx8+v4+fused2 2>&1 \
     | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" | tee -a "$LOG" | grep -E "^(bf16|idx8)"
 
 log "Qwen3-8B"
@@ -61,7 +63,7 @@ for k in 2 1; do
 done
 log "e2e"
 $PY e2e.py --source $W/src8 --idx8 $W/idx8_8b --control $R/control_Qwen3-8B.json --out $R/e2e_Qwen3-8B_${GPU}.json \
-    --configs bf16+graph idx8+v4+pipelined+graph idx8+v4+fused+graph idx8+v4+fused 2>&1 \
+    --configs bf16+graph idx8+v4+pipelined+graph idx8+v4+fused2+graph idx8+v4+fused2 2>&1 \
     | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" | tee -a "$LOG"
 
 log "Nsight Compute"

@@ -1056,7 +1056,7 @@ extern "C" __global__ void fused_moe_idx8_v4(
     const i64* __restrict__ table, const i64* __restrict__ sel,
     i64 b_first, i64 b_count, int in_features,
     const unsigned short* __restrict__ x0, i64 x_stride,
-    unsigned short* __restrict__ out0, i64 out_stride)
+    unsigned short* __restrict__ out0, i64 out_stride, int passes)
 {
     constexpr int MS = 3, stride = 68;
     const i64* r = table + sel[blockIdx.y] * 15;
@@ -1078,12 +1078,15 @@ extern "C" __global__ void fused_moe_idx8_v4(
     u32* s_mlut = (u32*)(smem + ((lut_bytes + 15) & ~15));
     u8* s_exp = (u8*)s_mlut + 4096 * 4;
     const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
-    float* s_part = (float*)(s_exp + T * stride);
+    float* s_part = (float*)(s_exp + T * stride);          // T * passes partial sums
     for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
     for (int k = tid; k < 4096; k += T) s_mlut[k] = mlut[k];
     const u8* s_lens = s_lut + lut_bytes - 256;
 
-    const i64 lb = (i64)blockIdx.x * T + tid;
+    // Rows longer than one CUDA block can hold (T * passes blocks of 64 weights, whole rows):
+    // the block's threads cover them in `passes` rounds of T; each round is whole warps.
+    for (int pass = 0; pass < passes; ++pass) {
+    const i64 lb = ((i64)blockIdx.x * passes + pass) * T + tid;
     const i64 b = b_first + lb;
     const bool valid = lb < b_count;
     int len = 0;
@@ -1163,10 +1166,11 @@ extern "C" __global__ void fused_moe_idx8_v4(
         }
         acc += acc2;
     }
-    s_part[tid] = acc;
+    s_part[pass * T + tid] = acc;
+    }
     __syncthreads();
     const int bpr = in_features >> 6;                      // blocks per row
-    const int rows = T / bpr;
+    const int rows = T * passes / bpr;
     const i64 rr = (i64)blockIdx.x * rows + tid;
     if (tid < rows && rr * bpr < b_count) {
         float y = 0.f;
@@ -1480,7 +1484,9 @@ class FusedMoE:
     """out[y] = W_sel[y] x[y] for one matrix of each selected expert (fused_moe_idx8_v4),
     the experts picked on the GPU (e.g. the router's top-k), with no host round trip.
     multi: an Idx8Multi of the layer's expert units (v4, 3 symbols); the matrix is
-    blocks [first_block, first_block + out * in / 64) of every unit."""
+    blocks [first_block, first_block + out * in / 64) of every unit. A CUDA block holds
+    whole rows: lcm(in / 64, 32) blocks of 64 weights, in several passes of T threads
+    when that is over 1,024 (Phi-4's down_proj: 1,120 in 5 passes of 224)."""
 
     def __init__(self, multi, first_block, out_features, in_features):
         assert all(u.version == 4 and u.syms == 3 for u in multi.units)
@@ -1490,11 +1496,16 @@ class FusedMoE:
         self.n_blocks = out_features * in_features // 64
         bpr = in_features // 64
         base = bpr * 32 // math.gcd(bpr, 32)            # lcm(bpr, 32): whole rows and warps
-        self.T = base * max(1, 512 // base)
-        assert self.T <= 1024, "rows too long for one CUDA block"
-        self.grid_x = math.ceil(out_features / (self.T // bpr))
+        if base <= 1024:
+            self.T, self.passes = base * max(1, 512 // base), 1
+        else:                                           # e.g. Phi-4 down_proj: 280 blocks per row, base 1,120
+            warps = base // 32                          # rounds of T threads: T whole warps, T <= 1024
+            self.passes = next(p for p in range(2, warps + 1) if warps % p == 0 and base // p <= 1024)
+            self.T = base // self.passes
+        group = self.T * self.passes                    # blocks of 64 weights per CUDA block
+        self.grid_x = math.ceil(out_features / (group // bpr))
         n_luts = max(u.n_luts for u in multi.units)
-        self.shared = ((n_luts * 256 + 15) & ~15) + 4096 * 4 + self.T * 68 + self.T * 4
+        self.shared = ((n_luts * 256 + 15) & ~15) + 4096 * 4 + self.T * 68 + group * 4
 
     def __call__(self, sel_ptr, n_sel, x_ptr, x_stride, out_ptr, out_stride, stream=None):
         """Addresses: sel (n_sel int64 unit indices), x (BF16, x_stride elements between
@@ -1502,7 +1513,7 @@ class FusedMoE:
         _launch(idx8_kernel("fused_moe_idx8_v4"), (self.grid_x, n_sel), (self.T,),
                 (self.m.table, np.uint64(sel_ptr), np.int64(self.b0), np.int64(self.n_blocks),
                  np.int32(self.in_f), np.uint64(x_ptr), np.int64(x_stride), np.uint64(out_ptr),
-                 np.int64(out_stride)), self.shared, stream)
+                 np.int64(out_stride), np.int32(self.passes)), self.shared, stream)
 
 
 class FusedMatvecAny:

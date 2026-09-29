@@ -129,7 +129,8 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--configs", nargs="*", help='e.g. idx8 idx8+pipelined idx8+pipelined+cache0.25 '
                     'idx8+fullembed (decode the whole embedding) idx8+loop (MoE: eager expert loop) '
-                    'idx8+v2 (kernel v2 instead of v3) idx8+v4+fused+graph (fused decode + matvec)')
+                    'idx8+v2 (kernel v2 instead of v3) idx8+v4+fused+graph (fused decode + matvec, variant 4; '
+                    '+fused2: variant 2, the default before 2026-09-29)')
     ap.add_argument("--only", nargs="*", help="run only configs whose name contains one of these")
     ap.add_argument("--control", type=Path,
                     help="reuse a control saved by an earlier run (its row and tokens), if it exists")
@@ -194,6 +195,7 @@ def main():
     graph_ref = None
     configs = a.configs or (["df11", "idx8", "df11+pipelined", "idx8+pipelined"]
                             + [f"idx8+pipelined+cache{f}" for f in a.cache_gb])
+    all_tokens = {}                             # config -> its generated tokens
     for name in configs:
         fmt, *opts = name.split("+")
         pipe = "pipelined" in opts
@@ -202,7 +204,7 @@ def main():
         kernel = next((int(o[1]) for o in opts if o in ("v2", "v3", "v4", "v4s4")), 3)
         kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts,
               "kernel": kernel, "syms": 4 if "v4s4" in opts else 3, "graph": graph,
-              "fused": 3 if "fused3" in opts else 2 if "fused" in opts else 0}
+              "fused": 3 if "fused3" in opts else 2 if "fused2" in opts else 4 if "fused" in opts else 0}
         if a.only and not any(o in name for o in a.only) or (fmt == "df11" and not a.df11):
             continue
         torch.cuda.reset_peak_memory_stats()
@@ -227,6 +229,7 @@ def main():
                 save(rows)
                 continue
             graph_ref = r.pop("tokens")
+            all_tokens[name] = graph_ref
             rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
                           "same_tokens": graph_ref == reference,
                           "first_divergence": next((i for i, (x, y) in enumerate(zip(graph_ref, reference))
@@ -252,6 +255,7 @@ def main():
             save(rows)
             continue
         toks = r.pop("tokens")
+        all_tokens[name] = toks
         # Graph rows are checked against the BF16 graph run; where BF16 cannot be
         # captured (MoE with grouped_mm), against the eager control, and the row says so.
         want = graph_ref if graph and graph_ref is not None else reference
@@ -285,7 +289,8 @@ def main():
                         "cupy": cp.__version__, "python": platform.python_version()},
            "source": a.source, "prompt_tokens": int(ids.shape[1]),
            "experts_impl_control": a.experts_impl,
-           "new_tokens": a.new, "configs": rows}
+           "new_tokens": a.new, "configs": rows,
+           "tokens": {"bf16 (control)": reference, **all_tokens}}   # every row's generated tokens
     print(json.dumps({k: {"ms_per_token": round(v["ms_per_token"], 2), "x": round(v["slowdown_vs_bf16"], 2),
                           "same": v["same_tokens"]} if "error" not in v else v for k, v in rows.items()}, indent=1))
     if a.out:
