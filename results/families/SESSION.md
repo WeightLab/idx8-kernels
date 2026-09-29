@@ -48,4 +48,5 @@ check pads gaps too (not run: it needs a GPU). It was amended to 54821e2 and pus
 public fork. The loader change is the one tested on the pod; the CPU checks were rerun on
 54821e2 (end to end on four models and three transformers versions, 20 releases loaded,
 11 mutants caught). Across all 973 compressed units of the 20 official releases (file
-headers), decode.cu reads exactly one byte past gaps.
+headers), decode.cu reads exactly one byte past gaps (data and script added 2026-09-29:
+`../../../df11-new-decoders/results/dfloat11_fix/gaps_bound.txt`, `dfloat11_fix/gaps_bound.py`).
