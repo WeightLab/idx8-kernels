@@ -19,24 +19,24 @@ sign/mantissa bytes; only the index differs:
 On Qwen3-8B idx8 files are 0.66% smaller. We found no measurement of which
 decodes faster on the same data; this repo measures it.
 
-## Tested on (2026-09-28)
+## Tested on (2026-09-29)
 
 Only these combinations were tested; each result below names its files.
 
 | what | models | GPUs |
 |---|---|---|
 | idx8 decode, bit for bit against the source | Qwen3-0.6B, 8B, 14B; DeepSeek-R1-Distill-Llama-8B; Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus | A100 SXM, H100 PCIe, L40S |
-| fused decode + matvec (kernel 2) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B | A100 SXM, A40, L40S |
-| fused, any width a multiple of 64 (FusedMatvecAny) | Mistral-Nemo-Instruct-2407; DeepSeek-R1-Distill-Llama-8B | A40 |
-| runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first on the L40S, fused on the A40) | A100 SXM, A40, L40S |
+| fused decode + matvec (kernel 2; variant 4, the default since 2026-09-29) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B (variant 4: Llama only) | A100 SXM, A40, L40S, RTX A6000 |
+| fused, any width a multiple of 64 (FusedMatvecAny) | Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus; DeepSeek-R1-Distill-Llama-8B | A40, RTX A6000 |
+| runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first on the L40S, fused on the A40), Phi-4-reasoning-plus (RTX A6000) | A100 SXM, A40, L40S, RTX A6000 |
 
 All with batch size 1, one GPU, torch 2.9.1 and transformers 5.17.0 (the versions the pod
 scripts pin; each session's `pip_freeze_*.txt` has the rest). What we expect beyond this, not tested: the decode is exact on any model
 df11pack compresses, since the format does not depend on the architecture, on NVIDIA
 GPUs of compute capability 8.0 or newer. The fused runtime also needs input widths
-that are multiples of 64, with at most 1,024 threads per CUDA block for the widths
-that are not multiples of 2,048 (Phi-4's `down_proj`, 17,920 wide, needs 1,120), and
-the module names of Qwen3, Llama and Mistral (not Phi-4's fused `qkv_proj`). Speed depends on the GPU: the
+that are multiples of 64, and a model whose linear layers have no bias; the runtime
+takes module names from the compressed model's pattern_dict, and was run on the Qwen3,
+Llama, Mistral and Phi-3 (Phi-4) layouts. Speed depends on the GPU: the
 same idx8 decode is 2x DF11's speed on the A100 and 0.98x on the L40S. Measure on yours.
 
 Found a problem, or a number that does not match? Please tell us: `REPORTING.md` says
@@ -490,7 +490,8 @@ check `results/night/PREDICTIONS.md` (4 right, 1 half, 1 right with a changed mu
   weight's sign/mantissa bytes before decoding the exponents. On DeepSeek-R1-Distill-Llama-8B
   it gives exactly kernel 2's outputs (0 of 1,504,512 differ) and is 3.2% faster
   (30.96 against 32.04 ms; cuBLAS 28.28 ms, `results/night/fused_llama8b_A40_fix_k*.json`).
-  The runtime still uses kernel 2. On the same matrices FusedMatvecAny takes 34.10 ms
+  ~~The runtime still uses kernel 2.~~ Since 2026-09-29 it is the runtime's default
+  (Result 12). On the same matrices FusedMatvecAny takes 34.10 ms
   (6% more than kernel 2), and 234 outputs differ from kernel 2's (another summation
   order, both within 2^-8).
 - Mistral-Nemo end to end, fused, CUDA graph (`results/night/e2e_nemo12b_A40.json`):
@@ -499,6 +500,39 @@ check `results/night/PREDICTIONS.md` (4 right, 1 half, 1 right with a changed mu
   graph run from eager BF16 at token 55, so this prompt gives no token evidence here;
   the weights are checked bit for bit above. These times were measured while a CPU job
   (df11pack's Chroma byte check) ran on the same pod: weaker evidence, to be repeated.
+
+## Result 12: Phi-4, and variant 4 as the default, RTX A6000
+
+2026-09-29, NVIDIA RTX A6000 (no A40 was available); session log `results/phi4/SESSION.md`,
+predictions and their check `results/phi4/PREDICTIONS.md` (7 right, 1 right only after a
+fix, kept there with the failure).
+
+- The runtime takes each unit's modules from the compressed model's pattern_dict, and
+  decodes a unit on entry to its own module (a decoder layer), not to its first linear:
+  Phi-4's layer units start with `o_proj`, which runs after `qkv_proj`, and the first run
+  failed on that.
+- FusedMatvecAny covers a row longer than one CUDA block holds in several passes:
+  Phi-4's `down_proj` (17,920 wide) in 5 passes of 224 threads. With one pass it
+  computes what it did: on Llama-8B, 0 of 1,504,512 outputs differ from the earlier code.
+  A mutant of the multi-pass code is caught.
+- Phi-4-reasoning-plus, all 40 layers + LM head (`results/phi4/fused_phi4_RTX_A6000_k4.json`):
+  within 2^-8, the same bits on every run, at least 99.974% of outputs equal to the
+  float64 result rounded to BF16; 57.37 ms against 51.52 ms for the cuBLAS matvec (1.11x).
+- Phi-4 end to end, 512-token prompt, 128 new tokens, CUDA graphs
+  (`results/phi4/e2e_phi4_RTX_A6000_fix.json`):
+
+| configuration | ms/token | vs BF16 graph | GPU memory | tokens |
+|---|---|---|---|---|
+| BF16, CUDA graph | 55.74 | 1.00x | 29.6 GB | equal to eager BF16's |
+| idx8 decode first, graph | 149.72 | 2.69x | 23.4 GB | all 128 equal to BF16's graph run |
+| **idx8 fused, graph** | **66.23** | **1.19x** | 24.6 GB | all 128 equal to BF16's graph run |
+
+- Variant 4 is now what `+fused` runs (`+fused2`: variant 2; the older pod scripts are
+  pinned to it). On Llama-8B end to end it gives exactly variant 2's 128 tokens and is
+  1.9% faster per token: 34.10 against 34.76 ms, BF16's graph run 30.29
+  (`results/phi4/e2e_llama8b_RTX_A6000.json`). On that model, idx8 decoded first gives
+  all 128 of eager BF16's tokens; BF16's own graph run differs from them from token 10,
+  and the fused runs from token 6.
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
 

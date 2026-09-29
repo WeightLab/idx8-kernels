@@ -1,0 +1,61 @@
+[07:16:45] start; idx8-decode 50db579
+[07:16:45] Phi-4 end to end, decode first and fused
+bf16 (reused) {"prefill_ms": 156.45671682432294, "ms_per_token": 56.38855131431006, "gpu_peak_GB": 29.532429312, "weights_GB": 29.3190144, "same_tokens": true}
+bf16+graph {"prefill_ms": 161.57692298293114, "ms_per_token": 55.7375711124889, "graph": true, "gpu_peak_GB": 29.603014656, "same_tokens": true, "first_divergence": null}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+graph {"prefill_ms": 253.42894112691283, "ms_per_token": 149.7192708335406, "graph": true, "gpu_peak_GB": 3.710068736, "compressed_GB": 19.70940416, "cached_units": 0, "total_GB": 23.419472896, "same_tokens": true, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+idx8+v4+fused+graph {"prefill_ms": 249.16279083117843, "ms_per_token": 66.23469720645917, "graph": true, "gpu_peak_GB": 5.60332288, "compressed_GB": 19.018394624, "cached_units": 0, "total_GB": 24.621717504, "same_tokens": true, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 56.39,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 55.74,
+  "x": 0.99,
+  "same": true
+ },
+ "idx8+v4+graph": {
+  "ms_per_token": 149.72,
+  "x": 2.66,
+  "same": true
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 66.23,
+  "x": 1.17,
+  "same": true
+ }
+}
+  wrote 35 safetensors files + config.json + generation_config.json -> /root/w/idx8_llama8b
+[07:20:38] Llama-8B end to end again, decode first and fused
+bf16 (reused) {"prefill_ms": 93.6044198460877, "ms_per_token": 30.835178101391303, "gpu_peak_GB": 16.197259776, "weights_GB": 16.060522496, "same_tokens": true}
+bf16+graph {"prefill_ms": 95.11590795591474, "ms_per_token": 30.27502739596672, "graph": true, "gpu_peak_GB": 16.317190144, "same_tokens": false, "first_divergence": 10}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+graph {"prefill_ms": 144.85636772587895, "ms_per_token": 79.6064205585033, "graph": true, "gpu_peak_GB": 2.188808192, "compressed_GB": 10.822977536, "cached_units": 0, "total_GB": 13.011785728, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 10}
+idx8+v4+fused+graph {"prefill_ms": 144.457274582237, "ms_per_token": 34.19011622652646, "graph": true, "gpu_peak_GB": 2.863973376, "compressed_GB": 10.822977536, "cached_units": 0, "total_GB": 13.686950912, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 6}
+{
+ "bf16 (control)": {
+  "ms_per_token": 30.84,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 30.28,
+  "x": 0.98,
+  "same": false
+ },
+ "idx8+v4+graph": {
+  "ms_per_token": 79.61,
+  "x": 2.58,
+  "same": false
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 34.19,
+  "x": 1.11,
+  "same": false
+ }
+}
+[07:22:20] Llama-8B fused tokens against run_phi4.sh's
+tokens: 128 differ: 0
+[07:22:20] ALL DONE

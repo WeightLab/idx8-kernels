@@ -120,7 +120,7 @@ limits the kernel; occupancy was not measured (Nsight Compute was denied on RunP
    with Llama-8B, puts the multiply (reading every weight's sign/mantissa byte) first
    and the decode second; the table load is about 16%. The variant that loads those
    bytes before decoding gives the same outputs and is 3.2% faster on an A40 (README
-   Result 11, 2026-09-28); the runtime does not use it yet.
+   Result 11, 2026-09-28); it is the runtime's default since 2026-09-29 (Result 12).
 4. MoE: ~~a fused expert kernel would also remove the synchronising `grouped_mm`
    that stops CUDA graphs there.~~ Written and checked on a tiny random MoE
    2026-09-27 (README, "Mixture of experts"); ~~Qwen3-30B-A3B not yet measured.~~
