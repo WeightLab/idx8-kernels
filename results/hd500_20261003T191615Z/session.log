@@ -1,0 +1,11 @@
+== tests_intel: env OPENCL_PLATFORM=Intel(R) OpenCL ~/venvs/opencl/bin/python -m unittest -v test_idx8_cl
+   exit 0
+== mutants_intel: ~/venvs/opencl/bin/python mutants.py --platform Intel(R) OpenCL
+   exit 0
+== check_intel: ~/venvs/opencl/bin/python check.py work/qwen3-0.6b-idx8 ../source --platform Intel(R) OpenCL --out results/hd500_20261003T191615Z/check_intel.json
+   exit 0
+== check_rusticl: env RUSTICL_ENABLE=iris ~/venvs/opencl/bin/python check.py work/qwen3-0.6b-idx8 ../source --platform rusticl --out results/hd500_20261003T191615Z/check_rusticl.json
+   exit 0
+== bench_intel: ~/venvs/opencl/bin/python bench.py work/qwen3-0.6b-idx8 ../source --platform Intel(R) OpenCL --out results/hd500_20261003T191615Z/bench_intel.json
+   exit 0
+ALL DONE results/hd500_20261003T191615Z
