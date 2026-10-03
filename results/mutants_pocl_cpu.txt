@@ -1,0 +1,11 @@
+device: pthread-Intel(R) Core(TM) i3-2365M CPU @ 1.40GHz
+unmodified kernel: tests pass
+mutant [prefix sum counts the block's own length]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [superblock index off by a factor 2]: caught: the tests crashed (exit -11)
+mutant [sign bit dropped]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [LUT walk steps 4 bits]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [escape search off by one]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [staging stride ignored on write-out]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [minimum length not added]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [peek32 second word shifted one bit short]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [barrier before the prefix sum removed]: caught by test_escape_path

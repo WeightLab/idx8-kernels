@@ -1,0 +1,81 @@
+"""Shows that the tests can fail (NORMS 5.1): runs test_idx8_cl on copies of the OpenCL
+kernel, each with one deliberate bug. Every mutant must make a test fail. The unmodified
+tests are run first and must pass, so that a failure, or a crash, under a mutant comes
+from the mutant.
+
+    python mutants.py [--platform NAME] > results/mutants_<device>.txt
+"""
+
+import os
+import subprocess
+import sys
+import tempfile
+
+import idx8_cl
+
+MUTANTS = [
+    (
+        "prefix sum counts the block's own length",
+        "for (int k = tid & ~31; k < tid; ++k)",
+        "for (int k = tid & ~31; k <= tid; ++k)",
+    ),
+    ("superblock index off by a factor 2", "superblocks[b >> 5]", "superblocks[b >> 4]"),
+    ("sign bit dropped", "((uint)(sm & 0x80) << 8)", "0u"),
+    ("LUT walk steps 4 bits", "shift -= 8;", "shift -= 4;"),
+    ("escape search off by one", "if (esc_blocks[mid] < (uint)b)", "if (esc_blocks[mid] <= (uint)b)"),
+    (
+        "staging stride ignored on write-out",
+        "s_out[(k / block) * stride + (k % block)]",
+        "s_out[(k / block) * block + (k % block)]",
+    ),
+    ("minimum length not added", "len = (int)code + minlen;", "len = (int)code;"),
+    ("peek32 second word shifted one bit short", "(w[wi + 1] >> (32 - s))", "(w[wi + 1] >> (31 - s))"),
+    (
+        "barrier before the prefix sum removed",
+        "    s_len[tid] = len;\n    barrier(CLK_LOCAL_MEM_FENCE);",
+        "    s_len[tid] = len;",
+    ),
+]
+
+
+def main():
+    plat = sys.argv[sys.argv.index("--platform") + 1] if "--platform" in sys.argv else None
+    src = idx8_cl.KERNEL_SRC
+    env = dict(os.environ)
+    if plat:
+        env["OPENCL_PLATFORM"] = plat
+    print(f"device: {idx8_cl.device(plat).name}")
+    base = subprocess.run(
+        [sys.executable, "-m", "unittest", "test_idx8_cl"], env=env, capture_output=True, text=True, check=False
+    )
+    if base.returncode != 0:  # failures under a mutant only count if the unmodified tests pass
+        raise SystemExit(f"tests fail before any mutation:\n{base.stderr[-2000:]}")
+    print("unmodified kernel: tests pass")
+    missed = 0
+    for name, old, new in MUTANTS:
+        if src.count(old) != 1:
+            raise SystemExit(f"mutant {name!r}: pattern found {src.count(old)} times")
+        with tempfile.NamedTemporaryFile("w", suffix=".cl", delete=False) as f:
+            f.write(src.replace(old, new))
+        r = subprocess.run(
+            [sys.executable, "-m", "unittest", "test_idx8_cl"],
+            env={**env, "IDX8_KERNEL_SRC": f.name},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        os.unlink(f.name)
+        failed = [ln.split()[1] for ln in r.stderr.splitlines() if ln.startswith(("FAIL:", "ERROR:"))]
+        if r.returncode == 0:
+            verdict = "NOT CAUGHT"
+            missed += 1
+        elif failed:
+            verdict = "caught by " + ", ".join(failed)
+        else:  # the process died (e.g. a memory fault from the mutant's out-of-range reads)
+            verdict = f"caught: the tests crashed (exit {r.returncode})"
+        print(f"mutant [{name}]: {verdict}", flush=True)
+    raise SystemExit(1 if missed else 0)
+
+
+if __name__ == "__main__":
+    main()

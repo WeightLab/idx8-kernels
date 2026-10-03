@@ -1,0 +1,11 @@
+# 2026-10-03T19:03:26Z df11pack 16ba538 (df11pack 0.1.1)
+# source: Qwen/Qwen3-0.6B@c1899de model.safetensors sha256 f47f71177f32bcd1...
+# df11pack compress --arch qwen3-4b --index idx8 --safe --ram 2G -o work/qwen3-0.6b-idx8 SOURCE
+See docs/INDEX_SCHEMES.md.
+compressed 28 unit(s) from 1 shard(s)
+  1433.6 MiB -> 865.7 MiB  (0.604)
+  dropped 1 tied tensor(s): lm_head.weight
+  verified 28 unit(s) against the source before writing
+  reads: device reports rotational=0
+  wrote 29 safetensors files + config.json -> work/qwen3-0.6b-idx8
+# 22.28 s, peak RSS 478336 KB, exit 0
