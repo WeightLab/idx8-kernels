@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# One GPU session on the Intel HD Graphics 500 machine. Run from the code directory, with
+# ../work/qwen3-0.6b-idx8 and ../source/model.safetensors next to it (see METHODOLOGY.md).
+# Writes everything to results/hd500_<date>/ (fetched back afterwards).
+set -u
+PY=${PY:-$HOME/venvs/opencl/bin/python}
+OUT=results/hd500_$(date -u +%Y%m%dT%H%M%SZ)
+mkdir -p "$OUT"
+ln -sfn ../work work
+export IDX8_SOURCE=$PWD/../source
+cond() {  # machine state, recorded before and after
+  { date -u +%FT%TZ; uptime; free -m; } >> "$OUT/conditions_$1.txt"
+}
+{
+  echo "commit $(cat COMMIT)"; uname -a; grep -m1 "model name" /proc/cpuinfo
+  "$PY" -c "import sys, numpy, pyopencl; print('python', sys.version.split()[0], 'numpy', numpy.__version__, 'pyopencl', pyopencl.VERSION_TEXT)"
+  RUSTICL_ENABLE=iris clinfo -l
+} > "$OUT/env.txt" 2>&1
+cond before
+step() {  # name, command...: run, log, keep going
+  local name=$1; shift
+  echo "== $name: $*" | tee -a "$OUT/session.log"
+  ( "$@" ) > "$OUT/$name.txt" 2>&1
+  echo "   exit $?" | tee -a "$OUT/session.log"
+}
+step tests_intel env OPENCL_PLATFORM="Intel(R) OpenCL" "$PY" -m unittest -v test_idx8_cl
+step mutants_intel "$PY" mutants.py --platform "Intel(R) OpenCL"
+step check_intel "$PY" check.py work/qwen3-0.6b-idx8 ../source --platform "Intel(R) OpenCL" --out "$OUT/check_intel.json"
+step check_rusticl env RUSTICL_ENABLE=iris "$PY" check.py work/qwen3-0.6b-idx8 ../source --platform rusticl --out "$OUT/check_rusticl.json"
+step bench_intel "$PY" bench.py work/qwen3-0.6b-idx8 ../source --platform "Intel(R) OpenCL" --out "$OUT/bench_intel.json"
+cond after
+echo "ALL DONE $OUT" | tee -a "$OUT/session.log"
