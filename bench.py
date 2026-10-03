@@ -1,10 +1,10 @@
 """Time the OpenCL idx8 decoder on every unit of a model, for each configuration (kernel
-variant : work-group size), against copying the same number of BF16 weights on the same
+variant : work-group size [: tiles per work-group, v3/v4 only; default --tiles]), against copying the same number of BF16 weights on the same
 device (the cost of moving uncompressed weights). OpenCL profiling times of the kernel
 alone (no host transfers), median of `--reps` launches after one warm-up launch. Each
 configuration's output is checked against the source before it is timed.
 
-    python bench.py IDX8_DIR SOURCE_DIR --platform Intel --configs v1:64,v3:128 --out results/bench_X.json
+    python bench.py IDX8_DIR SOURCE_DIR --platform Intel --configs v1:64,v3:128,v3:256:16 --out results/bench_X.json
 """
 
 import argparse
@@ -30,8 +30,11 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     dev = idx8_cl.device(a.platform)
-    configs = [(v, int(T)) for v, T in (c.split(":") for c in a.configs.split(","))]
-    decs = {f"{v}:{T}": idx8_cl.Decoder(dev, T, v, tiles=a.tiles) for v, T in configs}
+    decs = {}
+    for c in a.configs.split(","):
+        v, T, *rest = c.split(":")
+        tiles = int(rest[0]) if rest else a.tiles
+        decs[f"{v}:{T}:{tiles}" if v != "v1" else f"{v}:{T}"] = idx8_cl.Decoder(dev, int(T), v, tiles=tiles)
     d, src = fmt.Dir(a.idx8_dir), fmt.Dir(a.source_dir)
     rows = []
     t0 = time.time()
@@ -74,9 +77,10 @@ def main():
         "configs": {},
         "seconds": None,
     }
-    for name in decs:
+    for name, dec in decs.items():
         D = sum(r[name]["median_s"] for r in rows)
-        s["configs"][name] = {"decode_s_total": D, "weights_per_s": W / D, "over_copy": D / C}
+        groups = sorted({dec.work_groups(-(-r["weights"] // 64)) for r in rows})  # idx8 blocks of 64
+        s["configs"][name] = {"decode_s_total": D, "weights_per_s": W / D, "over_copy": D / C, "work_groups": groups}
     s["seconds"] = round(time.time() - t0, 1)
     print(json.dumps(s, indent=1))
     with open(a.out, "w") as f:

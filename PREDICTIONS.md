@@ -56,3 +56,25 @@ Data: `results/hd500_20261003T230551Z/`.
 | 6 | 18 of 18 mutants caught on the GPU | 18 of 18 | right |
 | 7 | best v3 1.5-3x faster than v1 (1.3-2.5 s); v4s3 a further 1.1-1.4x; v4s4 slower than v4s3; best 3-7x the copy; best work-group 128 | v3 at 256: 1.477 s, 2.59x faster than v1 (3.822 s); v4s3 at best 1.781 s, slower than v3; v4s4 3.198 s at 128 (slower than v4s3's 1.781); best 4.25x the copy; best size 256 for v3, 128 for v4s3 | half: v3's gain and the distance to the copy right; v4 does not beat v3 here, and the best size is 256 |
 | 8 | copy 0.30-0.40 s | 0.347 s | right |
+
+## Third GPU run: tiles per work-group (v3, and v4 with 3 symbols)
+
+Written 2026-10-03, before the run. Known (session 2): v3 took 2.679 s at 64 work-items
+(480 work-groups per unit), 2.648 s at 128 (240), 1.477 s at 256 (120), all with 8 tiles
+per work-group. Each work-group loads its tables (about 9.5 KB for v3) once, then decodes
+its tiles. Every unit has 245,760 idx8 blocks. Kernels unchanged since session 2 (only the
+host code computing the number of work-groups moved into `Decoder.work_groups`), so the
+mutants are not rerun; the tests are.
+
+Configurations: v3 at 256 work-items with 1, 2, 4, 8, 16, 32 tiles (960 down to 30
+work-groups); v3 at 64 / 128 work-items with 32 / 16 tiles (120 work-groups, as 256 with
+8) and with 64 / 32 tiles (60, as 256 with 16); v4 with 3 symbols at 128 / 256 work-items
+with 16 / 8 tiles (120).
+
+9. At 256 work-items, the time falls from 1 to 8 tiles and stays within 10% of the
+   8-tile time (1.48 s) from 8 to 32 tiles.
+10. At the same number of work-groups (120, and 60), the three work-group sizes run within
+    20% of each other: the number of work-groups (table loads per weight), not the size,
+    explains session 2's jump at 256.
+11. v4 with 3 symbols at 120 work-groups stays slower than v3 at 120.
+12. Every configuration decodes every unit bit for bit (bench.py refuses to time otherwise).

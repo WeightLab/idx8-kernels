@@ -2,7 +2,8 @@
 # One GPU session on the Intel HD Graphics 500 machine. Run from the code directory, with
 # ../work/qwen3-0.6b-idx8 and ../source/model.safetensors next to it (see METHODOLOGY.md).
 # Writes everything to results/hd500_<date>/ (fetched back afterwards). VARIANTS and CONFIGS
-# (variant:work-group size, comma-separated) choose what is checked and timed.
+# (variant:work-group size[:tiles], comma-separated) choose what is checked and timed;
+# VARIANTS="" skips the checks, SKIP_MUTANTS=1 the mutants (only when the kernels did not change).
 set -u
 PY=${PY:-$HOME/venvs/opencl/bin/python}
 OUT=results/hd500_$(date -u +%Y%m%dT%H%M%SZ)
@@ -25,8 +26,8 @@ step() {  # name, command...: run, log, keep going
   echo "   exit $?" | tee -a "$OUT/session.log"
 }
 step tests_intel env OPENCL_PLATFORM="Intel(R) OpenCL" "$PY" -m unittest -v test_idx8_cl
-step mutants_intel "$PY" mutants.py --platform "Intel(R) OpenCL"
-for v in ${VARIANTS:-v1 v3 v4s3 v4s4}; do
+[ -n "${SKIP_MUTANTS:-}" ] || step mutants_intel "$PY" mutants.py --platform "Intel(R) OpenCL"
+for v in ${VARIANTS-v1 v3 v4s3 v4s4}; do
   step check_intel_$v "$PY" check.py work/qwen3-0.6b-idx8 ../source --platform "Intel(R) OpenCL" --variant $v --out "$OUT/check_intel_$v.json"
   step check_rusticl_$v env RUSTICL_ENABLE=iris "$PY" check.py work/qwen3-0.6b-idx8 ../source --platform rusticl --variant $v --out "$OUT/check_rusticl_$v.json"
 done

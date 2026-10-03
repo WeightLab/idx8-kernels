@@ -312,10 +312,15 @@ class Decoder:
             u["tab"], u["tab_bytes"] = buf(m), m.itemsize * 4096
         return u
 
+    def work_groups(self, n_blocks):
+        """Work-groups launched for a unit of n_blocks idx8 blocks: one per tile of T blocks
+        for v1; for v3/v4, the tiles divided among groups of `tiles` tiles each."""
+        n_tiles = -(-n_blocks // self.T)
+        return n_tiles if self.ms is None else max(1, -(-n_tiles // self.tiles))
+
     def run(self, u):
         """Launch the decoder once; returns the OpenCL event."""
         T, k = self.T, self.k_decode
-        tiles = (u["n_blocks"] + T - 1) // T
         common = (
             u["luts"],
             np.int32(u["n_luts"]),
@@ -339,7 +344,6 @@ class Decoder:
                 cl.LocalMemory(4 * T),
                 cl.LocalMemory(2 * T * (u["block"] + 2)),
             )
-            groups = tiles
         else:
             stride = 64 + (self.ms - 1 if self.ms else 1)
             k.set_args(
@@ -353,8 +357,7 @@ class Decoder:
                 cl.LocalMemory(4 * T),
                 cl.LocalMemory((T * stride + 3) // 4 * 4),
             )
-            groups = max(1, -(-tiles // self.tiles))
-        return cl.enqueue_nd_range_kernel(self.q, k, (groups * T,), (T,))
+        return cl.enqueue_nd_range_kernel(self.q, k, (self.work_groups(u["n_blocks"]) * T,), (T,))
 
     def decode(self, t, n):
         """Decode one unit; returns the BF16 bit patterns (u16, n)."""
