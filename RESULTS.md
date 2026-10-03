@@ -73,3 +73,42 @@ work-groups also changes with the size (480 at 64 work-items, 120 at 256); which
 two drives it was not separated here (a sweep of tiles per work-group is the next run).
 
 Scope: one GPU (Gen9, 12 EUs), one model; tiles per work-group fixed at 8.
+
+## 3. What makes 256 work-items faster: tiles per work-group (2026-10-03)
+
+Data: `results/hd500_20261003T233319Z/` (commit f311729; kernels as in section 2). Each
+configuration is variant : work-group size : tiles per work-group; its output was checked
+bit for bit before timing. Sum over the 28 units of the per-unit medians of 20; the BF16
+copy took 0.340 s.
+
+| configuration | work-groups per unit | time for the 28 units | weights per second |
+|---|---|---|---|
+| v3 : 256 : 1 | 960 | 1.515 s | 291 M |
+| v3 : 256 : 2 | 480 | 1.526 s | 289 M |
+| v3 : 256 : 4 | 240 | 1.487 s | 296 M |
+| v3 : 256 : 8 | 120 | 1.475 s | 299 M |
+| v3 : 256 : 16 | 60 | 1.469 s | 300 M |
+| v3 : 256 : 32 | 30 | 1.470 s | 300 M |
+| v3 : 128 : 16 | 120 | 2.599 s | 169 M |
+| v3 : 64 : 32 | 120 | 2.587 s | 170 M |
+| v3 : 128 : 32 | 60 | 2.586 s | 170 M |
+| v3 : 64 : 64 | 60 | 2.548 s | 173 M |
+| v4 (3 symbols) : 128 : 16 | 120 | 1.739 s | 253 M |
+| v4 (3 symbols) : 256 : 8 | 120 | 1.847 s | 238 M |
+
+Measured. v3 : 256 : 8 took 1.4746 s here and 1.4773 s in session 2, on a much busier
+machine this time (load average 6.6-6.9 against 0.06-0.84): the medians reproduce within
+0.2%.
+
+Reading: the hypothesis of section 2 is wrong. Neither the number of tiles per
+work-group (1 to 32) nor the number of work-groups (960 down to 30) changes v3's time by
+more than 4%: loading the tables per work-group costs little. What matters is the
+work-group size itself: at the same number of work-groups, 256 work-items decode 1.75
+times as fast as 64 or 128. And the best variant depends on it: at 128 work-items v4 (3
+symbols) beats v3 by 1.5x, at 256 v3 beats v4. Why the size matters so much on this GPU
+is not measured here. A hypothesis to test next: how many work-groups fit at once on the
+GPU is limited by local memory (each work-group holds its own copy of the tables, 9.5 KB
+for v3, 18 KB for v4), and the compiler's choice of SIMD width differs with the size;
+both can be queried from the driver (`CL_KERNEL_LOCAL_MEM_SIZE`,
+`CL_KERNEL_PREFERRED_WORK_GROUP_SIZE_MULTIPLE`) and tested by keeping the tables in
+global memory instead.

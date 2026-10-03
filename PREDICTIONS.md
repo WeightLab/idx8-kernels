@@ -78,3 +78,14 @@ with 16 / 8 tiles (120).
     explains session 2's jump at 256.
 11. v4 with 3 symbols at 120 work-groups stays slower than v3 at 120.
 12. Every configuration decodes every unit bit for bit (bench.py refuses to time otherwise).
+
+### Outcome, third GPU run (added 2026-10-03, after the run; 9-12 unchanged)
+
+Data: `results/hd500_20261003T233319Z/`.
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| 9 | at 256: time falls from 1 to 8 tiles; within 10% of the 8-tile time from 8 to 32 | 1.515 s (1 tile), 1.526 (2), 1.487 (4), 1.475 (8), 1.469 (16), 1.470 (32): flat within 3.9% over the whole range | half: flat beyond 8, as predicted, but barely any fall before it |
+| 10 | at the same number of work-groups the three sizes run within 20% | at 120 groups: 2.587 s (64), 2.599 (128), 1.475 (256); at 60: 2.548, 2.586, 1.469 | miss: the work-group size, not the number of groups, makes the difference |
+| 11 | v4 (3 symbols) at 120 groups slower than v3 at 120 | v4 1.739 s (128) and 1.847 (256); v3 2.599 (128) and 1.475 (256) | half: true at 256; at 128 v4 is faster than v3 |
+| 12 | every configuration bit for bit | 12 of 12 (bench.py checks before timing) | right |
