@@ -1,5 +1,5 @@
 """Shows that the tests can fail (NORMS 5.1): runs test_idx8_cl on copies of the OpenCL
-kernel, each with one deliberate bug. Every mutant must make a test fail. The unmodified
+kernels (v1, and the v3/v4 source), each with one deliberate bug. Every mutant must make a test fail. The unmodified
 tests are run first and must pass, so that a failure, or a crash, under a mutant comes
 from the mutant.
 
@@ -13,27 +13,59 @@ import tempfile
 
 import idx8_cl
 
-MUTANTS = [
+MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v3/v4)
     (
+        "v1",
         "prefix sum counts the block's own length",
         "for (int k = tid & ~31; k < tid; ++k)",
         "for (int k = tid & ~31; k <= tid; ++k)",
     ),
-    ("superblock index off by a factor 2", "superblocks[b >> 5]", "superblocks[b >> 4]"),
-    ("sign bit dropped", "((uint)(sm & 0x80) << 8)", "0u"),
-    ("LUT walk steps 4 bits", "shift -= 8;", "shift -= 4;"),
-    ("escape search off by one", "if (esc_blocks[mid] < (uint)b)", "if (esc_blocks[mid] <= (uint)b)"),
+    ("v1", "superblock index off by a factor 2", "superblocks[b >> 5]", "superblocks[b >> 4]"),
+    ("v1", "sign bit dropped", "((uint)(sm & 0x80) << 8)", "0u"),
+    ("v1", "LUT walk steps 4 bits", "shift -= 8;", "shift -= 4;"),
+    ("v1", "escape search off by one", "if (esc_blocks[mid] < (uint)b)", "if (esc_blocks[mid] <= (uint)b)"),
     (
+        "v1",
         "staging stride ignored on write-out",
         "s_out[(k / block) * stride + (k % block)]",
         "s_out[(k / block) * block + (k % block)]",
     ),
-    ("minimum length not added", "len = (int)code + minlen;", "len = (int)code;"),
-    ("peek32 second word shifted one bit short", "(w[wi + 1] >> (32 - s))", "(w[wi + 1] >> (31 - s))"),
+    ("v1", "minimum length not added", "len = (int)code + minlen;", "len = (int)code;"),
+    ("v1", "peek32 second word shifted one bit short", "(w[wi + 1] >> (32 - s))", "(w[wi + 1] >> (31 - s))"),
     (
+        "v1",
         "barrier before the prefix sum removed",
         "    s_len[tid] = len;\n    barrier(CLK_LOCAL_MEM_FENCE);",
         "    s_len[tid] = len;",
+    ),
+    (
+        "fast",
+        "refill one bit off",
+        "buf |= (ulong)words[wi++] << (32 - nb);",
+        "buf |= (ulong)words[wi++] << (31 - nb);",
+    ),
+    ("fast", "v3 table indexed by 11 bits", "e = s_tab[(uint)(buf >> 52)];", "e = s_tab[(uint)(buf >> 53)];"),
+    (
+        "fast",
+        "v4 table indexed by 11 bits",
+        "const ME m = s_tab[(uint)(buf >> 52)];",
+        "const ME m = s_tab[(uint)(buf >> 53)];",
+    ),
+    ("fast", "multi-symbol count read from the wrong field", "(int)(m >> (8 * MS + 4))", "(int)(m >> (8 * MS + 5))"),
+    ("fast", "multi-symbol length field 3 bits wide", "(int)(m >> (8 * MS)) & 15", "(int)(m >> (8 * MS)) & 7"),
+    (
+        "fast",
+        "write-out swaps two weights",
+        "o.s1 = (ushort)(((uint)(sm.s1 & 0x80) << 8) | ((uint)ex[1] << 7)",
+        "o.s1 = (ushort)(((uint)(sm.s1 & 0x80) << 8) | ((uint)ex[2] << 7)",
+    ),
+    ("fast", "tail of a partial tile not written", "out[g + j] = (ushort)", "if (0) out[g + j] = (ushort)"),
+    ("fast", "start bit within the first word ignored", "const int sh = (int)(p & 31);", "const int sh = 0;"),
+    (
+        "fast",
+        "barrier between decode and write-out removed",
+        "        }\n        barrier(CLK_LOCAL_MEM_FENCE);\n\n        // write-out",
+        "        }\n\n        // write-out",
     ),
 ]
 
@@ -52,20 +84,22 @@ def main():
         raise SystemExit(f"tests fail before any mutation:\n{base.stderr[-2000:]}")
     print("unmodified kernel: tests pass")
     missed = 0
-    for name, old, new in MUTANTS:
+    for which, name, old, new in MUTANTS:
+        src = idx8_cl.KERNEL_SRC if which == "v1" else idx8_cl.FAST_SRC
         if src.count(old) != 1:
             raise SystemExit(f"mutant {name!r}: pattern found {src.count(old)} times")
         with tempfile.NamedTemporaryFile("w", suffix=".cl", delete=False) as f:
             f.write(src.replace(old, new))
+        var = "IDX8_KERNEL_SRC" if which == "v1" else "IDX8_FAST_SRC"
         r = subprocess.run(
             [sys.executable, "-m", "unittest", "test_idx8_cl"],
-            env={**env, "IDX8_KERNEL_SRC": f.name},
+            env={**env, var: f.name},
             capture_output=True,
             text=True,
             check=False,
         )
         os.unlink(f.name)
-        failed = [ln.split()[1] for ln in r.stderr.splitlines() if ln.startswith(("FAIL:", "ERROR:"))]
+        failed = sorted({ln.split()[1] for ln in r.stderr.splitlines() if ln.startswith(("FAIL:", "ERROR:"))})
         if r.returncode == 0:
             verdict = "NOT CAUGHT"
             missed += 1
@@ -73,7 +107,7 @@ def main():
             verdict = "caught by " + ", ".join(failed)
         else:  # the process died (e.g. a memory fault from the mutant's out-of-range reads)
             verdict = f"caught: the tests crashed (exit {r.returncode})"
-        print(f"mutant [{name}]: {verdict}", flush=True)
+        print(f"mutant [{which}: {name}]: {verdict}", flush=True)
     raise SystemExit(1 if missed else 0)
 
 

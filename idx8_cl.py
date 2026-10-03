@@ -1,10 +1,16 @@
-"""The idx8 decoder in OpenCL: a port of ../idx8-decode's v1 CUDA kernel (kernels.py
-`decode_idx8`, commit 780990c). One work-item per idx8 block of `block` weights; a block's
-start in the bitstream is its superblock's base plus the lengths of the blocks before it
-in the superblock (32 blocks). CUDA computes that sum with warp shuffles; here it is a
-loop over a local-memory array, so the kernel does not depend on the device's subgroup
-size. Symbols are decoded with DF11's hierarchical 8-bit LUTs; output is staged in local
-memory and written coalesced, as in the CUDA kernel.
+"""The idx8 decoder in OpenCL: ports of ../idx8-decode's CUDA kernels (kernels.py, commit
+780990c). One work-item per idx8 block of 64 weights; a block's start in the bitstream is
+its superblock's base plus the lengths of the blocks before it in the superblock (32
+blocks). CUDA computes that sum with warp shuffles; here it is a loop over a local-memory
+array, so the kernels do not depend on the device's subgroup size.
+
+- v1 (`KERNEL_SRC`): DF11's hierarchical 8-bit LUTs, one symbol per table walk; output
+  staged in local memory, written one weight at a time.
+- v3 / v4 (`FAST_SRC`, compiled with MS=0 / MS=3 / MS=4): the bits in a 64-bit register,
+  refilled a word at a time; v3 decodes a symbol with one lookup in a 4,096-entry table
+  (idx8_format.fast_lut), v4 up to MS symbols per lookup (multi_lut); both walk DF11's
+  tables only for codes longer than 12 bits. Each work-group loads the tables once and
+  decodes several tiles of blocks in turn; output written four weights per store.
 """
 
 import numpy as np
@@ -91,7 +97,143 @@ __kernel void decode_idx8(
         if (g < n_elements) out[g] = s_out[(k / block) * stride + (k % block)];
     }
 }
+"""
 
+FAST_SRC = r"""
+#ifndef MS
+#define MS 0
+#endif
+#if MS == 4
+typedef ulong ME;
+#else
+typedef uint ME;
+#endif
+#if MS
+#define TAB_T ME
+#else
+#define TAB_T ushort
+#endif
+#define BLOCK 64
+#define STRIDE (BLOCK + (MS ? MS - 1 : 1))
+
+__kernel void decode_idx8_fast(
+    __global const uchar *luts, int n_luts,
+    __global const uint *words,
+    __global const uchar *sign_mantissa,
+    __global const uchar *lengths,
+    __global const uint *superblocks,
+    __global const uint *esc_blocks,
+    __global const uint *esc_lens, int n_esc,
+    int minlen, int n_blocks, long n_elements,
+    __global const TAB_T *tab,
+    __global ushort *out,
+    __local uchar *s_lut, __local TAB_T *s_tab, __local int *s_len, __local uchar *s_exp)
+{
+    const int T = get_local_size(0), tid = get_local_id(0);
+    const int lut_bytes = n_luts * 256;
+    for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
+    for (int k = tid; k < 4096; k += T) s_tab[k] = tab[k];
+    __local const uchar *s_lens = s_lut + lut_bytes - 256;
+
+    const long n_tiles = ((long)n_blocks + T - 1) / T;
+    for (long tile = get_group_id(0); tile < n_tiles; tile += get_num_groups(0)) {
+        const long first = tile * T;
+        const long b = first + tid;
+        int len = 0;
+        if (b < n_blocks) {
+            uint code = lengths[b];
+            if (code == 255u) {
+                int lo = 0, hi = n_esc - 1;
+                while (lo < hi) {
+                    int mid = (lo + hi) >> 1;
+                    if (esc_blocks[mid] < (uint)b) lo = mid + 1; else hi = mid;
+                }
+                len = (int)esc_lens[lo];
+            } else {
+                len = (int)code + minlen;
+            }
+        }
+        s_len[tid] = len;
+        barrier(CLK_LOCAL_MEM_FENCE);       // tables loaded; lengths visible; previous tile written out
+
+        int before = 0;
+        for (int k = tid & ~31; k < tid; ++k) before += s_len[k];
+
+        if (b < n_blocks) {
+            const long p = (long)superblocks[b >> 5] + (long)before;
+            const long start = b * BLOCK;
+            const int cnt = (int)min((long)BLOCK, n_elements - start);
+            long wi = p >> 5;
+            const int sh = (int)(p & 31);
+            ulong buf = (((ulong)words[wi] << 32) | words[wi + 1]) << sh;
+            int nb = 64 - sh;
+            wi += 2;
+            for (int i = 0; i < cnt; ) {
+                if (nb < 32) { buf |= (ulong)words[wi++] << (32 - nb); nb += 32; }
+                uint e;
+#if MS
+                const ME m = s_tab[(uint)(buf >> 52)];
+                const int k = (int)(m >> (8 * MS + 4));
+                if (k) {                    // bytes past the k-th are rewritten or unused
+                    for (int j = 0; j < MS; ++j) s_exp[tid * STRIDE + i + j] = (uchar)(m >> (8 * j));
+                    const int l = (int)(m >> (8 * MS)) & 15;
+                    buf <<= l;
+                    nb -= l;
+                    i += k;
+                    continue;
+                }
+                e = 0;
+#else
+                e = s_tab[(uint)(buf >> 52)];
+#endif
+                uchar v; int l;
+                if (e) { v = (uchar)(e & 0xFF); l = (int)(e >> 8); }
+                else {
+                    const uint w = (uint)(buf >> 32);
+                    int table = 0, shift = 24;
+                    v = s_lut[(w >> 24) & 0xFF];
+                    while (v >= 240 && shift > 0) {
+                        table = 256 - v;
+                        shift -= 8;
+                        v = s_lut[table * 256 + ((w >> shift) & 0xFF)];
+                    }
+                    l = s_lens[v];
+                }
+                s_exp[tid * STRIDE + i] = v;
+                buf <<= l;
+                nb -= l;
+                ++i;
+            }
+        }
+        barrier(CLK_LOCAL_MEM_FENCE);
+
+        // write-out, four weights per step
+        const long base = first * BLOCK;
+        const int total = T * BLOCK;
+        for (int k = tid * 4; k < total; k += T * 4) {
+            const long g = base + k;
+            if (g >= n_elements) break;
+            __local const uchar *ex = s_exp + (k >> 6) * STRIDE + (k & 63);
+            if (g + 4 <= n_elements) {
+                const uchar4 sm = vload4(0, sign_mantissa + g);
+                ushort4 o;
+                o.s0 = (ushort)(((uint)(sm.s0 & 0x80) << 8) | ((uint)ex[0] << 7) | (uint)(sm.s0 & 0x7F));
+                o.s1 = (ushort)(((uint)(sm.s1 & 0x80) << 8) | ((uint)ex[1] << 7) | (uint)(sm.s1 & 0x7F));
+                o.s2 = (ushort)(((uint)(sm.s2 & 0x80) << 8) | ((uint)ex[2] << 7) | (uint)(sm.s2 & 0x7F));
+                o.s3 = (ushort)(((uint)(sm.s3 & 0x80) << 8) | ((uint)ex[3] << 7) | (uint)(sm.s3 & 0x7F));
+                vstore4(o, 0, out + g);
+            } else {
+                for (int j = 0; g + j < n_elements; ++j) {
+                    const uint sm1 = sign_mantissa[g + j];
+                    out[g + j] = (ushort)(((sm1 & 0x80) << 8) | ((uint)ex[j] << 7) | (sm1 & 0x7F));
+                }
+            }
+        }
+    }
+}
+"""
+
+COPY_SRC = r"""
 // Baseline: copy n BF16 values (read 2 bytes, write 2 bytes each).
 __kernel void copy_u16(__global const ushort *src, __global ushort *dst, long n)
 {
@@ -99,6 +241,8 @@ __kernel void copy_u16(__global const ushort *src, __global ushort *dst, long n)
     if (i < n) dst[i] = src[i];
 }
 """
+
+VARIANTS = {"v1": None, "v3": 0, "v4s3": 3, "v4s4": 4}  # name -> MS (None: the v1 kernel)
 
 
 def device(platform_substring=None):
@@ -110,15 +254,26 @@ def device(platform_substring=None):
 
 
 class Decoder:
-    def __init__(self, dev, threads=64, source=KERNEL_SRC):
+    """One variant of the decoder on one device. `source` replaces the variant's kernel
+    source (mutation tests); `tiles` is the number of tiles a v3/v4 work-group decodes in
+    turn (the tables are loaded once per work-group)."""
+
+    def __init__(self, dev, threads=64, variant="v1", tiles=8, source=None):
         if threads % fmt.SUPERBLOCK:
             raise ValueError("threads must be a multiple of 32 (superblocks must not span work-groups)")
-        self.dev, self.T = dev, threads
+        if variant not in VARIANTS:
+            raise ValueError(f"variant must be one of {list(VARIANTS)}")
+        self.dev, self.T, self.variant, self.tiles = dev, threads, variant, tiles
+        self.ms = VARIANTS[variant]
         self.ctx = cl.Context([dev])
         self.q = cl.CommandQueue(self.ctx, properties=cl.command_queue_properties.PROFILING_ENABLE)
-        self.prg = cl.Program(self.ctx, source).build()
-        self.k_decode = cl.Kernel(self.prg, "decode_idx8")
-        self.k_copy = cl.Kernel(self.prg, "copy_u16")
+        if self.ms is None:
+            prg = cl.Program(self.ctx, source or KERNEL_SRC).build()
+            self.k_decode = cl.Kernel(prg, "decode_idx8")
+        else:
+            prg = cl.Program(self.ctx, source or FAST_SRC).build(options=[f"-DMS={self.ms}"])
+            self.k_decode = cl.Kernel(prg, "decode_idx8_fast")
+        self.k_copy = cl.Kernel(cl.Program(self.ctx, COPY_SRC).build(), "copy_u16")
 
     def upload(self, t, n):
         """Device buffers for one unit (dict of df11pack fields) of n weights."""
@@ -132,8 +287,9 @@ class Decoder:
             return cl.Buffer(self.ctx, mf.READ_ONLY | mf.COPY_HOST_PTR, hostbuf=a)
 
         luts = np.ascontiguousarray(t["luts"])
-        n_blocks = (n + ix["block"] - 1) // ix["block"]
-        return {
+        if self.ms is not None and ix["block"] != 64:
+            raise ValueError(f"v3/v4 kernels are compiled for blocks of 64, not {ix['block']}")
+        u = {
             "luts": buf(luts),
             "n_luts": luts.size // 256,
             "words": buf(fmt.words_be(t["encoded_exponent"]).astype(np.uint32)),
@@ -145,17 +301,22 @@ class Decoder:
             "n_esc": int(ix["esc_blocks"].size),
             "minlen": ix["minlen"],
             "block": ix["block"],
-            "n_blocks": n_blocks,
+            "n_blocks": (n + ix["block"] - 1) // ix["block"],
             "n": n,
             "out": cl.Buffer(self.ctx, mf.WRITE_ONLY, 2 * n),
         }
+        if self.ms == 0:
+            u["tab"], u["tab_bytes"] = buf(fmt.fast_lut(luts)), 2 * 4096
+        elif self.ms:
+            m = fmt.multi_lut(luts, self.ms)
+            u["tab"], u["tab_bytes"] = buf(m), m.itemsize * 4096
+        return u
 
     def run(self, u):
         """Launch the decoder once; returns the OpenCL event."""
-        T = self.T
-        groups = (u["n_blocks"] + T - 1) // T
-        k = self.k_decode
-        k.set_args(
+        T, k = self.T, self.k_decode
+        tiles = (u["n_blocks"] + T - 1) // T
+        common = (
             u["luts"],
             np.int32(u["n_luts"]),
             u["words"],
@@ -166,14 +327,33 @@ class Decoder:
             u["esc_l"],
             np.int32(u["n_esc"]),
             np.int32(u["minlen"]),
-            np.int32(u["block"]),
-            np.int32(u["n_blocks"]),
-            np.int64(u["n"]),
-            u["out"],
-            cl.LocalMemory(u["n_luts"] * 256),
-            cl.LocalMemory(4 * T),
-            cl.LocalMemory(2 * T * (u["block"] + 2)),
         )
+        if self.ms is None:
+            k.set_args(
+                *common,
+                np.int32(u["block"]),
+                np.int32(u["n_blocks"]),
+                np.int64(u["n"]),
+                u["out"],
+                cl.LocalMemory(u["n_luts"] * 256),
+                cl.LocalMemory(4 * T),
+                cl.LocalMemory(2 * T * (u["block"] + 2)),
+            )
+            groups = tiles
+        else:
+            stride = 64 + (self.ms - 1 if self.ms else 1)
+            k.set_args(
+                *common,
+                np.int32(u["n_blocks"]),
+                np.int64(u["n"]),
+                u["tab"],
+                u["out"],
+                cl.LocalMemory(u["n_luts"] * 256),
+                cl.LocalMemory(u["tab_bytes"]),
+                cl.LocalMemory(4 * T),
+                cl.LocalMemory((T * stride + 3) // 4 * 4),
+            )
+            groups = max(1, -(-tiles // self.tiles))
         return cl.enqueue_nd_range_kernel(self.q, k, (groups * T,), (T,))
 
     def decode(self, t, n):

@@ -27,10 +27,11 @@ def main():
     ap.add_argument("source_dir")
     ap.add_argument("--platform")
     ap.add_argument("--threads", type=int, default=64)
+    ap.add_argument("--variant", default="v1", choices=list(idx8_cl.VARIANTS))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     dev = idx8_cl.device(a.platform)
-    dec = idx8_cl.Decoder(dev, a.threads)
+    dec = idx8_cl.Decoder(dev, a.threads, a.variant)
     d, src = fmt.Dir(a.idx8_dir), fmt.Dir(a.source_dir)
     rng = np.random.default_rng(0)
     rows, bad = [], 0
@@ -81,7 +82,7 @@ def main():
     }
     with open(a.out, "w") as f:
         json.dump(r, f, indent=1)
-    print(f"{r['units_equal']} of {r['units']} units bit-exact ({r['weights']:,} weights) on {dev.name}")
+    print(f"{r['units_equal']} of {r['units']} units bit-exact ({r['weights']:,} weights) on {dev.name}, {a.variant}")
     raise SystemExit(1 if bad else 0)
 
 

@@ -1,7 +1,8 @@
 """Tests of the OpenCL decoder on whatever OpenCL device is available (pocl on the CPU, or
 the Intel GPU): python -m unittest test_idx8_cl. Needs work/qwen3-0.6b-idx8 (made by the
 df11pack command in results/compress_qwen3-0.6b.log) and the source model; a missing input
-is a failure, not a skip. IDX8_KERNEL_SRC can point at another kernel source (mutants)."""
+is a failure, not a skip. Every test runs each kernel variant (v1, v3, v4s3, v4s4).
+IDX8_KERNEL_SRC / IDX8_FAST_SRC can point at another v1 / v3-v4 source (mutants)."""
 
 import os
 import unittest
@@ -16,7 +17,13 @@ HERE = Path(__file__).resolve().parent
 IDX8 = HERE / "work/qwen3-0.6b-idx8"
 SOURCE = Path(os.environ.get("IDX8_SOURCE", HERE.parent / "bf16-exponent-compression/real_model"))
 PLATFORM = os.environ.get("OPENCL_PLATFORM")
-SRC = Path(os.environ["IDX8_KERNEL_SRC"]).read_text() if os.environ.get("IDX8_KERNEL_SRC") else idx8_cl.KERNEL_SRC
+SRC_V1 = Path(os.environ["IDX8_KERNEL_SRC"]).read_text() if os.environ.get("IDX8_KERNEL_SRC") else None
+SRC_FAST = Path(os.environ["IDX8_FAST_SRC"]).read_text() if os.environ.get("IDX8_FAST_SRC") else None
+
+
+def decoder(dev, threads, variant):
+    src = SRC_V1 if variant == "v1" else SRC_FAST
+    return idx8_cl.Decoder(dev, threads, variant, tiles=3, source=src)
 
 
 def unit0():
@@ -32,15 +39,20 @@ def unit0():
 class TestDecoder(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.dec = idx8_cl.Decoder(idx8_cl.device(PLATFORM), 64, SRC)
+        cls.dev = idx8_cl.device(PLATFORM)
+        cls.decs = {v: decoder(cls.dev, 64, v) for v in idx8_cl.VARIANTS}
         cls.t, cls.ref = unit0()
 
+    def check_all(self, t, n, decs=None):
+        for v, dec in (decs or self.decs).items():
+            with self.subTest(variant=v):
+                np.testing.assert_array_equal(dec.decode(t, n), self.ref[:n])
+
     def test_unit_equals_source(self):
-        np.testing.assert_array_equal(self.dec.decode(self.t, self.ref.size), self.ref)
+        self.check_all(self.t, self.ref.size)
 
     def test_other_work_group_size(self):
-        dec = idx8_cl.Decoder(self.dec.dev, 128, SRC)
-        np.testing.assert_array_equal(dec.decode(self.t, self.ref.size), self.ref)
+        self.check_all(self.t, self.ref.size, {v: decoder(self.dev, 128, v) for v in idx8_cl.VARIANTS})
 
     def test_escape_path(self):
         # Mark more blocks as escaped (code 255) with their true lengths added to the escape
@@ -60,17 +72,15 @@ class TestDecoder(unittest.TestCase):
         t["idx8_lengths"] = lengths
         t["idx8_escape_blocks"] = blocks[order].astype("<u4").view(np.uint8)
         t["idx8_escape_lengths"] = lens[order].astype("<u4").view(np.uint8)
-        np.testing.assert_array_equal(self.dec.decode(t, self.ref.size), self.ref)
+        self.check_all(t, self.ref.size)
 
     def test_partial_last_block(self):
-        # A unit whose weight count is not a multiple of the block: decode the first
-        # n - 17 weights only (the index covers them); they must match.
-        n = self.ref.size - 17
-        np.testing.assert_array_equal(self.dec.decode(self.t, n), self.ref[:n])
+        # The first n - 17 weights only (not a multiple of 4 or of the block): they must match.
+        self.check_all(self.t, self.ref.size - 17)
 
     def test_threads_must_be_multiple_of_32(self):
         with self.assertRaises(ValueError):
-            idx8_cl.Decoder(self.dec.dev, 48, SRC)
+            idx8_cl.Decoder(self.dev, 48)
 
 
 if __name__ == "__main__":
