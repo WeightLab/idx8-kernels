@@ -11,13 +11,14 @@ Hardware: an Intel Celeron J3455 with HD Graphics 500 (Gen9, 12 execution units)
 author's machine reached over the network. Intel's OpenCL driver (NEO 24.35) and Mesa's
 (rusticl) both run on it.
 
-Status (2026-10-03): first result. The port decodes all 28 units of Qwen3-0.6B bit for
-bit on the HD Graphics 500 with Intel's and Mesa's drivers; it runs at 117 M weights per
-second, 10.8 times the time of copying the BF16 weights (`RESULTS.md`).
+Status (2026-10-03): the port decodes all 28 units of Qwen3-0.6B bit for bit on the HD
+Graphics 500 with Intel's and Mesa's drivers, in four variants. The fastest (v3, 256
+work-items) runs at 298 M weights per second, 2.6 times v1 and 4.25 times the time of
+copying the BF16 weights (`RESULTS.md`).
 
 ## Files
 
-- `idx8_cl.py`: the OpenCL kernel (port of idx8-decode's v1) and its host code.
+- `idx8_cl.py`: the OpenCL kernels (ports of idx8-decode's v1, v3 and v4) and their host code.
 - `idx8_format.py`: reads df11pack idx8 units; CPU reference decoder (from idx8-decode).
 - `check.py`: every unit against the source, bit for bit. `bench.py`: decode vs BF16 copy.
 - `test_idx8_cl.py` (tests), `mutants.py` (kernel mutants the tests must catch).

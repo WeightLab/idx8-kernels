@@ -45,3 +45,14 @@ decode the test unit bit for bit and all 18 mutants are caught
    v4 with 4 symbols slower than with 3. The best still takes 3-7x the time of the
    copy: compute-bound. The best work-group size is 128.
 8. The copy takes 0.30-0.40 s again (session 1: 0.348 s).
+
+### Outcome, second GPU run (added 2026-10-03, after the run; 5-8 unchanged)
+
+Data: `results/hd500_20261003T230551Z/`.
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| 5 | v3, v4s3, v4s4 bit for bit with NEO and rusticl | 28 of 28 units for each of the 4 variants with each driver (8 checks) | right |
+| 6 | 18 of 18 mutants caught on the GPU | 18 of 18 | right |
+| 7 | best v3 1.5-3x faster than v1 (1.3-2.5 s); v4s3 a further 1.1-1.4x; v4s4 slower than v4s3; best 3-7x the copy; best work-group 128 | v3 at 256: 1.477 s, 2.59x faster than v1 (3.822 s); v4s3 at best 1.781 s, slower than v3; v4s4 3.198 s at 128 (slower than v4s3's 1.781); best 4.25x the copy; best size 256 for v3, 128 for v4s3 | half: v3's gain and the distance to the copy right; v4 does not beat v3 here, and the best size is 256 |
+| 8 | copy 0.30-0.40 s | 0.347 s | right |
