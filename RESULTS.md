@@ -264,3 +264,14 @@ That is about half the speed of the best idx8 kernel on the same GPU (0.63-0.66 
 sections 6-7): DF11 decodes every code twice (once to count, once to place), and a
 work-item walks 512 / T windows in a row; idx8's index gives each block's start
 directly. More work-items per group (fewer windows each) is faster, up to the GPU's 256.
+
+## 9. The tests' reach on this GPU (2026-10-04)
+
+Data: `results/hd500_20261004T082139Z/`, `results/hd500_20261004T084835Z/`. With the
+1-bit-code unit (`testdata/dominant`) and a timeout in the mutant runner, 32 of the 33
+mutants were caught on the GPU in one run (the hang reported by the timeout); the
+remaining one, a missing barrier in the DF11 prefix sum, is a race: caught in session 7,
+missed in session 8. A test that decodes the same unit 8 times at each work-group size
+(test_repeated_decodes) caught it in 3 of 3 runs, in two of them as the only test that
+did. A race can still go unseen in a given run; the repeated decodes make that less likely,
+not impossible.

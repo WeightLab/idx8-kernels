@@ -238,3 +238,11 @@ Written 2026-10-04, before the run. New test (test_df11_cl.test_repeated_decodes
 real unit decoded 8 times at each of 64 / 128 / 256 work-items.
 
 31. With the new test, the missing-barrier mutant is caught in each of 3 runs.
+
+### Outcome, ninth GPU run (added 2026-10-04, after the run; 31 unchanged)
+
+Data: `results/hd500_20261004T084835Z/`.
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| 31 | the missing-barrier mutant caught in each of 3 runs | caught in 3 of 3; in runs 2 and 3 only by test_repeated_decodes | right |

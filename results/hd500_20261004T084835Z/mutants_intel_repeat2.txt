@@ -1,0 +1,3 @@
+device: Intel(R) HD Graphics 500
+unmodified kernel: tests pass
+mutant [df11: scan barrier between read and add removed]: caught by test_repeated_decodes

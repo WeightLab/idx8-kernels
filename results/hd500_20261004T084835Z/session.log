@@ -1,0 +1,9 @@
+== tests_intel: env OPENCL_PLATFORM=Intel(R) OpenCL ~/venvs/opencl/bin/python -m unittest -v test_idx8_cl
+   exit 0
+== mutants_intel: ~/venvs/opencl/bin/python mutants.py --platform Intel(R) OpenCL --only scan barrier between read and add removed
+   exit 0
+== mutants_intel_repeat2: ~/venvs/opencl/bin/python mutants.py --platform Intel(R) OpenCL --only scan barrier between read and add removed
+   exit 0
+== mutants_intel_repeat3: ~/venvs/opencl/bin/python mutants.py --platform Intel(R) OpenCL --only scan barrier between read and add removed
+   exit 0
+ALL DONE results/hd500_20261004T084835Z
