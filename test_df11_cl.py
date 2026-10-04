@@ -45,6 +45,10 @@ class TestDf11Decoder(unittest.TestCase):
     def test_synthetic_large_exponents(self):
         self.check(*unit(HERE / "testdata/df11", HERE / "testdata/source"), (64, 256))
 
+    def test_dominant_one_bit_code(self):
+        # testdata/dominant: one exponent has a 1-bit code, so a code can start at bit 63 and end at 64
+        self.check(*unit(HERE / "testdata/dominant/df11", HERE / "testdata/dominant/source"), (64, 256))
+
     def test_threads_must_divide_512(self):
         with self.assertRaises(ValueError):
             df11_cl.Df11Decoder(self.dev, 96)

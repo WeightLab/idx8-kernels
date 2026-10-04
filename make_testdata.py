@@ -4,7 +4,8 @@ the top bit set: real model weights never do (their common exponents are below 1
 mutant that drops that bit survived the real-data tests (results/hd500_20261004T*). The
 source BF16 file and its df11pack idx8 compression are written to testdata/ and committed.
 
-    python make_testdata.py ../df11pack/target/release/df11pack
+    python make_testdata.py ../df11pack/target/release/df11pack              (testdata/source, idx8)
+    python make_testdata.py ../df11pack/target/release/df11pack --dominant   (testdata/dominant/)
 """
 
 import json
@@ -47,6 +48,38 @@ def write_safetensors(path, tensors):
     path.write_bytes(struct.pack("<Q", len(h)) + h + b"".join(blobs))
 
 
+def compress(df11pack, out, idx8):
+    cmd = [
+        df11pack,
+        "compress",
+        "--arch",
+        str(OUT / "arch.toml"),
+        "--safe",
+        "-o",
+        str(out / ("idx8" if idx8 else "df11")),
+    ]
+    subprocess.run(cmd + (["--index", "idx8"] if idx8 else []) + [str(out / "source")], check=True)
+
+
+def dominant(df11pack):
+    """testdata/dominant/: 70% of the weights share one exponent (126: |w| in [0.5, 1)), so
+    the Huffman code gives it a 1-bit code, which a decoder must handle at a window's end."""
+    rng = np.random.default_rng(2027)
+    out = OUT / "dominant"
+    (out / "source").mkdir(parents=True, exist_ok=True)
+    w = {}
+    for a in ("up_proj", "down_proj"):
+        x = rng.standard_normal((256, 256)) * 0.05
+        dom = rng.random((256, 256)) < 0.7
+        x[dom] = rng.uniform(0.5, 1.0, int(dom.sum())) * np.sign(rng.standard_normal(int(dom.sum())))
+        w[f"model.layers.0.mlp.{a}.weight"] = bf16(x)
+    write_safetensors(out / "source" / "model.safetensors", w)
+    e = (np.concatenate(list(w.values())) >> 7) & 0xFF
+    print(f"dominant: share of exponent 126: {(e == 126).mean():.3f}")
+    for idx8 in (True, False):
+        compress(df11pack, out, idx8)
+
+
 def main(df11pack):
     rng = np.random.default_rng(2026)
     src = OUT / "source"
@@ -76,4 +109,7 @@ def main(df11pack):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if "--dominant" in sys.argv:
+        dominant(sys.argv[1])
+    else:
+        main(sys.argv[1])

@@ -129,6 +129,8 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
         "const uint sm = sign_mantissa[first + tid + 1];",
     ),
 ]
+TIMEOUT_S = 600  # unmodified tests take under 2 minutes on the GPU; a mutant can make a kernel loop forever
+
 # kind -> (kernel source, environment variable the tests read it from, test module)
 SOURCES = {
     "v1": (idx8_cl.KERNEL_SRC, "IDX8_KERNEL_SRC", "test_idx8_cl"),
@@ -162,13 +164,19 @@ def main():
         src, var, tests = SOURCES[which]
         with tempfile.NamedTemporaryFile("w", suffix=".cl", delete=False) as f:
             f.write(src.replace(old, new))
-        r = subprocess.run(
-            [sys.executable, "-m", "unittest", tests],
-            env={**env, var: f.name},
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            r = subprocess.run(
+                [sys.executable, "-m", "unittest", tests],
+                env={**env, var: f.name},
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            os.unlink(f.name)
+            print(f"mutant [{which}: {name}]: caught: the tests did not finish in {TIMEOUT_S} s (a hang)", flush=True)
+            continue
         os.unlink(f.name)
         failed = sorted({ln.split()[1] for ln in r.stderr.splitlines() if ln.startswith(("FAIL:", "ERROR:"))})
         if r.returncode == 0:

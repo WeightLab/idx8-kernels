@@ -148,6 +148,19 @@ class TestDecoder(unittest.TestCase):
                 want = idx8_cl.exponent_sums(ref) if nw else ref
                 np.testing.assert_array_equal(decoder(self.dev, 64, v).decode(t, ref.size), want)
 
+    def test_dominant_one_bit_code(self):
+        # testdata/dominant: one exponent has a 1-bit code (make_testdata.py --dominant)
+        d, src = fmt.Dir(HERE / "testdata/dominant/idx8"), fmt.Dir(HERE / "testdata/dominant/source")
+        unit = d.units()[0]
+        t = fmt.load_unit(d, unit, fmt.IDX8_FIELDS)
+        ref = np.concatenate(
+            [src.read(n).view("<u2") for n in fmt.unit_weight_names(HERE / "testdata/dominant/idx8", unit)]
+        )
+        for v, (_, _, nw) in idx8_cl.VARIANTS.items():
+            with self.subTest(variant=v):
+                want = idx8_cl.exponent_sums(ref) if nw else ref
+                np.testing.assert_array_equal(decoder(self.dev, 64, v).decode(t, ref.size), want)
+
     def test_threads_must_be_multiple_of_32(self):
         with self.assertRaises(ValueError):
             idx8_cl.Decoder(self.dev, 48)
