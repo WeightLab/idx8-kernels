@@ -64,8 +64,8 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
     (
         "fast",
         "barrier between decode and write-out removed",
-        "        }\n        barrier(CLK_LOCAL_MEM_FENCE);\n\n        // write-out",
-        "        }\n\n        // write-out",
+        "        barrier(CLK_LOCAL_MEM_FENCE);           // also keeps the next tile's lengths from overwriting this one's\n",
+        "",
     ),
     (
         "fast",
@@ -78,6 +78,13 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
         "lengths table off by one entry (global/constant tables)",
         "    TQ const uchar *s_lens = luts + lut_bytes - 256;",
         "    TQ const uchar *s_lens = luts + lut_bytes - 255;",
+    ),
+    ("fast", "decode-only sum skips single-lookup symbols", "                acc += v;", "                acc += 0;"),
+    (
+        "fast",
+        "decode-only sum drops the top bit of multi-lookup symbols",
+        "acc += (uint)(m >> (8 * j)) & 0xFF;",
+        "acc += (uint)(m >> (8 * j)) & 0x7F;",
     ),
 ]
 

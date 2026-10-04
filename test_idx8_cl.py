@@ -1,7 +1,8 @@
 """Tests of the OpenCL decoder on whatever OpenCL device is available (pocl on the CPU, or
 the Intel GPU): python -m unittest test_idx8_cl. Needs work/qwen3-0.6b-idx8 (made by the
 df11pack command in results/compress_qwen3-0.6b.log) and the source model; a missing input
-is a failure, not a skip. Every test runs each kernel variant (v1, v3, v4s3, v4s4).
+is a failure, not a skip. Every test runs each kernel variant that writes weights; the
+NOWRITE variants (decode only) are checked against per-block exponent sums of the source.
 IDX8_KERNEL_SRC / IDX8_FAST_SRC can point at another v1 / v3-v4 source (mutants)."""
 
 import os
@@ -40,7 +41,9 @@ class TestDecoder(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.dev = idx8_cl.device(PLATFORM)
-        cls.decs = {v: decoder(cls.dev, 64, v) for v in idx8_cl.VARIANTS}
+        cls.full = [v for v, (_, _, nw) in idx8_cl.VARIANTS.items() if not nw]
+        cls.nowrite = [v for v, (_, _, nw) in idx8_cl.VARIANTS.items() if nw]
+        cls.decs = {v: decoder(cls.dev, 64, v) for v in cls.full}
         cls.t, cls.ref = unit0()
 
     def check_all(self, t, n, decs=None):
@@ -52,7 +55,7 @@ class TestDecoder(unittest.TestCase):
         self.check_all(self.t, self.ref.size)
 
     def test_other_work_group_size(self):
-        self.check_all(self.t, self.ref.size, {v: decoder(self.dev, 128, v) for v in idx8_cl.VARIANTS})
+        self.check_all(self.t, self.ref.size, {v: decoder(self.dev, 128, v) for v in self.full})
 
     def test_escape_path(self):
         # Mark more blocks as escaped (code 255) with their true lengths added to the escape
@@ -77,6 +80,18 @@ class TestDecoder(unittest.TestCase):
     def test_partial_last_block(self):
         # The first n - 17 weights only (not a multiple of 4 or of the block): they must match.
         self.check_all(self.t, self.ref.size - 17)
+
+    def test_nowrite_exponent_sums(self):
+        want = idx8_cl.exponent_sums(self.ref)
+        for v in self.nowrite:
+            for T in (64, 128):
+                with self.subTest(variant=v, threads=T):
+                    np.testing.assert_array_equal(decoder(self.dev, T, v).decode(self.t, self.ref.size), want)
+        n = self.ref.size - 17  # a partial last block
+        for v in self.nowrite:
+            with self.subTest(variant=v, partial=True):
+                got = decoder(self.dev, 64, v).decode(self.t, n)
+                np.testing.assert_array_equal(got, idx8_cl.exponent_sums(self.ref[:n]))
 
     def test_threads_must_be_multiple_of_32(self):
         with self.assertRaises(ValueError):

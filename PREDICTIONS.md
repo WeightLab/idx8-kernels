@@ -125,3 +125,24 @@ Data: `results/hd500_20261004T005801Z/` and, for the mutants, `results/hd500_202
 
 Not predicted: v4 with 3 symbols and tables in global memory is the fastest kernel so far
 (0.932 s at 128 work-items, 1.58x v3's best).
+
+## Fifth GPU run: v4 with tables out of local memory, and the cost of the write-out
+
+Written 2026-10-04, before the run. Known (session 4): v4s3g 0.932 s at 128 work-items,
+0.994 s at 256; v3g 1.50-1.56 s at every size; v3g and v3c within 1.4%. On the A100
+(idx8-decode Result 7) the write-out was 48% of v4's decode time and 40% of v3's. A smoke
+test on the CPU (pocl, not recorded) gave v4s3g decode-only at about 58% of the full time.
+
+New variants: v4s4g (4 symbols, tables in global memory), v4s3c (3 symbols, constant
+memory), and v3g_nw / v4s3g_nw (decode only: each block's exponent sum instead of the
+weights, checked against the source's sums).
+
+17. v4s3g is fastest at 96 or 128 work-items, within 10% of 0.932 s; no size goes under
+    0.85 s.
+18. v4s4g is 10-40% slower than v4s3g at the same size: its 32 KB table fits the GPU's
+    cache less well.
+19. v4s3c runs within 10% of v4s3g.
+20. The write-out (full decode minus decode-only) is 35-55% of v4s3g's time and 25-45% of
+    v3g's.
+21. v4s4g and v4s3c decode all 28 units bit for bit with both drivers; the decode-only
+    variants match the source's exponent sums; all 22 mutants are caught on the GPU.

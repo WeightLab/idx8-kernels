@@ -2,7 +2,8 @@
 variant : work-group size [: tiles per work-group, v3/v4 only; default --tiles]), against copying the same number of BF16 weights on the same
 device (the cost of moving uncompressed weights). OpenCL profiling times of the kernel
 alone (no host transfers), median of `--reps` launches after one warm-up launch. Each
-configuration's output is checked against the source before it is timed.
+configuration's output is checked against the source before it is timed (for the
+decode-only `_nw` variants: their per-block exponent sums against the source's).
 
     python bench.py IDX8_DIR SOURCE_DIR --platform Intel --configs v1:64,v3:128,v3:256:16 --out results/bench_X.json
 """
@@ -49,9 +50,10 @@ def main():
         for name, dec in decs.items():
             u = dec.upload(t, n)
             dec.run(u).wait()
-            out = np.empty(n, np.uint16)
+            out = np.empty(u["n_blocks"] if dec.nowrite else n, np.uint16)
             cl.enqueue_copy(dec.q, out, u["out"]).wait()
-            if not np.array_equal(out, ref):
+            want = idx8_cl.exponent_sums(ref) if dec.nowrite else ref  # decode-only: per-block exponent sums
+            if not np.array_equal(out, want):
                 raise SystemExit(f"{unit} {name}: decoded output differs from the source; not timing a wrong decoder")
             td = dec.time_decode(u, a.reps)
             r[name] = {"median_s": float(np.median(td)), "all_s": td}

@@ -7,7 +7,8 @@ array, so the kernels do not depend on the device's subgroup size.
 - v1 (`KERNEL_SRC`): DF11's hierarchical 8-bit LUTs, one symbol per table walk; output
   staged in local memory, written one weight at a time.
 - v3 / v4 (`FAST_SRC`, compiled with MS=0 / MS=3 / MS=4; TSPACE=0 / 1 / 2 keeps the tables
-  in local / global / constant memory: variants v3, v3g, v3c, v4s3g): the bits in a 64-bit register,
+  in local / global / constant memory; NOWRITE=1 decodes without writing the weights, for
+  timing the write-out; variants in `VARIANTS`): the bits in a 64-bit register,
   refilled a word at a time; v3 decodes a symbol with one lookup in a 4,096-entry table
   (idx8_format.fast_lut), v4 up to MS symbols per lookup (multi_lut); both walk DF11's
   tables only for codes longer than 12 bits. Each work-group loads the tables once and
@@ -122,6 +123,9 @@ typedef uint ME;
 #else
 #define TQ __global
 #endif
+#ifndef NOWRITE
+#define NOWRITE 0                           // 1: decode only; out[b] = sum of block b's exponent symbols (mod 2^16)
+#endif
 #define BLOCK 64
 #define STRIDE (BLOCK + (MS ? MS - 1 : 1))
 
@@ -185,6 +189,7 @@ __kernel void decode_idx8_fast(
             ulong buf = (((ulong)words[wi] << 32) | words[wi + 1]) << sh;
             int nb = 64 - sh;
             wi += 2;
+            uint acc = 0;
             for (int i = 0; i < cnt; ) {
                 if (nb < 32) { buf |= (ulong)words[wi++] << (32 - nb); nb += 32; }
                 uint e;
@@ -192,7 +197,12 @@ __kernel void decode_idx8_fast(
                 const ME m = TABP[(uint)(buf >> 52)];
                 const int k = (int)(m >> (8 * MS + 4));
                 if (k) {                    // bytes past the k-th are rewritten or unused
+#if NOWRITE
+                    for (int j = 0; j < MS; ++j)
+                        if (j < k && i + j < cnt) acc += (uint)(m >> (8 * j)) & 0xFF;
+#else
                     for (int j = 0; j < MS; ++j) s_exp[tid * STRIDE + i + j] = (uchar)(m >> (8 * j));
+#endif
                     const int l = (int)(m >> (8 * MS)) & 15;
                     buf <<= l;
                     nb -= l;
@@ -216,13 +226,21 @@ __kernel void decode_idx8_fast(
                     }
                     l = s_lens[v];
                 }
+#if NOWRITE
+                acc += v;
+#else
                 s_exp[tid * STRIDE + i] = v;
+#endif
                 buf <<= l;
                 nb -= l;
                 ++i;
             }
+#if NOWRITE
+            out[b] = (ushort)acc;
+#endif
         }
-        barrier(CLK_LOCAL_MEM_FENCE);
+        barrier(CLK_LOCAL_MEM_FENCE);           // also keeps the next tile's lengths from overwriting this one's
+#if !NOWRITE
 
         // write-out, four weights per step
         const long base = first * BLOCK;
@@ -246,6 +264,7 @@ __kernel void decode_idx8_fast(
                 }
             }
         }
+#endif
     }
 }
 """
@@ -259,15 +278,20 @@ __kernel void copy_u16(__global const ushort *src, __global ushort *dst, long n)
 }
 """
 
-# name -> (MS, TSPACE): MS None is the v1 kernel; TSPACE 0/1/2: tables in local/global/constant memory
+# name -> (MS, TSPACE, NOWRITE): MS None is the v1 kernel; TSPACE 0/1/2: tables in local/global/constant
+# memory; NOWRITE 1: decode without writing the weights (output: one exponent sum per block; timing only)
 VARIANTS = {
-    "v1": (None, 0),
-    "v3": (0, 0),
-    "v4s3": (3, 0),
-    "v4s4": (4, 0),
-    "v3g": (0, 1),
-    "v3c": (0, 2),
-    "v4s3g": (3, 1),
+    "v1": (None, 0, 0),
+    "v3": (0, 0, 0),
+    "v4s3": (3, 0, 0),
+    "v4s4": (4, 0, 0),
+    "v3g": (0, 1, 0),
+    "v3c": (0, 2, 0),
+    "v4s3g": (3, 1, 0),
+    "v4s4g": (4, 1, 0),
+    "v4s3c": (3, 2, 0),
+    "v3g_nw": (0, 1, 1),
+    "v4s3g_nw": (3, 1, 1),
 }
 
 
@@ -277,6 +301,13 @@ def device(platform_substring=None):
         if platform_substring is None or platform_substring.lower() in p.name.lower():
             return p.get_devices()[0]
     raise RuntimeError(f"no OpenCL platform matching {platform_substring!r}: {[p.name for p in cl.get_platforms()]}")
+
+
+def exponent_sums(bf16, block=64):
+    """Ground truth for NOWRITE variants: per block, the sum of the BF16 exponents mod 2^16."""
+    e = ((bf16 >> 7) & 0xFF).astype(np.int64)
+    pad = -e.size % block
+    return (np.concatenate([e, np.zeros(pad, np.int64)]).reshape(-1, block).sum(1) & 0xFFFF).astype(np.uint16)
 
 
 class Decoder:
@@ -290,14 +321,16 @@ class Decoder:
         if variant not in VARIANTS:
             raise ValueError(f"variant must be one of {list(VARIANTS)}")
         self.dev, self.T, self.variant, self.tiles = dev, threads, variant, tiles
-        self.ms, self.tspace = VARIANTS[variant]
+        self.ms, self.tspace, self.nowrite = VARIANTS[variant]
         self.ctx = cl.Context([dev])
         self.q = cl.CommandQueue(self.ctx, properties=cl.command_queue_properties.PROFILING_ENABLE)
         if self.ms is None:
             prg = cl.Program(self.ctx, source or KERNEL_SRC).build()
             self.k_decode = cl.Kernel(prg, "decode_idx8")
         else:
-            prg = cl.Program(self.ctx, source or FAST_SRC).build(options=[f"-DMS={self.ms}", f"-DTSPACE={self.tspace}"])
+            prg = cl.Program(self.ctx, source or FAST_SRC).build(
+                options=[f"-DMS={self.ms}", f"-DTSPACE={self.tspace}", f"-DNOWRITE={self.nowrite}"]
+            )
             self.k_decode = cl.Kernel(prg, "decode_idx8_fast")
         self.k_copy = cl.Kernel(cl.Program(self.ctx, COPY_SRC).build(), "copy_u16")
 
@@ -329,7 +362,7 @@ class Decoder:
             "block": ix["block"],
             "n_blocks": (n + ix["block"] - 1) // ix["block"],
             "n": n,
-            "out": cl.Buffer(self.ctx, mf.WRITE_ONLY, 2 * n),
+            "out": cl.Buffer(self.ctx, mf.WRITE_ONLY, 2 * (-(-n // ix["block"]) if self.nowrite else n)),
         }
         if self.ms == 0:
             u["tab"], u["tab_bytes"] = buf(fmt.fast_lut(luts)), 2 * 4096
@@ -386,10 +419,11 @@ class Decoder:
         return cl.enqueue_nd_range_kernel(self.q, k, (self.work_groups(u["n_blocks"]) * T,), (T,))
 
     def decode(self, t, n):
-        """Decode one unit; returns the BF16 bit patterns (u16, n)."""
+        """Decode one unit; returns the BF16 bit patterns (u16, n), or for a NOWRITE variant one
+        sum of exponent symbols per block (u16, mod 2^16)."""
         u = self.upload(t, n)
         self.run(u).wait()
-        out = np.empty(n, np.uint16)
+        out = np.empty(u["n_blocks"] if self.nowrite else n, np.uint16)
         cl.enqueue_copy(self.q, out, u["out"]).wait()
         return out
 
