@@ -44,7 +44,7 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
         "buf |= (ulong)words[wi++] << (32 - nb);",
         "buf |= (ulong)words[wi++] << (31 - nb);",
     ),
-    ("fast", "v3 table indexed by 11 bits", "e = s_tab[(uint)(buf >> 52)];", "e = s_tab[(uint)(buf >> 53)];"),
+    ("fast", "v3 table indexed by 11 bits", "e = TABP[(uint)(buf >> 52)];", "e = TABP[(uint)(buf >> 53)];"),
     (
         "fast",
         "v4 table indexed by 11 bits",

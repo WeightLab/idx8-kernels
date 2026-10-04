@@ -89,3 +89,25 @@ Data: `results/hd500_20261003T233319Z/`.
 | 10 | at the same number of work-groups the three sizes run within 20% | at 120 groups: 2.587 s (64), 2.599 (128), 1.475 (256); at 60: 2.548, 2.586, 1.469 | miss: the work-group size, not the number of groups, makes the difference |
 | 11 | v4 (3 symbols) at 120 groups slower than v3 at 120 | v4 1.739 s (128) and 1.847 (256); v3 2.599 (128) and 1.475 (256) | half: true at 256; at 128 v4 is faster than v3 |
 | 12 | every configuration bit for bit | 12 of 12 (bench.py checks before timing) | right |
+
+## Fourth GPU run: why the work-group size matters (tables out of local memory)
+
+Written 2026-10-04, before the run. Known (session 3): v3 takes 1.47-1.53 s at 256
+work-items whatever the number of tiles or work-groups, and 2.55-2.60 s at 64 or 128.
+Hypothesis under test: how many work-groups the GPU runs at once is limited by local
+memory, because each work-group holds its own copy of the tables (v3: 8 KB fast table +
+1.3 KB of DF11 tables, on top of its staging buffer); and/or the compiler picks a
+different SIMD width for each size. New variants keep the tables in global memory (v3g,
+v4s3g) or constant memory (v3c); everything else is identical. kinfo.py asks the driver
+what it compiled.
+
+13. The driver reports one SIMD width per kernel, the same whatever work-group size it is
+    launched with (it is chosen when the kernel is compiled): the SIMD half of the
+    hypothesis is false. Local memory per work-group for v3: about 14 KB at 64 work-items,
+    18 KB at 128, 27 KB at 256 (on the CPU driver: 27,136 bytes at 256).
+14. With the tables out of local memory (v3g, v3c), 64 and 128 work-items run within 15% of
+    v3 at 256 (1.47 s), and so does 256: the local-memory limit on concurrent
+    work-groups was what made 64 and 128 slow.
+15. v3g and v3c run within 20% of each other.
+16. v3g, v3c and v4s3g decode all 28 units bit for bit with both drivers; all 20 mutants
+    are caught on the GPU.

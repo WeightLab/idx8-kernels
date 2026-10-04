@@ -6,7 +6,8 @@ array, so the kernels do not depend on the device's subgroup size.
 
 - v1 (`KERNEL_SRC`): DF11's hierarchical 8-bit LUTs, one symbol per table walk; output
   staged in local memory, written one weight at a time.
-- v3 / v4 (`FAST_SRC`, compiled with MS=0 / MS=3 / MS=4): the bits in a 64-bit register,
+- v3 / v4 (`FAST_SRC`, compiled with MS=0 / MS=3 / MS=4; TSPACE=0 / 1 / 2 keeps the tables
+  in local / global / constant memory: variants v3, v3g, v3c, v4s3g): the bits in a 64-bit register,
   refilled a word at a time; v3 decodes a symbol with one lookup in a 4,096-entry table
   (idx8_format.fast_lut), v4 up to MS symbols per lookup (multi_lut); both walk DF11's
   tables only for codes longer than 12 bits. Each work-group loads the tables once and
@@ -113,11 +114,19 @@ typedef uint ME;
 #else
 #define TAB_T ushort
 #endif
+#ifndef TSPACE
+#define TSPACE 0                            // where the tables are read from: 0 local, 1 global, 2 constant
+#endif
+#if TSPACE == 2
+#define TQ __constant
+#else
+#define TQ __global
+#endif
 #define BLOCK 64
 #define STRIDE (BLOCK + (MS ? MS - 1 : 1))
 
 __kernel void decode_idx8_fast(
-    __global const uchar *luts, int n_luts,
+    TQ const uchar *luts, int n_luts,
     __global const uint *words,
     __global const uchar *sign_mantissa,
     __global const uchar *lengths,
@@ -125,15 +134,23 @@ __kernel void decode_idx8_fast(
     __global const uint *esc_blocks,
     __global const uint *esc_lens, int n_esc,
     int minlen, int n_blocks, long n_elements,
-    __global const TAB_T *tab,
+    TQ const TAB_T *tab,
     __global ushort *out,
     __local uchar *s_lut, __local TAB_T *s_tab, __local int *s_len, __local uchar *s_exp)
 {
     const int T = get_local_size(0), tid = get_local_id(0);
     const int lut_bytes = n_luts * 256;
+#if TSPACE == 0
     for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
     for (int k = tid; k < 4096; k += T) s_tab[k] = tab[k];
+#define LUTP s_lut
+#define TABP s_tab
     __local const uchar *s_lens = s_lut + lut_bytes - 256;
+#else
+#define LUTP luts
+#define TABP tab
+    TQ const uchar *s_lens = luts + lut_bytes - 256;
+#endif
 
     const long n_tiles = ((long)n_blocks + T - 1) / T;
     for (long tile = get_group_id(0); tile < n_tiles; tile += get_num_groups(0)) {
@@ -172,7 +189,7 @@ __kernel void decode_idx8_fast(
                 if (nb < 32) { buf |= (ulong)words[wi++] << (32 - nb); nb += 32; }
                 uint e;
 #if MS
-                const ME m = s_tab[(uint)(buf >> 52)];
+                const ME m = TABP[(uint)(buf >> 52)];
                 const int k = (int)(m >> (8 * MS + 4));
                 if (k) {                    // bytes past the k-th are rewritten or unused
                     for (int j = 0; j < MS; ++j) s_exp[tid * STRIDE + i + j] = (uchar)(m >> (8 * j));
@@ -184,18 +201,18 @@ __kernel void decode_idx8_fast(
                 }
                 e = 0;
 #else
-                e = s_tab[(uint)(buf >> 52)];
+                e = TABP[(uint)(buf >> 52)];
 #endif
                 uchar v; int l;
                 if (e) { v = (uchar)(e & 0xFF); l = (int)(e >> 8); }
                 else {
                     const uint w = (uint)(buf >> 32);
                     int table = 0, shift = 24;
-                    v = s_lut[(w >> 24) & 0xFF];
+                    v = LUTP[(w >> 24) & 0xFF];
                     while (v >= 240 && shift > 0) {
                         table = 256 - v;
                         shift -= 8;
-                        v = s_lut[table * 256 + ((w >> shift) & 0xFF)];
+                        v = LUTP[table * 256 + ((w >> shift) & 0xFF)];
                     }
                     l = s_lens[v];
                 }
@@ -242,7 +259,16 @@ __kernel void copy_u16(__global const ushort *src, __global ushort *dst, long n)
 }
 """
 
-VARIANTS = {"v1": None, "v3": 0, "v4s3": 3, "v4s4": 4}  # name -> MS (None: the v1 kernel)
+# name -> (MS, TSPACE): MS None is the v1 kernel; TSPACE 0/1/2: tables in local/global/constant memory
+VARIANTS = {
+    "v1": (None, 0),
+    "v3": (0, 0),
+    "v4s3": (3, 0),
+    "v4s4": (4, 0),
+    "v3g": (0, 1),
+    "v3c": (0, 2),
+    "v4s3g": (3, 1),
+}
 
 
 def device(platform_substring=None):
@@ -264,14 +290,14 @@ class Decoder:
         if variant not in VARIANTS:
             raise ValueError(f"variant must be one of {list(VARIANTS)}")
         self.dev, self.T, self.variant, self.tiles = dev, threads, variant, tiles
-        self.ms = VARIANTS[variant]
+        self.ms, self.tspace = VARIANTS[variant]
         self.ctx = cl.Context([dev])
         self.q = cl.CommandQueue(self.ctx, properties=cl.command_queue_properties.PROFILING_ENABLE)
         if self.ms is None:
             prg = cl.Program(self.ctx, source or KERNEL_SRC).build()
             self.k_decode = cl.Kernel(prg, "decode_idx8")
         else:
-            prg = cl.Program(self.ctx, source or FAST_SRC).build(options=[f"-DMS={self.ms}"])
+            prg = cl.Program(self.ctx, source or FAST_SRC).build(options=[f"-DMS={self.ms}", f"-DTSPACE={self.tspace}"])
             self.k_decode = cl.Kernel(prg, "decode_idx8_fast")
         self.k_copy = cl.Kernel(cl.Program(self.ctx, COPY_SRC).build(), "copy_u16")
 
@@ -352,8 +378,8 @@ class Decoder:
                 np.int64(u["n"]),
                 u["tab"],
                 u["out"],
-                cl.LocalMemory(u["n_luts"] * 256),
-                cl.LocalMemory(u["tab_bytes"]),
+                cl.LocalMemory(u["n_luts"] * 256 if self.tspace == 0 else 4),
+                cl.LocalMemory(u["tab_bytes"] if self.tspace == 0 else 8),
                 cl.LocalMemory(4 * T),
                 cl.LocalMemory((T * stride + 3) // 4 * 4),
             )
