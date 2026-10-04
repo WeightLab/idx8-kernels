@@ -32,7 +32,7 @@ $PY -c "import cupy, torch; cupy.zeros(1); assert torch.cuda.is_available(); pri
     | tee -a "$LOG" || die "cupy/torch"
 $X/venv/bin/pip freeze > $R/pip_freeze.txt
 BIN=$X/bin/df11pack
-[ -x $BIN ] || { mkdir -p $X/bin && tar -C $X/bin -xzf <(curl -sSfL https://github.com/ArnauFerma/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz); }
+[ -x $BIN ] || { mkdir -p $X/bin && tar -C $X/bin -xzf <(curl -sSfL https://github.com/WeightLab/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz); }
 [ -x $BIN ] || BIN=$(find $X/bin -name df11pack -type f | head -1)
 [ -x "$BIN" ] || die "df11pack binary"
 log "df11pack: $($BIN --version)"

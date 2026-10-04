@@ -23,7 +23,7 @@ PY=$W/venv/bin/python
 $PY -c "import cupy, torch; cupy.zeros(1); assert torch.cuda.is_available(); print('torch', torch.__version__)" \
     | tee -a "$LOG" || die "cupy/torch"
 [ -x "$HOME/.cargo/bin/cargo" ] || curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal > /dev/null
-[ -d $W/df11pack ] || git clone -q https://github.com/ArnauFerma/df11pack $W/df11pack
+[ -d $W/df11pack ] || git clone -q https://github.com/WeightLab/df11pack $W/df11pack
 (cd $W/df11pack && "$HOME/.cargo/bin/cargo" build -q --release -p df11pack) || die "build"
 BIN=$W/df11pack/target/release/df11pack
 log "download"

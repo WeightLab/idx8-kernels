@@ -26,8 +26,8 @@ $PY -c "import cupy, torch; cupy.zeros(1); assert torch.cuda.is_available(); pri
     | tee -a "$LOG" || die "cupy/torch"
 # The released binary: building from source was killed on one pod.
 BIN=$W/bin/df11pack
-[ -x $BIN ] || { mkdir -p $W/bin && curl -sSfL https://github.com/ArnauFerma/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz \
-    | tar xz -C $W/bin --strip-components=1 --wildcards '*/df11pack' 2>/dev/null || tar -C $W/bin -xzf <(curl -sSfL https://github.com/ArnauFerma/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz); }
+[ -x $BIN ] || { mkdir -p $W/bin && curl -sSfL https://github.com/WeightLab/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz \
+    | tar xz -C $W/bin --strip-components=1 --wildcards '*/df11pack' 2>/dev/null || tar -C $W/bin -xzf <(curl -sSfL https://github.com/WeightLab/df11pack/releases/download/v0.1.0/df11pack-v0.1.0-x86_64-unknown-linux-musl.tar.gz); }
 [ -x $BIN ] || BIN=$(find $W/bin -name df11pack -type f | head -1)
 [ -x "$BIN" ] || die "df11pack binary"
 log "df11pack: $($BIN --version)"

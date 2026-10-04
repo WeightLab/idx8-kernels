@@ -23,7 +23,7 @@ $W/venv/bin/python -c "import cupy; cupy.zeros(1); print('cupy', cupy.__version_
     || { log "FATAL: cupy does not work"; exit 1; }
 
 [ -x "$HOME/.cargo/bin/cargo" ] || curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal > /dev/null
-[ -d $W/df11pack ] || git clone -q https://github.com/ArnauFerma/df11pack $W/df11pack
+[ -d $W/df11pack ] || git clone -q https://github.com/WeightLab/df11pack $W/df11pack
 (cd $W/df11pack && "$HOME/.cargo/bin/cargo" build -q --release -p df11pack)
 BIN=$W/df11pack/target/release/df11pack
 
