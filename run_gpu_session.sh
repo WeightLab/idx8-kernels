@@ -5,12 +5,13 @@
 # (variant:work-group size[:tiles], comma-separated) choose what is checked and timed;
 # VARIANTS="" skips the checks, SKIP_MUTANTS=1 the mutants (only when the kernels did not change);
 # KINFO_CONFIGS asks the driver what it compiled for those configurations (kinfo.py);
-# SKIP_BENCH=1 skips the timing.
+# SKIP_BENCH=1 skips the idx8 timing; DF11_VARIANTS checks those DF11 variants, DF11_CONFIGS
+# (variant:work-group size) times them.
 set -u
 PY=${PY:-$HOME/venvs/opencl/bin/python}
 OUT=results/hd500_$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p "$OUT"
-ln -sfn ../work work
+ln -sfn ../work work  # idx8 and DF11 inputs side by side in ../work
 export IDX8_SOURCE=$PWD/../source
 cond() {  # machine state, recorded before and after
   { date -u +%FT%TZ; uptime; free -m; } >> "$OUT/conditions_$1.txt"
@@ -34,6 +35,11 @@ for v in ${VARIANTS-v1 v3 v4s3 v4s4}; do
   step check_intel_$v "$PY" check.py work/qwen3-0.6b-idx8 ../source --platform "Intel(R) OpenCL" --variant $v --out "$OUT/check_intel_$v.json"
   step check_rusticl_$v env RUSTICL_ENABLE=iris "$PY" check.py work/qwen3-0.6b-idx8 ../source --platform rusticl --variant $v --out "$OUT/check_rusticl_$v.json"
 done
+for v in ${DF11_VARIANTS-}; do
+  step check_df11_intel_$v "$PY" check_df11.py work/qwen3-0.6b-df11 ../source --platform "Intel(R) OpenCL" --variant $v --out "$OUT/check_df11_intel_$v.json"
+  step check_df11_rusticl_$v env RUSTICL_ENABLE=iris "$PY" check_df11.py work/qwen3-0.6b-df11 ../source --platform rusticl --variant $v --out "$OUT/check_df11_rusticl_$v.json"
+done
+[ -z "${DF11_CONFIGS:-}" ] || step bench_df11_intel "$PY" bench_df11.py work/qwen3-0.6b-df11 ../source --platform "Intel(R) OpenCL" --configs "$DF11_CONFIGS" --out "$OUT/bench_df11_intel.json"
 [ -n "${SKIP_BENCH:-}" ] || step bench_intel "$PY" bench.py work/qwen3-0.6b-idx8 ../source --platform "Intel(R) OpenCL" --configs "${CONFIGS:-v1:64}" --out "$OUT/bench_intel.json"
 cond after
 echo "ALL DONE $OUT" | tee -a "$OUT/session.log"

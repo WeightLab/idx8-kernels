@@ -182,3 +182,22 @@ Data: `results/hd500_20261004T064606Z/`.
 | 22 | tests pass on the GPU (synthetic unit and fast-table test included); 23 of 23 mutants caught | 9 tests pass; 23 of 23 caught, both top-bit mutants by test_large_exponents | right |
 | 23 | v4s3g at 96 within 10% of 0.630 s and fastest of 64-256; 192 second | 96: 0.657 s (+4.3%), fastest; then 224 (0.664), 192 (0.679), 160 (0.793), 64 (0.911), 128 (0.946), 256 (0.992) | half: 96 repeats as the fastest; 224 is second, 192 third |
 | 24 | v3 and v4s3g bit for bit with the fixed table | 28 of 28 units, both drivers | right |
+
+## Seventh GPU run: the DF11 decoder (standard DFloat11 files) on the HD Graphics 500
+
+Written 2026-10-04, before any run of it on the GPU. New: `df11_cl.py`, a port of
+df11-new-decoders' version 2 for the official DF11 format (`gaps` + `output_positions`,
+512 windows per group, so 512 / T windows per work-item); variants df11p (DF11's tables
+only), df11m11 / df11m12 (up to 3 codes per lookup, 11- or 12-bit tables, global memory).
+Data: the same Qwen3-0.6B in DF11 format (`results/compress_qwen3-0.6b_df11.log`). Known:
+on the CPU every variant decodes unit 0 and the synthetic unit bit for bit at 64/128/256;
+the best idx8 kernel on this GPU takes 0.63-0.66 s for the 28 units (v4s3g, 96).
+
+25. All three DF11 variants decode all 28 units bit for bit with Intel's driver and with
+    Mesa's.
+26. All 33 mutants (10 on the DF11 kernel) are caught on the GPU.
+27. The DF11 decoder is slower than the best idx8 kernel: its best configuration takes
+    1.0-2.0 s for the 28 units (it decodes every code twice, and a work-item walks
+    512 / T windows in a row); df11m11 and df11m12 are 1.3-2x faster than df11p.
+28. Among 64 / 128 / 256 work-items, 256 (2 windows per work-item) is the fastest for
+    df11m11.
