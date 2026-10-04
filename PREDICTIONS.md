@@ -222,3 +222,19 @@ since 5ccd7ce).
 30. All 33 mutants are caught: "window-end cut one bit late" by the 1-bit-code test, and
     "lengths table off by one" reported as a hang by the runner's timeout (600 s), without
     being stopped by hand.
+
+### Outcome, eighth GPU run (added 2026-10-04, after the run; 29-30 unchanged)
+
+Data: `results/hd500_20261004T082139Z/`.
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| 29 | tests of both decoders pass on the GPU, the 1-bit-code unit included | 10 idx8 tests pass; the DF11 tests pass in the mutant runner's unmodified check | right |
+| 30 | 33 of 33 caught; the 1-bit-code mutant by its test; the hang reported by the timeout | 32 of 33: the 1-bit-code mutant caught by test_dominant_one_bit_code; the hang reported as "did not finish in 600 s"; but "df11: scan barrier between read and add removed", caught in session 7, was not caught this time | half: a race shows on some runs only |
+
+## Ninth GPU run: the missing-barrier mutant against a repeated-decode test
+
+Written 2026-10-04, before the run. New test (test_df11_cl.test_repeated_decodes): the
+real unit decoded 8 times at each of 64 / 128 / 256 work-items.
+
+31. With the new test, the missing-barrier mutant is caught in each of 3 runs.

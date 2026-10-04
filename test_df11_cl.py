@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+import pyopencl as cl
 
 import df11_cl
 import df11_format as fmt
@@ -48,6 +49,20 @@ class TestDf11Decoder(unittest.TestCase):
     def test_dominant_one_bit_code(self):
         # testdata/dominant: one exponent has a 1-bit code, so a code can start at bit 63 and end at 64
         self.check(*unit(HERE / "testdata/dominant/df11", HERE / "testdata/dominant/source"), (64, 256))
+
+    def test_repeated_decodes(self):
+        # A missing barrier is a race: it shows on some runs only. Decode the same unit
+        # several times at every size; every run must equal the source.
+        t, ref = unit(DF11, SOURCE)
+        for T in (64, 128, 256):
+            dec = df11_cl.Df11Decoder(self.dev, T, "df11m11", source=SRC)
+            u = dec.upload(t)
+            for r in range(8):
+                dec.run(u).wait()
+                out = np.empty(u["n"], np.uint16)
+                cl.enqueue_copy(dec.q, out, u["out"]).wait()
+                with self.subTest(threads=T, run=r):
+                    np.testing.assert_array_equal(out, ref)
 
     def test_threads_must_divide_512(self):
         with self.assertRaises(ValueError):

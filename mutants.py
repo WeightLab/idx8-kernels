@@ -3,7 +3,7 @@ copies of the OpenCL kernels (idx8 v1, idx8 v3/v4, DF11), each with one delibera
 tests are run first and must pass, so that a failure, or a crash, under a mutant comes
 from the mutant.
 
-    python mutants.py [--platform NAME] > results/mutants_<device>.txt
+    python mutants.py [--platform NAME] [--only "mutant name"] > results/mutants_<device>.txt
 """
 
 import os
@@ -159,8 +159,11 @@ def main():
         src = SOURCES[which][0]
         if src.count(old) != 1:
             raise SystemExit(f"mutant {name!r}: pattern found {src.count(old)} times; nothing run")
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     missed = 0
     for which, name, old, new in MUTANTS:
+        if only and name != only:
+            continue
         src, var, tests = SOURCES[which]
         with tempfile.NamedTemporaryFile("w", suffix=".cl", delete=False) as f:
             f.write(src.replace(old, new))

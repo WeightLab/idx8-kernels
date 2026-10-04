@@ -1,0 +1,5 @@
+2026-10-04T08:21:40Z
+ 08:21:40 up 28 days, 13:20,  2 users,  load average: 5,32, 7,48, 7,13
+               total        used        free      shared  buff/cache   available
+Mem:            3439        1643         383          19        1698        1795
+Swap:           3757        2089        1668
