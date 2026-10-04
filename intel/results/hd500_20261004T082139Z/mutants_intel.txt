@@ -1,0 +1,35 @@
+device: Intel(R) HD Graphics 500
+unmodified kernel: tests pass
+mutant [v1: prefix sum counts the block's own length]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [v1: superblock index off by a factor 2]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [v1: sign bit dropped]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [v1: LUT walk steps 4 bits]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [v1: escape search off by one]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [v1: staging stride ignored on write-out]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [v1: minimum length not added]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [v1: peek32 second word shifted one bit short]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [v1: barrier before the prefix sum removed]: caught by test_escape_path, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: refill one bit off]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: v3 table indexed by 11 bits]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: v4 table indexed by 11 bits]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: multi-symbol count read from the wrong field]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: multi-symbol length field 3 bits wide]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: write-out swaps two weights]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: tail of a partial tile not written]: caught by test_partial_last_block
+mutant [fast: start bit within the first word ignored]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: barrier between decode and write-out removed]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: local LUT copy skipped (TSPACE 0)]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: lengths table off by one entry (global/constant tables)]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+mutant [fast: decode-only sum skips single-lookup symbols]: caught by test_dominant_one_bit_code, test_large_exponents, test_nowrite_exponent_sums
+mutant [fast: decode-only sum drops the top bit of multi-lookup symbols]: caught by test_large_exponents
+mutant [fast: multi-lookup symbols written without their top bit]: caught by test_large_exponents
+mutant [df11: gap read one bit off]: caught by test_dominant_one_bit_code, test_real_unit_equals_source, test_synthetic_large_exponents
+mutant [df11: prefix sum inclusive instead of exclusive]: caught by test_dominant_one_bit_code, test_real_unit_equals_source, test_synthetic_large_exponents
+mutant [df11: windows interleaved instead of consecutive]: caught by test_dominant_one_bit_code, test_real_unit_equals_source, test_synthetic_large_exponents
+mutant [df11: window-end cut one bit late]: caught by test_dominant_one_bit_code
+mutant [df11: cut keeps a second code that starts at bit 64]: caught by test_dominant_one_bit_code, test_real_unit_equals_source, test_synthetic_large_exponents
+mutant [df11: margin refill one bit off]: caught by test_dominant_one_bit_code, test_real_unit_equals_source, test_synthetic_large_exponents
+mutant [df11: multi-code count from the wrong field]: caught by test_dominant_one_bit_code, test_real_unit_equals_source, test_synthetic_large_exponents
+mutant [df11: lengths table off by one]: caught: the tests did not finish in 600 s (a hang)
+mutant [df11: scan barrier between read and add removed]: NOT CAUGHT
+mutant [df11: head writes the wrong sign/mantissa byte]: caught by test_dominant_one_bit_code, test_real_unit_equals_source, test_synthetic_large_exponents

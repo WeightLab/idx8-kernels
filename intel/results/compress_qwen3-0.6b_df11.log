@@ -1,0 +1,9 @@
+# 2026-10-04T07:06:41Z df11pack 16ba538 (df11pack 0.1.1)
+# source: Qwen/Qwen3-0.6B@c1899de model.safetensors sha256 f47f71177f32bcd1...
+# df11pack compress --arch qwen3-4b --safe --ram 2G -o work/qwen3-0.6b-df11 SOURCE   (default index: standard DF11, official LUTs)
+  1433.6 MiB -> 869.5 MiB  (0.607)
+  dropped 1 tied tensor(s): lm_head.weight
+  verified 28 unit(s) against the source before writing
+  reads: device reports rotational=0
+  wrote 29 safetensors files + config.json -> work/qwen3-0.6b-df11
+# 22.82 s, peak RSS 474300 KB, exit 0

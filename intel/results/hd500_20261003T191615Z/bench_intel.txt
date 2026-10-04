@@ -1,0 +1,47 @@
+model.layers.0           15,728,640 w  decode  125.579 ms (0.125 Gw/s)  copy  13.371 ms  ratio 9.39
+model.layers.1           15,728,640 w  decode  133.444 ms (0.118 Gw/s)  copy  10.586 ms  ratio 12.61
+model.layers.2           15,728,640 w  decode  124.102 ms (0.127 Gw/s)  copy  13.805 ms  ratio 8.99
+model.layers.3           15,728,640 w  decode  126.543 ms (0.124 Gw/s)  copy  11.396 ms  ratio 11.10
+model.layers.4           15,728,640 w  decode  130.426 ms (0.121 Gw/s)  copy  10.606 ms  ratio 12.30
+model.layers.5           15,728,640 w  decode  124.047 ms (0.127 Gw/s)  copy  13.691 ms  ratio 9.06
+model.layers.6           15,728,640 w  decode  131.943 ms (0.119 Gw/s)  copy  12.376 ms  ratio 10.66
+model.layers.7           15,728,640 w  decode  127.835 ms (0.123 Gw/s)  copy  10.543 ms  ratio 12.13
+model.layers.8           15,728,640 w  decode  124.602 ms (0.126 Gw/s)  copy  13.564 ms  ratio 9.19
+model.layers.9           15,728,640 w  decode  130.242 ms (0.121 Gw/s)  copy  12.882 ms  ratio 10.11
+model.layers.10          15,728,640 w  decode  130.410 ms (0.121 Gw/s)  copy  13.067 ms  ratio 9.98
+model.layers.11          15,728,640 w  decode  126.042 ms (0.125 Gw/s)  copy  14.090 ms  ratio 8.95
+model.layers.12          15,728,640 w  decode  134.276 ms (0.117 Gw/s)  copy  11.518 ms  ratio 11.66
+model.layers.13          15,728,640 w  decode  157.008 ms (0.100 Gw/s)  copy  13.177 ms  ratio 11.92
+model.layers.14          15,728,640 w  decode  147.970 ms (0.106 Gw/s)  copy  14.123 ms  ratio 10.48
+model.layers.15          15,728,640 w  decode  143.691 ms (0.109 Gw/s)  copy  10.668 ms  ratio 13.47
+model.layers.16          15,728,640 w  decode  137.239 ms (0.115 Gw/s)  copy  13.678 ms  ratio 10.03
+model.layers.17          15,728,640 w  decode  134.380 ms (0.117 Gw/s)  copy  13.225 ms  ratio 10.16
+model.layers.18          15,728,640 w  decode  143.907 ms (0.109 Gw/s)  copy  10.897 ms  ratio 13.21
+model.layers.19          15,728,640 w  decode  134.570 ms (0.117 Gw/s)  copy  13.514 ms  ratio 9.96
+model.layers.20          15,728,640 w  decode  140.550 ms (0.112 Gw/s)  copy  10.475 ms  ratio 13.42
+model.layers.21          15,728,640 w  decode  134.764 ms (0.117 Gw/s)  copy  13.887 ms  ratio 9.70
+model.layers.22          15,728,640 w  decode  135.514 ms (0.116 Gw/s)  copy  10.590 ms  ratio 12.80
+model.layers.23          15,728,640 w  decode  133.323 ms (0.118 Gw/s)  copy  13.752 ms  ratio 9.70
+model.layers.24          15,728,640 w  decode  135.960 ms (0.116 Gw/s)  copy  10.714 ms  ratio 12.69
+model.layers.25          15,728,640 w  decode  139.085 ms (0.113 Gw/s)  copy  13.263 ms  ratio 10.49
+model.layers.26          15,728,640 w  decode  137.079 ms (0.115 Gw/s)  copy  13.544 ms  ratio 10.12
+model.layers.27          15,728,640 w  decode  140.599 ms (0.112 Gw/s)  copy  10.554 ms  ratio 13.32
+{
+ "device": "Intel(R) HD Graphics 500",
+ "platform": "Intel(R) OpenCL Graphics",
+ "driver": "24.35.030872",
+ "pyopencl": "2026.1.4",
+ "host": "intel-host",
+ "threads": 64,
+ "reps": 20,
+ "units": 28,
+ "weights": 440401920,
+ "decode_s_total": 3.7651298565,
+ "copy_s_total": 0.3475565245,
+ "decode_weights_per_s": 116968587.21611,
+ "copy_weights_per_s": 1267137541.5367868,
+ "decode_over_copy": 10.83314393800137,
+ "decode_output_GBps": 0.23393717443222,
+ "copy_GBps_read_plus_write": 5.068550166147147,
+ "seconds": 97.9
+}

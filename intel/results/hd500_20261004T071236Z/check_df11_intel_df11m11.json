@@ -1,0 +1,183 @@
+{
+ "device": "Intel(R) HD Graphics 500",
+ "platform": "Intel(R) OpenCL Graphics",
+ "driver": "24.35.030872",
+ "pyopencl": "2026.1.4",
+ "host": "intel-host",
+ "threads": 128,
+ "variant": "df11m11",
+ "units": 28,
+ "units_equal": 28,
+ "weights": 440401920,
+ "seconds": 7.2,
+ "rows": [
+  {
+   "unit": "model.layers.0",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.1",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.2",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.3",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.4",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.5",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.6",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.7",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.8",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.9",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.10",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.11",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.12",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.13",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.14",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.15",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.16",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.17",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.18",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.19",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.20",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.21",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.22",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.23",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.24",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.25",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.26",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  },
+  {
+   "unit": "model.layers.27",
+   "weights": 15728640,
+   "equal_to_source": true,
+   "first_difference": null
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+== tests_intel: env OPENCL_PLATFORM=Intel(R) OpenCL ~/venvs/opencl/bin/python -m unittest -v test_idx8_cl
+   exit 0
+== mutants_intel: ~/venvs/opencl/bin/python mutants.py --platform Intel(R) OpenCL
+   exit 1
+== check_df11_intel_df11p: ~/venvs/opencl/bin/python check_df11.py work/qwen3-0.6b-df11 ../source --platform Intel(R) OpenCL --variant df11p --out results/hd500_20261004T071236Z/check_df11_intel_df11p.json
+   exit 0
+== check_df11_rusticl_df11p: env RUSTICL_ENABLE=iris ~/venvs/opencl/bin/python check_df11.py work/qwen3-0.6b-df11 ../source --platform rusticl --variant df11p --out results/hd500_20261004T071236Z/check_df11_rusticl_df11p.json
+   exit 0
+== check_df11_intel_df11m11: ~/venvs/opencl/bin/python check_df11.py work/qwen3-0.6b-df11 ../source --platform Intel(R) OpenCL --variant df11m11 --out results/hd500_20261004T071236Z/check_df11_intel_df11m11.json
+   exit 0
+== check_df11_rusticl_df11m11: env RUSTICL_ENABLE=iris ~/venvs/opencl/bin/python check_df11.py work/qwen3-0.6b-df11 ../source --platform rusticl --variant df11m11 --out results/hd500_20261004T071236Z/check_df11_rusticl_df11m11.json
+   exit 0
+== check_df11_intel_df11m12: ~/venvs/opencl/bin/python check_df11.py work/qwen3-0.6b-df11 ../source --platform Intel(R) OpenCL --variant df11m12 --out results/hd500_20261004T071236Z/check_df11_intel_df11m12.json
+   exit 0
+== check_df11_rusticl_df11m12: env RUSTICL_ENABLE=iris ~/venvs/opencl/bin/python check_df11.py work/qwen3-0.6b-df11 ../source --platform rusticl --variant df11m12 --out results/hd500_20261004T071236Z/check_df11_rusticl_df11m12.json
+   exit 0
+== bench_df11_intel: ~/venvs/opencl/bin/python bench_df11.py work/qwen3-0.6b-df11 ../source --platform Intel(R) OpenCL --configs df11p:128,df11m11:64,df11m11:128,df11m11:256,df11m12:128,df11m12:256 --out results/hd500_20261004T071236Z/bench_df11_intel.json
+   exit 0
+ALL DONE results/hd500_20261004T071236Z

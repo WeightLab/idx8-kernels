@@ -1,0 +1,10 @@
+test_escape_path (test_idx8_cl.TestDecoder.test_escape_path) ... ok
+test_other_work_group_size (test_idx8_cl.TestDecoder.test_other_work_group_size) ... ok
+test_partial_last_block (test_idx8_cl.TestDecoder.test_partial_last_block) ... ok
+test_threads_must_be_multiple_of_32 (test_idx8_cl.TestDecoder.test_threads_must_be_multiple_of_32) ... ok
+test_unit_equals_source (test_idx8_cl.TestDecoder.test_unit_equals_source) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 13.322s
+
+OK

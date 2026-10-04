@@ -1,0 +1,277 @@
+# Results
+
+## 1. The OpenCL idx8 decoder on an Intel HD Graphics 500 (2026-10-03)
+
+Data: `results/hd500_20261003T191615Z/` (session at commit d1e3752; conditions in
+`conditions_*.txt`). Model: Qwen3-0.6B, 28 idx8 units, 440,401,920 weights
+(`results/compress_qwen3-0.6b.log`). Kernel: `idx8_cl.py` (v1 port), 64 work-items per
+work-group. Predictions: `PREDICTIONS.md`.
+
+**Correctness (measured).** All 28 units decode bit for bit against the source weights,
+with Intel's driver (NEO 24.35.030872) and with Mesa's (rusticl, Mesa 26.0.8); 8 blocks
+per unit also equal the CPU reference decoder (`check_intel.txt`, `check_rusticl.txt`).
+The tests pass on the GPU, and each of the 9 kernel mutants is caught there
+(`mutants_intel.txt`), as on the CPU (pocl, `results/mutants_pocl_cpu.txt`).
+
+**Speed (measured; Intel's driver; OpenCL profiling, median of 20 per unit, summed).**
+
+| | time for the 28 units | weights per second | memory traffic |
+|---|---|---|---|
+| decode (idx8 -> BF16) | 3.765 s | 117 M | 0.39 GB/s (10.83 bits per weight read, 16 written) |
+| copy the same BF16 weights | 0.348 s | 1,267 M | 5.07 GB/s (2 bytes read, 2 written) |
+
+Per unit (15.7 M weights): decode 124-157 ms (median 134), copy 10.5-14.1 ms (median
+13.1). Decoding takes 10.8 times as long as copying. The spread between launches of the
+same unit is large (median 28% between slowest and fastest of 20): the machine was
+running other services (load average 2.07 before, 6.22 after).
+
+Reading: the port is exact on the first try, on two independent drivers, but this kernel
+is far from the memory limit. It moves 0.39 GB/s while the same GPU copies at 5.07 GB/s:
+decoding is limited by the serial work of each work-item (64 symbols, each a table walk
+in local memory), not by memory. The CPU of the development machine, running the same
+OpenCL code through pocl, decoded a unit in about 168 ms (a smoke test, not a recorded
+result): this GPU kernel is in the same range as a 2-core CPU. The faster CUDA variants of
+idx8-decode (v3: 64-bit bit buffer, 12-bit one-lookup table; v4: several symbols per
+lookup) are the next step.
+
+Scope: one GPU (Gen9, 12 EUs), one model, one kernel version; a shared machine.
+
+## 2. Kernels v3 and v4 on the same GPU (2026-10-03)
+
+Data: `results/hd500_20261003T230551Z/` (session at commit 381ff4d). Same model and
+protocol as section 1; 8 configurations (kernel variant : work-group size), each checked
+bit for bit against the source before it was timed; v3/v4 work-groups decode 8 tiles each.
+
+**Correctness (measured).** All four variants decode all 28 units bit for bit with
+Intel's driver and with Mesa's (8 checks, `check_*.txt`); all 18 kernel mutants (9 on v1,
+9 on the v3/v4 code) are caught on the GPU (`mutants_intel.txt`) and on the CPU
+(`results/mutants_pocl_cpu.txt`).
+
+**Speed (measured; Intel's driver; sum over the 28 units of the per-unit medians of 20).**
+
+| configuration | time for the 28 units | weights per second | vs v1 | vs BF16 copy (0.347 s) |
+|---|---|---|---|---|
+| v1, 64 | 3.822 s | 115 M | 1.00x | 11.0x |
+| v3, 64 | 2.679 s | 164 M | 1.43x | 7.7x |
+| v3, 128 | 2.648 s | 166 M | 1.44x | 7.6x |
+| **v3, 256** | **1.477 s** | **298 M** | **2.59x** | **4.25x** |
+| v4 (3 symbols), 64 | 3.385 s | 130 M | 1.13x | 9.7x |
+| v4 (3 symbols), 128 | 1.781 s | 247 M | 2.15x | 5.1x |
+| v4 (3 symbols), 256 | 1.828 s | 241 M | 2.09x | 5.3x |
+| v4 (4 symbols), 128 | 3.198 s | 138 M | 1.20x | 9.2x |
+
+v1 took 3.822 s here and 3.765 s in session 1 (1.5% apart); the copy 0.347 and 0.348 s.
+
+Reading: the fastest kernel is v3 at 256 work-items, 2.6 times v1, at 298 M weights per
+second; decoding still takes 4.25 times as long as copying the BF16 weights, so it is
+still bound by computation, not memory. Unlike on the A100, v4's several symbols per
+lookup do not pay here: with 3 symbols it is 20% slower than v3 at their best sizes, and
+with 4 symbols (a 32 KB table in local memory) it is 2.2 times slower. The work-group size
+matters more than the variant, and not monotonically (v3: 64 and 128 alike, 256 1.8 times
+faster; v4 with 3 symbols: 128 best). With 8 tiles per work-group the number of
+work-groups also changes with the size (480 at 64 work-items, 120 at 256); which of the
+two drives it was not separated here (a sweep of tiles per work-group is the next run).
+
+Scope: one GPU (Gen9, 12 EUs), one model; tiles per work-group fixed at 8.
+
+## 3. What makes 256 work-items faster: tiles per work-group (2026-10-03)
+
+Data: `results/hd500_20261003T233319Z/` (commit f311729; kernels as in section 2). Each
+configuration is variant : work-group size : tiles per work-group; its output was checked
+bit for bit before timing. Sum over the 28 units of the per-unit medians of 20; the BF16
+copy took 0.340 s.
+
+| configuration | work-groups per unit | time for the 28 units | weights per second |
+|---|---|---|---|
+| v3 : 256 : 1 | 960 | 1.515 s | 291 M |
+| v3 : 256 : 2 | 480 | 1.526 s | 289 M |
+| v3 : 256 : 4 | 240 | 1.487 s | 296 M |
+| v3 : 256 : 8 | 120 | 1.475 s | 299 M |
+| v3 : 256 : 16 | 60 | 1.469 s | 300 M |
+| v3 : 256 : 32 | 30 | 1.470 s | 300 M |
+| v3 : 128 : 16 | 120 | 2.599 s | 169 M |
+| v3 : 64 : 32 | 120 | 2.587 s | 170 M |
+| v3 : 128 : 32 | 60 | 2.586 s | 170 M |
+| v3 : 64 : 64 | 60 | 2.548 s | 173 M |
+| v4 (3 symbols) : 128 : 16 | 120 | 1.739 s | 253 M |
+| v4 (3 symbols) : 256 : 8 | 120 | 1.847 s | 238 M |
+
+Measured. v3 : 256 : 8 took 1.4746 s here and 1.4773 s in session 2, on a much busier
+machine this time (load average 6.6-6.9 against 0.06-0.84): the medians reproduce within
+0.2%.
+
+Reading: the hypothesis of section 2 is wrong. Neither the number of tiles per
+work-group (1 to 32) nor the number of work-groups (960 down to 30) changes v3's time by
+more than 4%: loading the tables per work-group costs little. What matters is the
+work-group size itself: at the same number of work-groups, 256 work-items decode 1.75
+times as fast as 64 or 128. And the best variant depends on it: at 128 work-items v4 (3
+symbols) beats v3 by 1.5x, at 256 v3 beats v4. Why the size matters so much on this GPU
+is not measured here. A hypothesis to test next: how many work-groups fit at once on the
+GPU is limited by local memory (each work-group holds its own copy of the tables, 9.5 KB
+for v3, 18 KB for v4), and the compiler's choice of SIMD width differs with the size;
+both can be queried from the driver (`CL_KERNEL_LOCAL_MEM_SIZE`,
+`CL_KERNEL_PREFERRED_WORK_GROUP_SIZE_MULTIPLE`) and tested by keeping the tables in
+global memory instead.
+
+## 4. Local memory was the limit: tables in global memory (2026-10-04)
+
+Data: `results/hd500_20261004T005801Z/` (commit 488eaf6) and, for the mutants,
+`results/hd500_20261004T011259Z/` (commit ae53393). New variants read the decoding tables
+from global memory (v3g, v4s3g) or constant memory (v3c) instead of copying them into each
+work-group's local memory; the rest of the kernel is unchanged.
+
+**What the driver compiled (measured, `kinfo_intel.json`).** Every kernel is compiled at
+SIMD 32, whatever the work-group size. Local memory per work-group (64 KB available):
+
+| kernel | 64 work-items | 128 | 256 |
+|---|---|---|---|
+| v3 (tables in local memory) | 14,336 B | 18,432 B | 27,648 B |
+| v4, 3 symbols (local) | | 26,624 B | 35,840 B |
+| v3g / v3c / v4s3g (tables in global or constant memory) | 5,120 B | 9,216 B | 18,432 B |
+
+**Correctness (measured).** v3g, v3c and v4s3g decode all 28 units bit for bit with both
+drivers (6 checks); 20 of 20 kernel mutants caught on the GPU.
+
+**Speed (measured; Intel's driver; 8 tiles per work-group; BF16 copy 0.362 s).**
+
+| configuration | time for the 28 units | weights per second | vs BF16 copy |
+|---|---|---|---|
+| v3, 64 / 128 / 256 (tables local) | 2.703 / 2.616 / 1.474 s | 163 / 168 / 299 M | 7.5x / 7.2x / 4.1x |
+| v3g, 64 / 128 / 256 (global) | 1.504 / 1.517 / 1.557 s | 293 / 290 / 283 M | 4.2x / 4.2x / 4.3x |
+| v3c, 64 / 128 / 256 (constant) | 1.500 / 1.537 / 1.545 s | 294 / 287 / 285 M | 4.1x / 4.2x / 4.3x |
+| v4 (3 symbols), 128 (local) | 1.782 s | 247 M | 4.9x |
+| **v4s3g, 128 (global)** | **0.932 s** | **473 M** | **2.6x** |
+| v4s3g, 256 (global) | 0.994 s | 443 M | 2.7x |
+
+Reading: with the tables out of local memory, v3 runs at the same speed at every
+work-group size (1.50-1.56 s), the speed it reached before only at 256 work-items: copying
+the tables into each work-group's local memory was what limited 64 and 128. It also held
+back v4: its 3-symbol table (16 KB) is the largest, and in global memory, where the GPU's
+cache serves it, v4 becomes the fastest kernel, at 473 M weights per second, 1.58 times
+v3's best and 4.1 times v1. Decoding now takes 2.6 times the time of copying the BF16
+weights. Why 64 and 128 work-items ran equally slowly with local tables, when 128 uses less
+local memory per work-item, is not measured; the driver does not answer Intel's queries
+for the EU layout or register spills on this GPU.
+
+Scope: one GPU, one model; a busy machine (load average 5.5 before, 9.3 after); the
+medians of v3 at 256 match sessions 2 and 3 within 0.3%.
+
+## 5. A bug in the fast table, inherited from idx8-decode (found and fixed 2026-10-04)
+
+A mutant survived on the GPU (session 2026-10-04T06:22Z): the decode-only sum could drop
+the top bit of the symbols that v4 decodes several to a lookup, and no test noticed,
+because in real weights those short codes are all exponents below 128. To kill it, a
+synthetic unit with large exponents (`make_testdata.py`: two 256 x 256 matrices of N(0,
+8^2) weights, 80% of exponents >= 128, compressed by df11pack `--index idx8 --safe`;
+`testdata/`) was added to the tests. On it, v1 decodes every weight right, but every v3/v4
+variant got 821 of 131,072 weights wrong, and so did idx8-decode's own CPU references of
+v3 and v4.
+
+Cause (measured on the first wrong weight, 9,361): the 12-bit fast table was built by
+decoding each 12-bit window followed by zeros, on the assumption that "a prefix code
+decodes the same whatever follows it". There the real code was 14 bits long (exponent
+117): the table should have sent it to the full walk. With zeros in its last two bits the
+walk went down another code's branch (DF11 table 1, entry 176, a jump to table 2) and read
+table 2's position 0, a byte the official encoder leaves over from a previous table (df11pack
+`--luts compat`; df11pack measured these positions unreachable by a real stream, and they
+are, but zero padding is not a real stream). It held 120, whose code is 10 bits long, so
+the table accepted it.
+
+Fix (`idx8_format.fast_lut`, commit 1abf961): an entry is kept only if all 16 values of
+the 4 bits after the window decode, within the first two tables (16 real bits), to the
+same symbol of at most 12 bits; one of those values is the real stream's, so the symbol is
+the one the full walk finds. New tests: the fast table against a full walk at every code
+position of real streams (fails on the old version: 35 wrong positions on the synthetic
+unit), and every variant on the synthetic unit. On real data nothing changes: 0 of 4,096
+entries differ in each of the 28 Qwen3-0.6B units and the 38 Qwen3-8B units (the files
+idx8-decode was measured on), so every result before this one stands.
+
+The same function is in `../idx8-decode/units.py` (behind its CUDA v3/v4 kernels) and in
+`../df11-new-decoders/tables.py`; not changed here.
+
+## 6. v4 with tables out of local memory, and the cost of the write-out (2026-10-04)
+
+Data: `results/hd500_20261004T062229Z/` (commit 8acc3f1). Load average 0.08 before, 9.61
+after. All configurations checked against the source before timing.
+
+| configuration | time for the 28 units | weights per second | vs BF16 copy (0.354 s) |
+|---|---|---|---|
+| v4s3g, 64 / 96 / 128 / 192 / 256 work-items | 0.842 / **0.630** / 0.956 / 0.710 / 1.006 s | 523 / **699** / 461 / 621 / 438 M | 2.4 / **1.8** / 2.7 / 2.0 / 2.8x |
+| v4s4g (4 symbols, global), 64 / 128 / 256 | 0.874 / 0.910 / 0.944 s | 504 / 484 / 467 M | 2.5 / 2.6 / 2.7x |
+| v4s3c (constant memory), 64 / 128 | 0.915 / 0.942 s | 481 / 467 M | 2.6 / 2.7x |
+| v3g, 64 | 1.516 s | 291 M | 4.3x |
+
+**The write-out** (timed as the full kernel minus the same kernel without the write-out, `_nw`):
+v3g at 64 decodes in 1.031 s without it (32.0% of its time is the write-out); v4s3g in
+0.525 s at 64 (37.6%) and 0.532 s at 128 (44.4%). On the A100 the write-out was 40% of
+v3 and 48% of v4 (idx8-decode Result 7).
+
+Reading: v4 with 3 symbols and global tables at 96 work-items is the fastest so far, 699 M
+weights per second, 1.8 times the time of a BF16 copy. The work-group size does not act
+monotonically: 96 and 192 (multiples of 96) are fast, 64, 128 and 256 slower. 96 work-items
+at SIMD 32 is three hardware threads per work-group; why that suits this GPU is not
+measured, and this single run of the effect is to be repeated before it is relied on.
+A 4-symbol table no longer loses once out of local memory, and constant memory gives
+nothing over global.
+
+## 7. The fix on the GPU, and the work-group sizes of v4s3g again (2026-10-04)
+
+Data: `results/hd500_20261004T064606Z/` (commit 452a0f1, with the fixed fast_lut). The
+9 tests pass on the GPU, the synthetic unit and the fast-table property test included; all
+23 kernel mutants are caught there, the two that drop the top bit of multi-lookup symbols
+by the synthetic unit; v3 and v4s3g decode all 28 units bit for bit with both drivers.
+
+v4s3g (3 symbols per lookup, tables in global memory), BF16 copy 0.353 s:
+
+| work-items | 64 | 96 | 128 | 160 | 192 | 224 | 256 |
+|---|---|---|---|---|---|---|---|
+| time for the 28 units | 0.911 s | **0.657 s** | 0.946 s | 0.793 s | 0.679 s | 0.664 s | 0.992 s |
+| weights per second | 484 M | **670 M** | 466 M | 556 M | 649 M | 664 M | 444 M |
+| vs BF16 copy | 2.6x | **1.9x** | 2.7x | 2.2x | 1.9x | 1.9x | 2.8x |
+
+Measured. 96 work-items is again the fastest (0.630 s in session 5, 4.3% apart, on a
+busier machine). The three slowest sizes are the powers of two (64, 128, 256); 96, 192
+and 224 run 1.4-1.5 times faster than them. A memory access pattern that repeats with a
+power-of-two period (each tile writes T x 128 bytes) would explain it; that is a hypothesis,
+not measured.
+
+## 8. A decoder for standard DFloat11 files (2026-10-04)
+
+Everything above decodes df11pack's idx8 files. `df11_cl.py` decodes the standard DF11
+format (the official releases, df11pack's default output): a port of
+df11-new-decoders' version 2 to OpenCL, one work-group per group of 512 windows (the
+format's), 512 / T windows per work-item, two passes (count, prefix sum, decode into
+place), multi-code tables in global memory. Data: the same Qwen3-0.6B compressed by
+df11pack to DF11 (`results/compress_qwen3-0.6b_df11.log`); session
+`results/hd500_20261004T071236Z/` (commit 5ccd7ce).
+
+**Correctness (measured).** df11p, df11m11 and df11m12 decode all 28 units bit for bit
+with Intel's driver and Mesa's (6 checks). 32 of 33 mutants caught on the GPU; the
+survivor only differs for a 1-bit code, which no input had; a unit with one
+(`testdata/dominant`) catches it (commit 383ec6f).
+
+**Speed (measured; Intel's driver; BF16 copy 0.352 s).**
+
+| configuration | time for the 28 units | weights per second | vs BF16 copy |
+|---|---|---|---|
+| df11p (DF11's tables only), 128 | 3.245 s | 136 M | 9.2x |
+| df11m11, 64 / 128 / 256 | 3.448 / 1.933 / **1.299** s | 128 / 228 / **339** M | 9.8 / 5.5 / **3.7x** |
+| df11m12, 128 / 256 | 2.005 / 1.317 s | 220 / 335 M | 5.7 / 3.7x |
+
+Reading: standard DF11 files decode exactly on this GPU too, at best 339 M weights per
+second (11-bit tables, 256 work-items), 3.7 times the time of copying the BF16 weights.
+That is about half the speed of the best idx8 kernel on the same GPU (0.63-0.66 s,
+sections 6-7): DF11 decodes every code twice (once to count, once to place), and a
+work-item walks 512 / T windows in a row; idx8's index gives each block's start
+directly. More work-items per group (fewer windows each) is faster, up to the GPU's 256.
+
+## 9. The tests' reach on this GPU (2026-10-04)
+
+Data: `results/hd500_20261004T082139Z/`, `results/hd500_20261004T084835Z/`. With the
+1-bit-code unit (`testdata/dominant`) and a timeout in the mutant runner, 32 of the 33
+mutants were caught on the GPU in one run (the hang reported by the timeout); the
+remaining one, a missing barrier in the DF11 prefix sum, is a race: caught in session 7,
+missed in session 8. A test that decodes the same unit 8 times at each work-group size
+(test_repeated_decodes) caught it in 3 of 3 runs, in two of them as the only test that
+did. A race can still go unseen in a given run; the repeated decodes make that less likely,
+not impossible.
