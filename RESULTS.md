@@ -155,3 +155,61 @@ for the EU layout or register spills on this GPU.
 
 Scope: one GPU, one model; a busy machine (load average 5.5 before, 9.3 after); the
 medians of v3 at 256 match sessions 2 and 3 within 0.3%.
+
+## 5. A bug in the fast table, inherited from idx8-decode (found and fixed 2026-10-04)
+
+A mutant survived on the GPU (session 2026-10-04T06:22Z): the decode-only sum could drop
+the top bit of the symbols that v4 decodes several to a lookup, and no test noticed,
+because in real weights those short codes are all exponents below 128. To kill it, a
+synthetic unit with large exponents (`make_testdata.py`: two 256 x 256 matrices of N(0,
+8^2) weights, 80% of exponents >= 128, compressed by df11pack `--index idx8 --safe`;
+`testdata/`) was added to the tests. On it, v1 decodes every weight right, but every v3/v4
+variant got 821 of 131,072 weights wrong, and so did idx8-decode's own CPU references of
+v3 and v4.
+
+Cause (measured on the first wrong weight, 9,361): the 12-bit fast table was built by
+decoding each 12-bit window followed by zeros, on the assumption that "a prefix code
+decodes the same whatever follows it". There the real code was 14 bits long (exponent
+117): the table should have sent it to the full walk. With zeros in its last two bits the
+walk went down another code's branch (DF11 table 1, entry 176, a jump to table 2) and read
+table 2's position 0, a byte the official encoder leaves over from a previous table (df11pack
+`--luts compat`; df11pack measured these positions unreachable by a real stream, and they
+are, but zero padding is not a real stream). It held 120, whose code is 10 bits long, so
+the table accepted it.
+
+Fix (`idx8_format.fast_lut`, commit 1abf961): an entry is kept only if all 16 values of
+the 4 bits after the window decode, within the first two tables (16 real bits), to the
+same symbol of at most 12 bits; one of those values is the real stream's, so the symbol is
+the one the full walk finds. New tests: the fast table against a full walk at every code
+position of real streams (fails on the old version: 35 wrong positions on the synthetic
+unit), and every variant on the synthetic unit. On real data nothing changes: 0 of 4,096
+entries differ in each of the 28 Qwen3-0.6B units and the 38 Qwen3-8B units (the files
+idx8-decode was measured on), so every result before this one stands.
+
+The same function is in `../idx8-decode/units.py` (behind its CUDA v3/v4 kernels) and in
+`../df11-new-decoders/tables.py`; not changed here.
+
+## 6. v4 with tables out of local memory, and the cost of the write-out (2026-10-04)
+
+Data: `results/hd500_20261004T062229Z/` (commit 8acc3f1). Load average 0.08 before, 9.61
+after. All configurations checked against the source before timing.
+
+| configuration | time for the 28 units | weights per second | vs BF16 copy (0.354 s) |
+|---|---|---|---|
+| v4s3g, 64 / 96 / 128 / 192 / 256 work-items | 0.842 / **0.630** / 0.956 / 0.710 / 1.006 s | 523 / **699** / 461 / 621 / 438 M | 2.4 / **1.8** / 2.7 / 2.0 / 2.8x |
+| v4s4g (4 symbols, global), 64 / 128 / 256 | 0.874 / 0.910 / 0.944 s | 504 / 484 / 467 M | 2.5 / 2.6 / 2.7x |
+| v4s3c (constant memory), 64 / 128 | 0.915 / 0.942 s | 481 / 467 M | 2.6 / 2.7x |
+| v3g, 64 | 1.516 s | 291 M | 4.3x |
+
+**The write-out** (timed as the full kernel minus the same kernel without the write-out, `_nw`):
+v3g at 64 decodes in 1.031 s without it (32.0% of its time is the write-out); v4s3g in
+0.525 s at 64 (37.6%) and 0.532 s at 128 (44.4%). On the A100 the write-out was 40% of
+v3 and 48% of v4 (idx8-decode Result 7).
+
+Reading: v4 with 3 symbols and global tables at 96 work-items is the fastest so far, 699 M
+weights per second, 1.8 times the time of a BF16 copy. The work-group size does not act
+monotonically: 96 and 192 (multiples of 96) are fast, 64, 128 and 256 slower. 96 work-items
+at SIMD 32 is three hardware threads per work-group; why that suits this GPU is not
+measured, and this single run of the effect is to be repeated before it is relied on.
+A 4-symbol table no longer loses once out of local memory, and constant memory gives
+nothing over global.

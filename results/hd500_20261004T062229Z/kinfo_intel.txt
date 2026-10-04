@@ -1,0 +1,18 @@
+v4s3g:96 {'simd_width': 32, 'max_work_group_size': 256, 'local_mem_bytes': 7168, 'private_mem_bytes': 0, 'spill_bytes': 'not answered: LogicError', 'work_groups_per_unit': 320}
+v4s4g:128 {'simd_width': 32, 'max_work_group_size': 256, 'local_mem_bytes': 9216, 'private_mem_bytes': 0, 'spill_bytes': 'not answered: LogicError', 'work_groups_per_unit': 240}
+v4s3c:128 {'simd_width': 32, 'max_work_group_size': 256, 'local_mem_bytes': 9216, 'private_mem_bytes': 0, 'spill_bytes': 'not answered: LogicError', 'work_groups_per_unit': 240}
+v4s3g_nw:128 {'simd_width': 32, 'max_work_group_size': 256, 'local_mem_bytes': 9216, 'private_mem_bytes': 0, 'spill_bytes': 'not answered: LogicError', 'work_groups_per_unit': 240}
+v3g_nw:64 {'simd_width': 32, 'max_work_group_size': 256, 'local_mem_bytes': 5120, 'private_mem_bytes': 0, 'spill_bytes': 'not answered: LogicError', 'work_groups_per_unit': 480}
+{
+ "device": "Intel(R) HD Graphics 500",
+ "driver": "24.35.030872",
+ "max_compute_units": 12,
+ "local_mem_size": 65536,
+ "max_work_group_size": 256,
+ "max_constant_buffer_size": 1459062784,
+ "sub_group_sizes": "not answered: LogicError",
+ "num_slices": "not answered: LogicError",
+ "num_sub_slices_per_slice": "not answered: LogicError",
+ "num_eus_per_sub_slice": "not answered: LogicError",
+ "num_threads_per_eu": "not answered: LogicError"
+}

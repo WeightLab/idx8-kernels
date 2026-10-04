@@ -146,3 +146,29 @@ weights, checked against the source's sums).
     v3g's.
 21. v4s4g and v4s3c decode all 28 units bit for bit with both drivers; the decode-only
     variants match the source's exponent sums; all 22 mutants are caught on the GPU.
+
+### Outcome, fifth GPU run (added 2026-10-04, after the run; 17-21 unchanged)
+
+Data: `results/hd500_20261004T062229Z/`.
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| 17 | v4s3g fastest at 96 or 128, within 10% of 0.932 s; no size under 0.85 s | 96: 0.630 s (fastest); 64 0.842, 128 0.956, 192 0.710, 256 1.006 | miss: 96 is 32% faster than the best before |
+| 18 | v4s4g 10-40% slower than v4s3g at the same size | 64: 0.874 vs 0.842 (+4%); 128: 0.910 vs 0.956 (-5%); 256: 0.944 vs 1.006 (-6%) | miss: about the same |
+| 19 | v4s3c within 10% of v4s3g | 64: +8.8%; 128: -1.4% | right |
+| 20 | write-out 35-55% of v4s3g's time, 25-45% of v3g's | v4s3g 37.6% (64), 44.4% (128); v3g 32.0% | right |
+| 21 | v4s4g, v4s3c bit for bit; decode-only sums match; 22 of 22 mutants caught | 4 of 4 checks; sums match (bench.py); 21 of 22 mutants | half: one mutant survived, which led to the fast_lut bug |
+
+## Sixth GPU run: the fast_lut fix on the GPU, and the work-group sizes of v4s3g again
+
+Written 2026-10-04, before the run. Code at the fix (1abf961) plus this section. Known:
+session 5 timed v4s3g at 0.842 / 0.630 / 0.956 / 0.710 / 1.006 s at 64 / 96 / 128 / 192 /
+256 work-items, once.
+
+22. On the GPU the tests pass with both drivers' worth of variants, including the synthetic
+    unit and the fast-table property test; all 23 mutants are caught, the one that survived
+    session 5 included.
+23. The sizes repeat: v4s3g at 96 within 10% of 0.630 s and the fastest of 64 / 96 / 128 /
+    160 / 192 / 224 / 256; 192 second.
+24. The checks with the fixed table: v3 and v4s3g decode all 28 units bit for bit (the fix
+    changes no entry on this model).
