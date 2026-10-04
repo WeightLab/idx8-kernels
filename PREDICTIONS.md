@@ -201,3 +201,14 @@ the best idx8 kernel on this GPU takes 0.63-0.66 s for the 28 units (v4s3g, 96).
     512 / T windows in a row); df11m11 and df11m12 are 1.3-2x faster than df11p.
 28. Among 64 / 128 / 256 work-items, 256 (2 windows per work-item) is the fastest for
     df11m11.
+
+### Outcome, seventh GPU run (added 2026-10-04, after the run; 25-28 unchanged)
+
+Data: `results/hd500_20261004T071236Z/`.
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| 25 | df11p, df11m11, df11m12 bit for bit with both drivers | 6 of 6 checks, 28 of 28 units each | right |
+| 26 | 33 of 33 mutants caught on the GPU | 32 of 33 (one hang stopped by hand counted as caught); the survivor needs a 1-bit code | half |
+| 27 | best DF11 configuration 1.0-2.0 s; df11m11 / df11m12 1.3-2x faster than df11p | df11m11 at 256: 1.299 s; at 128 df11m11 1.933 s against df11p 3.245 s (1.68x) | right |
+| 28 | 256 work-items fastest for df11m11 | 1.299 s at 256, 1.933 at 128, 3.448 at 64 | right |

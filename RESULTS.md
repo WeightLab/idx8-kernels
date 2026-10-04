@@ -234,3 +234,33 @@ busier machine). The three slowest sizes are the powers of two (64, 128, 256); 9
 and 224 run 1.4-1.5 times faster than them. A memory access pattern that repeats with a
 power-of-two period (each tile writes T x 128 bytes) would explain it; that is a hypothesis,
 not measured.
+
+## 8. A decoder for standard DFloat11 files (2026-10-04)
+
+Everything above decodes df11pack's idx8 files. `df11_cl.py` decodes the standard DF11
+format (the official releases, df11pack's default output): a port of
+df11-new-decoders' version 2 to OpenCL, one work-group per group of 512 windows (the
+format's), 512 / T windows per work-item, two passes (count, prefix sum, decode into
+place), multi-code tables in global memory. Data: the same Qwen3-0.6B compressed by
+df11pack to DF11 (`results/compress_qwen3-0.6b_df11.log`); session
+`results/hd500_20261004T071236Z/` (commit 5ccd7ce).
+
+**Correctness (measured).** df11p, df11m11 and df11m12 decode all 28 units bit for bit
+with Intel's driver and Mesa's (6 checks). 32 of 33 mutants caught on the GPU; the
+survivor only differs for a 1-bit code, which no input had; a unit with one
+(`testdata/dominant`) catches it (commit 383ec6f).
+
+**Speed (measured; Intel's driver; BF16 copy 0.352 s).**
+
+| configuration | time for the 28 units | weights per second | vs BF16 copy |
+|---|---|---|---|
+| df11p (DF11's tables only), 128 | 3.245 s | 136 M | 9.2x |
+| df11m11, 64 / 128 / 256 | 3.448 / 1.933 / **1.299** s | 128 / 228 / **339** M | 9.8 / 5.5 / **3.7x** |
+| df11m12, 128 / 256 | 2.005 / 1.317 s | 220 / 335 M | 5.7 / 3.7x |
+
+Reading: standard DF11 files decode exactly on this GPU too, at best 339 M weights per
+second (11-bit tables, 256 work-items), 3.7 times the time of copying the BF16 weights.
+That is about half the speed of the best idx8 kernel on the same GPU (0.63-0.66 s,
+sections 6-7): DF11 decodes every code twice (once to count, once to place), and a
+work-item walks 512 / T windows in a row; idx8's index gives each block's start
+directly. More work-items per group (fewer windows each) is faster, up to the GPU's 256.
