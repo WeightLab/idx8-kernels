@@ -111,3 +111,17 @@ what it compiled.
 15. v3g and v3c run within 20% of each other.
 16. v3g, v3c and v4s3g decode all 28 units bit for bit with both drivers; all 20 mutants
     are caught on the GPU.
+
+### Outcome, fourth GPU run (added 2026-10-04, after the runs; 13-16 unchanged)
+
+Data: `results/hd500_20261004T005801Z/` and, for the mutants, `results/hd500_20261004T011259Z/`.
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| 13 | one SIMD width per kernel whatever the size; v3 local memory about 14 / 18 / 27 KB | SIMD 32 for every kernel and size; v3 14,336 / 18,432 / 27,648 bytes | right |
+| 14 | with tables in global or constant memory, 64 / 128 / 256 within 15% of v3 at 256 (1.47 s) | v3g 1.504 / 1.517 / 1.557 s, v3c 1.500 / 1.537 / 1.545 s, against v3 at 256 1.474 s (at most 5.6% slower) | right |
+| 15 | v3g and v3c within 20% of each other | within 1.4% at each size | right |
+| 16 | v3g, v3c, v4s3g bit for bit with both drivers; 20 of 20 mutants caught | 6 of 6 checks, 28 of 28 units each; 20 of 20 mutants (after fixing the runner: ae53393) | right |
+
+Not predicted: v4 with 3 symbols and tables in global memory is the fastest kernel so far
+(0.932 s at 128 work-items, 1.58x v3's best).

@@ -112,3 +112,46 @@ for v3, 18 KB for v4), and the compiler's choice of SIMD width differs with the 
 both can be queried from the driver (`CL_KERNEL_LOCAL_MEM_SIZE`,
 `CL_KERNEL_PREFERRED_WORK_GROUP_SIZE_MULTIPLE`) and tested by keeping the tables in
 global memory instead.
+
+## 4. Local memory was the limit: tables in global memory (2026-10-04)
+
+Data: `results/hd500_20261004T005801Z/` (commit 488eaf6) and, for the mutants,
+`results/hd500_20261004T011259Z/` (commit ae53393). New variants read the decoding tables
+from global memory (v3g, v4s3g) or constant memory (v3c) instead of copying them into each
+work-group's local memory; the rest of the kernel is unchanged.
+
+**What the driver compiled (measured, `kinfo_intel.json`).** Every kernel is compiled at
+SIMD 32, whatever the work-group size. Local memory per work-group (64 KB available):
+
+| kernel | 64 work-items | 128 | 256 |
+|---|---|---|---|
+| v3 (tables in local memory) | 14,336 B | 18,432 B | 27,648 B |
+| v4, 3 symbols (local) | | 26,624 B | 35,840 B |
+| v3g / v3c / v4s3g (tables in global or constant memory) | 5,120 B | 9,216 B | 18,432 B |
+
+**Correctness (measured).** v3g, v3c and v4s3g decode all 28 units bit for bit with both
+drivers (6 checks); 20 of 20 kernel mutants caught on the GPU.
+
+**Speed (measured; Intel's driver; 8 tiles per work-group; BF16 copy 0.362 s).**
+
+| configuration | time for the 28 units | weights per second | vs BF16 copy |
+|---|---|---|---|
+| v3, 64 / 128 / 256 (tables local) | 2.703 / 2.616 / 1.474 s | 163 / 168 / 299 M | 7.5x / 7.2x / 4.1x |
+| v3g, 64 / 128 / 256 (global) | 1.504 / 1.517 / 1.557 s | 293 / 290 / 283 M | 4.2x / 4.2x / 4.3x |
+| v3c, 64 / 128 / 256 (constant) | 1.500 / 1.537 / 1.545 s | 294 / 287 / 285 M | 4.1x / 4.2x / 4.3x |
+| v4 (3 symbols), 128 (local) | 1.782 s | 247 M | 4.9x |
+| **v4s3g, 128 (global)** | **0.932 s** | **473 M** | **2.6x** |
+| v4s3g, 256 (global) | 0.994 s | 443 M | 2.7x |
+
+Reading: with the tables out of local memory, v3 runs at the same speed at every
+work-group size (1.50-1.56 s), the speed it reached before only at 256 work-items: copying
+the tables into each work-group's local memory was what limited 64 and 128. It also held
+back v4: its 3-symbol table (16 KB) is the largest, and in global memory, where the GPU's
+cache serves it, v4 becomes the fastest kernel, at 473 M weights per second, 1.58 times
+v3's best and 4.1 times v1. Decoding now takes 2.6 times the time of copying the BF16
+weights. Why 64 and 128 work-items ran equally slowly with local tables, when 128 uses less
+local memory per work-item, is not measured; the driver does not answer Intel's queries
+for the EU layout or register spills on this GPU.
+
+Scope: one GPU, one model; a busy machine (load average 5.5 before, 9.3 after); the
+medians of v3 at 256 match sessions 2 and 3 within 0.3%.
