@@ -252,6 +252,18 @@ of its own run the rows are 1.03x (59.59 / 61.26 ms, `results/SESSION_OUTPUTS.md
 1.32x (45.26 / 59.80 ms, `..._v2_t512_x2.json`) and 1.66x (36.74 / 61.03 ms,
 `..._v3_t512_x1.json`).
 
+*Correction, 2026-10-04:* `units.fast_lut`, the 12-bit table behind v3 and v4 (and
+`multi_lut`), was wrong for some DF11 tables. It decoded each 12-bit window followed by
+zeros, assuming a prefix code decodes the same whatever follows it; after a code longer
+than 12 bits the zeros can reach a position the official encoder fills with a leftover
+byte, and return a wrong short code. Found in ../idx8-intel (its RESULTS section 5) on a
+synthetic unit with large exponents (`testdata/`), where v3/v4 got 821 of 131,072 weights
+wrong. Fixed the same day: an entry is kept only if all 16 values of the next 4 bits give
+the same symbol within the first two tables; `test_units.LargeExponents` fails on the old
+version. No result in this README is affected: every GPU run here checked its output
+against the source bit for bit, and the fixed table equals the old one on every unit of the
+Qwen3-0.6B and Qwen3-8B files measured here (0 entries differ).
+
 v3 at 256 threads was *slower* than v2 (66.9 ms) before the write-out change
 (`results/SESSION_OUTPUTS.md`); the thread count matters more than anything else here.
 

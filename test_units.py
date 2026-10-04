@@ -117,3 +117,47 @@ class MultiTable(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LargeExponents(unittest.TestCase):
+    """testdata/: a synthetic unit (see testdata/README.md) on which the old fast_lut was wrong.
+    Needs no environment variables."""
+
+    @classmethod
+    def setUpClass(cls):
+        here = os.path.dirname(os.path.abspath(__file__))
+        cls.d, cls.s = Dir(os.path.join(here, "testdata/idx8")), Dir(os.path.join(here, "testdata/source"))
+        cls.unit = cls.d.units()[0]
+        cls.t = load_unit(cls.d, cls.unit, IDX8_FIELDS)
+        cls.ref = np.concatenate([cls.s.read(f"{cls.unit}.{a}.weight").view("<u2") for a in ("up_proj", "down_proj")])
+
+    def test_fast_table_matches_full_walk_at_every_code(self):
+        L = self.t["luts"].reshape(-1, 256)
+        lens = L[-1].astype(np.int64)
+        flut = fast_lut(self.t["luts"]).astype(np.int64)
+        words = words_be(self.t["encoded_exponent"])
+        p, total, wrong, kept = 0, idx8_index(self.t)["total_bits"], 0, 0
+        while p < total:
+            wi, s = p >> 5, p & 31
+            w = int(words[wi]) if s == 0 else ((int(words[wi]) << s) & 0xFFFFFFFF) | (int(words[wi + 1]) >> (32 - s))
+            table, shift, v = 0, 24, int(L[0, w >> 24])
+            while v >= 240 and shift > 0:
+                table, shift = 256 - v, shift - 8
+                v = int(L[table, (w >> shift) & 0xFF])
+            e = int(flut[w >> 20])
+            if e:
+                kept += 1
+                wrong += (e & 0xFF) != v or (e >> 8) != lens[v]
+            p += int(lens[v])
+        self.assertGreater(kept, 0)
+        self.assertEqual(wrong, 0)
+
+    def test_cpu_references_decode_to_source(self):
+        ix, words, n = idx8_index(self.t), words_be(self.t["encoded_exponent"]), self.ref.size
+        flut, mlut = fast_lut(self.t["luts"]), multi_lut(self.t["luts"], 3)
+        nb = n // ix["block"]
+        for name, f in (("v1", lambda b: decode_block(self.t, ix, words, b, n)),
+                        ("v3", lambda b: decode_block_fast(self.t, ix, words, b, n, flut)),
+                        ("v4", lambda b: decode_block_multi(self.t, ix, words, b, n, mlut, 3))):
+            with self.subTest(reference=name):
+                np.testing.assert_array_equal(np.concatenate([f(b) for b in range(nb)]), self.ref)
