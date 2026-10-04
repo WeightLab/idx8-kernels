@@ -1,6 +1,6 @@
 """Read df11pack idx8 units and their source weights, plus CPU reference decoders that
 follow the idx8 kernels step by step (v1: decode_block; v3: fast_lut, decode_block_fast;
-v4: multi_lut, decode_block_multi). A copy of ../idx8-decode/units.py at commit 780990c,
+v4: multi_lut, decode_block_multi). A copy of ../cuda/units.py at commit 780990c,
 except fast_lut, corrected here on 2026-10-04 (see its docstring)."""
 
 import json
@@ -91,7 +91,7 @@ def fast_lut(luts):
     stream) is length << 8 | symbol when the code there is at most FAST_BITS long,
     else 0 (the kernel then walks DF11's tables).
 
-    Corrected 2026-10-04 (idx8-intel): the version copied from idx8-decode decoded x
+    Corrected 2026-10-04 (idx8-kernels/intel): the version copied from idx8-kernels/cuda decoded x
     followed by zeros, assuming a prefix code decodes the same whatever follows it. DF11's
     tables (official encoder, df11pack --luts compat) hold leftover bytes at positions a
     real stream never reaches; the zero padding can reach them, after a code longer than

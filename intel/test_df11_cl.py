@@ -16,7 +16,7 @@ import idx8_cl
 
 HERE = Path(__file__).resolve().parent
 DF11 = HERE / "work/qwen3-0.6b-df11"
-SOURCE = Path(os.environ.get("IDX8_SOURCE", HERE.parent / "bf16-exponent-compression/real_model"))
+SOURCE = Path(os.environ.get("IDX8_SOURCE", HERE.parents[1] / "bf16-exponent-compression/real_model"))
 PLATFORM = os.environ.get("OPENCL_PLATFORM")
 SRC = Path(os.environ["IDX8_DF11_SRC"]).read_text() if os.environ.get("IDX8_DF11_SRC") else None
 

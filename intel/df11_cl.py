@@ -1,5 +1,5 @@
 """A decoder for standard DFloat11 files (the official format; df11pack's default output) in
-OpenCL: a port of ../df11-new-decoders' version 2 (df11_kernels.py `df11_decode_fast2`,
+OpenCL: a port of ../../df11-kernels/cuda's version 2 (df11_kernels.py `df11_decode_fast2`,
 commit 8fcf9be), adapted to Intel GPUs.
 
 DF11 stores, per 64-bit window of the exponent bitstream, the bit offset of its first code

@@ -1,7 +1,9 @@
-# idx8-decode
+# idx8-kernels/cuda
 
 > AI-built, human-directed: Claude Code (Anthropic) did most of the coding, debugging and
 > test runs; the author chose what to build and measure, and decides what is published.
+
+**Moved 2026-10-04:** until then this was the repository `idx8-decode`; it is now the CUDA folder of idx8-kernels, next to `../intel`. Its history came along, so the commit hashes cited here are in this repository's log. The scripts in `pod/` are kept as they ran: they expect the old layout on the pod (`idx8-decode/`, `df11-new-decoders/`, `mantissa_compression/`, `df11pack/` side by side), so to rerun one, upload this folder under its old name.
 
 Does the idx8 index decode faster than DFloat11's? A GPU kernel that decodes
 [df11pack](https://github.com/WeightLab/df11pack)'s `--index idx8` files, and a
@@ -39,7 +41,7 @@ takes module names from the compressed model's pattern_dict, and was run on the 
 Llama, Mistral and Phi-3 (Phi-4) layouts. Speed depends on the GPU: the
 same idx8 decode is 2x DF11's speed on the A100 and 0.98x on the L40S. Measure on yours.
 
-Found a problem, or a number that does not match? Please tell us: `REPORTING.md` says
+Found a problem, or a number that does not match? Please tell us: `../REPORTING.md` says
 what helps.
 
 ## Files
@@ -256,7 +258,7 @@ of its own run the rows are 1.03x (59.59 / 61.26 ms, `results/SESSION_OUTPUTS.md
 `multi_lut`), was wrong for some DF11 tables. It decoded each 12-bit window followed by
 zeros, assuming a prefix code decodes the same whatever follows it; after a code longer
 than 12 bits the zeros can reach a position the official encoder fills with a leftover
-byte, and return a wrong short code. Found in ../idx8-intel (its RESULTS section 5) on a
+byte, and return a wrong short code. Found in ../intel (its RESULTS section 5) on a
 synthetic unit with large exponents (`testdata/`), where v3/v4 got 821 of 131,072 weights
 wrong. Fixed the same day: an entry is kept only if all 16 values of the next 4 bits give
 the same symbol within the first two tables; `test_units.LargeExponents` fails on the old
@@ -548,7 +550,7 @@ fix, kept there with the failure).
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
 
-`../mantissa_compression` measured that the top mantissa bits are slightly
+`../../mantissa_compression` measured that the top mantissa bits are slightly
 compressible, and that coding them with the exponent only pays with an idx8-style
 index (its FINDINGS.md, section 5). `m3.py` is that format made real: the exponent and
 the top 3 mantissa bits as one 11-bit symbol, one canonical Huffman code per unit,
@@ -572,7 +574,7 @@ with a decoder that takes more bits per lookup.
 
 **Standard DF11 files.** A decoder for DFloat11's own format (its `gaps` and
 `output_positions` index, not idx8), built with this repository's techniques, lives in
-its own repository, `../df11-new-decoders` (private, 2026-09-27).
+its own repository, `../../df11-kernels/cuda` (private, 2026-09-27).
 
 ## Related work (checked 2026-09-25)
 
@@ -619,7 +621,7 @@ what to build and measure, and decided what to publish. Every commit carries a
 `Co-Authored-By` trailer, so who did what can be checked in the git history.
 
 The rules the work follows (evidence, wording, logs, tests, publishing) are in
-[NORMS.md](NORMS.md), shared by all the repos of this project.
+[NORMS.md](../NORMS.md), shared by all the repos of this project.
 
 ## Reproduce
 

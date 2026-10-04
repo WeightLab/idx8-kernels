@@ -1,4 +1,4 @@
-"""The idx8 decoder in OpenCL: ports of ../idx8-decode's CUDA kernels (kernels.py, commit
+"""The idx8 decoder in OpenCL: ports of ../cuda's CUDA kernels (kernels.py, commit
 780990c). One work-item per idx8 block of 64 weights; a block's start in the bitstream is
 its superblock's base plus the lengths of the blocks before it in the superblock (32
 blocks). CUDA computes that sum with warp shuffles; here it is a loop over a local-memory

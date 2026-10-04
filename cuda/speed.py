@@ -32,8 +32,10 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--bench", required=True, help="bench.py results with --m4")
     ap.add_argument("--sizes", required=True, help="sizes.py results")
-    ap.add_argument("--text", default=str(Path(__file__).resolve().parent.parent /
-                                          "mantissa_compression/data/wikitext2_test.txt"))
+    # the sibling repos: two levels up, or one in the pre-2026-10-04 layout that pod/ uses
+    text = next((p / "mantissa_compression/data/wikitext2_test.txt" for p in Path(__file__).resolve().parents[1:3] if (p / "mantissa_compression").is_dir()),
+           Path(__file__).resolve().parents[2] / "mantissa_compression/data/wikitext2_test.txt")
+    ap.add_argument("--text", default=str(text))
     ap.add_argument("--new-tokens", type=int, default=128)
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--out", type=Path)

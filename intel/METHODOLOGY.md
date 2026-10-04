@@ -2,7 +2,7 @@
 
 ## Question
 
-Does the idx8 decoder of `../idx8-decode` (v1 kernel, CUDA) decode df11pack `--index idx8`
+Does the idx8 decoder of `../cuda` (v1 kernel, CUDA) decode df11pack `--index idx8`
 files bit for bit on an Intel integrated GPU when ported to OpenCL, and how long does it
 take compared with copying the same number of BF16 weights on that GPU?
 
@@ -26,7 +26,7 @@ matrices each), 1,433.6 MiB -> 865.7 MiB. Command, version and output:
 
 - `check.py`: every unit decoded on the device and compared bit for bit with the source
   BF16 weights; a sample of 8 blocks per unit also compared with the CPU reference decoder
-  (`idx8_format.decode_block`, the same as idx8-decode's).
+  (`idx8_format.decode_block`, the same as idx8-kernels/cuda's).
 - `test_idx8_cl.py`: one unit against the source, a second work-group size, extra
   escapes injected into the index (output must not change), a partial last block, and a
   rejected work-group size.

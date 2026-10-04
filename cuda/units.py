@@ -74,7 +74,7 @@ def fast_lut(luts):
     stream) is length << 8 | symbol when the code there is at most FAST_BITS long,
     else 0 (the kernel then walks DF11's tables).
 
-    Corrected 2026-10-04 (found in ../idx8-intel, RESULTS section 5): this used to decode x
+    Corrected 2026-10-04 (found in ../intel, RESULTS section 5): this used to decode x
     followed by zeros, assuming a prefix code decodes the same whatever follows it. DF11's
     tables (official encoder) hold leftover bytes at positions a real stream never reaches;
     after a code longer than FAST_BITS the zero padding can reach them and return a wrong

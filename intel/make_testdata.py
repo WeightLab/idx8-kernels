@@ -4,8 +4,8 @@ the top bit set: real model weights never do (their common exponents are below 1
 mutant that drops that bit survived the real-data tests (results/hd500_20261004T*). The
 source BF16 file and its df11pack idx8 compression are written to testdata/ and committed.
 
-    python make_testdata.py ../df11pack/target/release/df11pack              (testdata/source, idx8)
-    python make_testdata.py ../df11pack/target/release/df11pack --dominant   (testdata/dominant/)
+    python make_testdata.py ../../df11pack/target/release/df11pack              (testdata/source, idx8)
+    python make_testdata.py ../../df11pack/target/release/df11pack --dominant   (testdata/dominant/)
 """
 
 import json

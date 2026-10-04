@@ -31,7 +31,7 @@ decoding is limited by the serial work of each work-item (64 symbols, each a tab
 in local memory), not by memory. The CPU of the development machine, running the same
 OpenCL code through pocl, decoded a unit in about 168 ms (a smoke test, not a recorded
 result): this GPU kernel is in the same range as a 2-core CPU. The faster CUDA variants of
-idx8-decode (v3: 64-bit bit buffer, 12-bit one-lookup table; v4: several symbols per
+idx8-kernels/cuda (v3: 64-bit bit buffer, 12-bit one-lookup table; v4: several symbols per
 lookup) are the next step.
 
 Scope: one GPU (Gen9, 12 EUs), one model, one kernel version; a shared machine.
@@ -156,7 +156,7 @@ for the EU layout or register spills on this GPU.
 Scope: one GPU, one model; a busy machine (load average 5.5 before, 9.3 after); the
 medians of v3 at 256 match sessions 2 and 3 within 0.3%.
 
-## 5. A bug in the fast table, inherited from idx8-decode (found and fixed 2026-10-04)
+## 5. A bug in the fast table, inherited from idx8-kernels/cuda (found and fixed 2026-10-04)
 
 A mutant survived on the GPU (session 2026-10-04T06:22Z): the decode-only sum could drop
 the top bit of the symbols that v4 decodes several to a lookup, and no test noticed,
@@ -164,7 +164,7 @@ because in real weights those short codes are all exponents below 128. To kill i
 synthetic unit with large exponents (`make_testdata.py`: two 256 x 256 matrices of N(0,
 8^2) weights, 80% of exponents >= 128, compressed by df11pack `--index idx8 --safe`;
 `testdata/`) was added to the tests. On it, v1 decodes every weight right, but every v3/v4
-variant got 821 of 131,072 weights wrong, and so did idx8-decode's own CPU references of
+variant got 821 of 131,072 weights wrong, and so did idx8-kernels/cuda's own CPU references of
 v3 and v4.
 
 Cause (measured on the first wrong weight, 9,361): the 12-bit fast table was built by
@@ -184,10 +184,10 @@ the one the full walk finds. New tests: the fast table against a full walk at ev
 position of real streams (fails on the old version: 35 wrong positions on the synthetic
 unit), and every variant on the synthetic unit. On real data nothing changes: 0 of 4,096
 entries differ in each of the 28 Qwen3-0.6B units and the 38 Qwen3-8B units (the files
-idx8-decode was measured on), so every result before this one stands.
+idx8-kernels/cuda was measured on), so every result before this one stands.
 
-The same function is in `../idx8-decode/units.py` (behind its CUDA v3/v4 kernels) and in
-`../df11-new-decoders/tables.py`; not changed here.
+The same function is in `../cuda/units.py` (behind its CUDA v3/v4 kernels) and in
+`../../df11-kernels/cuda/tables.py`; not changed here.
 
 ## 6. v4 with tables out of local memory, and the cost of the write-out (2026-10-04)
 
@@ -204,7 +204,7 @@ after. All configurations checked against the source before timing.
 **The write-out** (timed as the full kernel minus the same kernel without the write-out, `_nw`):
 v3g at 64 decodes in 1.031 s without it (32.0% of its time is the write-out); v4s3g in
 0.525 s at 64 (37.6%) and 0.532 s at 128 (44.4%). On the A100 the write-out was 40% of
-v3 and 48% of v4 (idx8-decode Result 7).
+v3 and 48% of v4 (idx8-kernels/cuda Result 7).
 
 Reading: v4 with 3 symbols and global tables at 96 work-items is the fastest so far, 699 M
 weights per second, 1.8 times the time of a BF16 copy. The work-group size does not act
@@ -239,7 +239,7 @@ not measured.
 
 Everything above decodes df11pack's idx8 files. `df11_cl.py` decodes the standard DF11
 format (the official releases, df11pack's default output): a port of
-df11-new-decoders' version 2 to OpenCL, one work-group per group of 512 windows (the
+df11-kernels/cuda's version 2 to OpenCL, one work-group per group of 512 windows (the
 format's), 512 / T windows per work-item, two passes (count, prefix sum, decode into
 place), multi-code tables in global memory. Data: the same Qwen3-0.6B compressed by
 df11pack to DF11 (`results/compress_qwen3-0.6b_df11.log`); session

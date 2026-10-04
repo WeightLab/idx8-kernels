@@ -16,7 +16,7 @@ import idx8_format as fmt
 
 HERE = Path(__file__).resolve().parent
 IDX8 = HERE / "work/qwen3-0.6b-idx8"
-SOURCE = Path(os.environ.get("IDX8_SOURCE", HERE.parent / "bf16-exponent-compression/real_model"))
+SOURCE = Path(os.environ.get("IDX8_SOURCE", HERE.parents[1] / "bf16-exponent-compression/real_model"))
 PLATFORM = os.environ.get("OPENCL_PLATFORM")
 SRC_V1 = Path(os.environ["IDX8_KERNEL_SRC"]).read_text() if os.environ.get("IDX8_KERNEL_SRC") else None
 SRC_FAST = Path(os.environ["IDX8_FAST_SRC"]).read_text() if os.environ.get("IDX8_FAST_SRC") else None
