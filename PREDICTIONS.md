@@ -212,3 +212,13 @@ Data: `results/hd500_20261004T071236Z/`.
 | 26 | 33 of 33 mutants caught on the GPU | 32 of 33 (one hang stopped by hand counted as caught); the survivor needs a 1-bit code | half |
 | 27 | best DF11 configuration 1.0-2.0 s; df11m11 / df11m12 1.3-2x faster than df11p | df11m11 at 256: 1.299 s; at 128 df11m11 1.933 s against df11p 3.245 s (1.68x) | right |
 | 28 | 256 work-items fastest for df11m11 | 1.299 s at 256, 1.933 at 128, 3.448 at 64 | right |
+
+## Eighth GPU run: the 1-bit-code unit and the mutant runner's timeout, on the GPU
+
+Written 2026-10-04, before the run (code at 383ec6f and later write-ups; kernels unchanged
+since 5ccd7ce).
+
+29. The tests of both decoders pass on the GPU, testdata/dominant (a 1-bit code) included.
+30. All 33 mutants are caught: "window-end cut one bit late" by the 1-bit-code test, and
+    "lengths table off by one" reported as a hang by the runner's timeout (600 s), without
+    being stopped by hand.
