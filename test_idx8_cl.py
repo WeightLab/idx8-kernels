@@ -37,6 +37,48 @@ def unit0():
     return t, ref
 
 
+class TestFastTable(unittest.TestCase):
+    """fast_lut against a full walk of DF11's tables, at every position of real streams."""
+
+    def check(self, idx8_dir, max_units):
+        d = fmt.Dir(idx8_dir)
+        for unit in d.units()[:max_units]:
+            t = fmt.load_unit(d, unit, fmt.IDX8_FIELDS)
+            L = t["luts"].reshape(-1, 256)
+            lens = L[-1].astype(np.int64)
+            flut = fmt.fast_lut(t["luts"]).astype(np.int64)
+            words = fmt.words_be(t["encoded_exponent"])
+            # every bit position where a code starts: walk the whole stream once
+            ix = fmt.idx8_index(t)
+            p, starts = 0, []
+            total = ix["total_bits"]
+            while p < total:
+                w = fmt.peek32(words, p)
+                table, shift = 0, 24
+                v = int(L[0, w >> 24])
+                while v >= 240 and shift > 0:
+                    table, shift = 256 - v, shift - 8
+                    v = int(L[table, (w >> shift) & 0xFF])
+                starts.append((w, v))
+                p += int(lens[v])
+                if len(starts) >= 200_000:  # enough positions per unit
+                    break
+            w = np.array([s[0] for s in starts], np.int64)
+            sym = np.array([s[1] for s in starts], np.int64)
+            e = flut[w >> 20]
+            kept = e != 0
+            with self.subTest(unit=unit):
+                self.assertGreater(int(kept.sum()), 0)
+                np.testing.assert_array_equal(e[kept] & 0xFF, sym[kept])
+                np.testing.assert_array_equal(e[kept] >> 8, lens[sym[kept]])
+
+    def test_synthetic_large_exponents(self):
+        self.check(HERE / "testdata/idx8", 1)
+
+    def test_real_model(self):
+        self.check(IDX8, 2)
+
+
 class TestDecoder(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -92,6 +134,19 @@ class TestDecoder(unittest.TestCase):
             with self.subTest(variant=v, partial=True):
                 got = decoder(self.dev, 64, v).decode(self.t, n)
                 np.testing.assert_array_equal(got, idx8_cl.exponent_sums(self.ref[:n]))
+
+    def test_large_exponents(self):
+        # testdata/: a synthetic unit whose common exponents are >= 128 (make_testdata.py), so
+        # multi-symbol lookups carry symbols with the top bit set, which real weights never do.
+        d, src = fmt.Dir(HERE / "testdata/idx8"), fmt.Dir(HERE / "testdata/source")
+        unit = d.units()[0]
+        t = fmt.load_unit(d, unit, fmt.IDX8_FIELDS)
+        ref = np.concatenate([src.read(n).view("<u2") for n in fmt.unit_weight_names(HERE / "testdata/idx8", unit)])
+        self.assertGreater(float((((ref >> 7) & 0xFF) >= 128).mean()), 0.5)
+        for v, (_, _, nw) in idx8_cl.VARIANTS.items():
+            with self.subTest(variant=v):
+                want = idx8_cl.exponent_sums(ref) if nw else ref
+                np.testing.assert_array_equal(decoder(self.dev, 64, v).decode(t, ref.size), want)
 
     def test_threads_must_be_multiple_of_32(self):
         with self.assertRaises(ValueError):

@@ -86,6 +86,12 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
         "acc += (uint)(m >> (8 * j)) & 0xFF;",
         "acc += (uint)(m >> (8 * j)) & 0x7F;",
     ),
+    (
+        "fast",
+        "multi-lookup symbols written without their top bit",
+        "s_exp[tid * STRIDE + i + j] = (uchar)(m >> (8 * j));",
+        "s_exp[tid * STRIDE + i + j] = (uchar)((m >> (8 * j)) & 0x7F);",
+    ),
 ]
 
 
