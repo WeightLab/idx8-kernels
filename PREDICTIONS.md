@@ -172,3 +172,13 @@ session 5 timed v4s3g at 0.842 / 0.630 / 0.956 / 0.710 / 1.006 s at 64 / 96 / 12
     160 / 192 / 224 / 256; 192 second.
 24. The checks with the fixed table: v3 and v4s3g decode all 28 units bit for bit (the fix
     changes no entry on this model).
+
+### Outcome, sixth GPU run (added 2026-10-04, after the run; 22-24 unchanged)
+
+Data: `results/hd500_20261004T064606Z/`.
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| 22 | tests pass on the GPU (synthetic unit and fast-table test included); 23 of 23 mutants caught | 9 tests pass; 23 of 23 caught, both top-bit mutants by test_large_exponents | right |
+| 23 | v4s3g at 96 within 10% of 0.630 s and fastest of 64-256; 192 second | 96: 0.657 s (+4.3%), fastest; then 224 (0.664), 192 (0.679), 160 (0.793), 64 (0.911), 128 (0.946), 256 (0.992) | half: 96 repeats as the fastest; 224 is second, 192 third |
+| 24 | v3 and v4s3g bit for bit with the fixed table | 28 of 28 units, both drivers | right |

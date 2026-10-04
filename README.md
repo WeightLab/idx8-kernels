@@ -12,10 +12,11 @@ author's machine reached over the network. Intel's OpenCL driver (NEO 24.35) and
 (rusticl) both run on it.
 
 Status (2026-10-04): the port decodes all 28 units of Qwen3-0.6B bit for bit on the HD
-Graphics 500 with Intel's and Mesa's drivers, in seven variants. The fastest (v4, 3
-symbols per lookup, tables in global memory, 128 work-items) runs at 473 M weights per
-second, 4.1 times the first port, and takes 2.6 times as long as copying the BF16 weights
-(`RESULTS.md`).
+Graphics 500 with Intel's and Mesa's drivers, in eleven variants. The fastest (v4, 3
+symbols per lookup, tables in global memory, 96 work-items) runs at 670-699 M weights per
+second over two runs, 6 times the first port, and takes 1.8-1.9 times as long as copying
+the BF16 weights (`RESULTS.md`). On the way, a bug in the fast table shared with
+idx8-decode and df11-new-decoders was found and fixed in all three (section 5).
 
 ## Files
 

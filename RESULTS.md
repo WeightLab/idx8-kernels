@@ -213,3 +213,24 @@ at SIMD 32 is three hardware threads per work-group; why that suits this GPU is 
 measured, and this single run of the effect is to be repeated before it is relied on.
 A 4-symbol table no longer loses once out of local memory, and constant memory gives
 nothing over global.
+
+## 7. The fix on the GPU, and the work-group sizes of v4s3g again (2026-10-04)
+
+Data: `results/hd500_20261004T064606Z/` (commit 452a0f1, with the fixed fast_lut). The
+9 tests pass on the GPU, the synthetic unit and the fast-table property test included; all
+23 kernel mutants are caught there, the two that drop the top bit of multi-lookup symbols
+by the synthetic unit; v3 and v4s3g decode all 28 units bit for bit with both drivers.
+
+v4s3g (3 symbols per lookup, tables in global memory), BF16 copy 0.353 s:
+
+| work-items | 64 | 96 | 128 | 160 | 192 | 224 | 256 |
+|---|---|---|---|---|---|---|---|
+| time for the 28 units | 0.911 s | **0.657 s** | 0.946 s | 0.793 s | 0.679 s | 0.664 s | 0.992 s |
+| weights per second | 484 M | **670 M** | 466 M | 556 M | 649 M | 664 M | 444 M |
+| vs BF16 copy | 2.6x | **1.9x** | 2.7x | 2.2x | 1.9x | 1.9x | 2.8x |
+
+Measured. 96 work-items is again the fastest (0.630 s in session 5, 4.3% apart, on a
+busier machine). The three slowest sizes are the powers of two (64, 128, 256); 96, 192
+and 224 run 1.4-1.5 times faster than them. A memory access pattern that repeats with a
+power-of-two period (each tile writes T x 128 bytes) would explain it; that is a hypothesis,
+not measured.
