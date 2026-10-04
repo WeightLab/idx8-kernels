@@ -48,8 +48,8 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
     (
         "fast",
         "v4 table indexed by 11 bits",
-        "const ME m = s_tab[(uint)(buf >> 52)];",
-        "const ME m = s_tab[(uint)(buf >> 53)];",
+        "const ME m = TABP[(uint)(buf >> 52)];",
+        "const ME m = TABP[(uint)(buf >> 53)];",
     ),
     ("fast", "multi-symbol count read from the wrong field", "(int)(m >> (8 * MS + 4))", "(int)(m >> (8 * MS + 5))"),
     ("fast", "multi-symbol length field 3 bits wide", "(int)(m >> (8 * MS)) & 15", "(int)(m >> (8 * MS)) & 7"),
@@ -67,6 +67,18 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
         "        }\n        barrier(CLK_LOCAL_MEM_FENCE);\n\n        // write-out",
         "        }\n\n        // write-out",
     ),
+    (
+        "fast",
+        "local LUT copy skipped (TSPACE 0)",
+        "    for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];\n    for (int k = tid; k < 4096; k += T) s_tab[k] = tab[k];",
+        "    for (int k = tid; k < 4096; k += T) s_tab[k] = tab[k];",
+    ),
+    (
+        "fast",
+        "lengths table off by one entry (global/constant tables)",
+        "    TQ const uchar *s_lens = luts + lut_bytes - 256;",
+        "    TQ const uchar *s_lens = luts + lut_bytes - 255;",
+    ),
 ]
 
 
@@ -83,6 +95,10 @@ def main():
     if base.returncode != 0:  # failures under a mutant only count if the unmodified tests pass
         raise SystemExit(f"tests fail before any mutation:\n{base.stderr[-2000:]}")
     print("unmodified kernel: tests pass")
+    for which, name, old, _ in MUTANTS:  # check every pattern before running any mutant
+        src = idx8_cl.KERNEL_SRC if which == "v1" else idx8_cl.FAST_SRC
+        if src.count(old) != 1:
+            raise SystemExit(f"mutant {name!r}: pattern found {src.count(old)} times; nothing run")
     missed = 0
     for which, name, old, new in MUTANTS:
         src = idx8_cl.KERNEL_SRC if which == "v1" else idx8_cl.FAST_SRC
