@@ -1,0 +1,12 @@
+# mutants.py --only on pocl CPU, checks the GPU_ONLY skip; date: 2026-10-06T19:09:23Z; commit base: c372b31 (uncommitted)
+command: python -B mutants.py --only "local LUT copy skipped (TSPACE 0)"
+device: pthread-Intel(R) Core(TM) i3-2365M CPU @ 1.40GHz
+unmodified kernel: tests pass
+mutant [fast: local LUT copy skipped (TSPACE 0)]: SKIP on a CPU device (not caught there; see GPU_ONLY)
+exit: 0
+# mutants.py --only on pocl CPU, checks the GPU_ONLY skip; date: 2026-10-06T19:09:51Z; commit base: c372b31 (uncommitted)
+command: python -B mutants.py --only "start bit within the first word ignored"
+device: pthread-Intel(R) Core(TM) i3-2365M CPU @ 1.40GHz
+unmodified kernel: tests pass
+mutant [fast: start bit within the first word ignored]: caught: the tests crashed (exit -9)
+exit: 0

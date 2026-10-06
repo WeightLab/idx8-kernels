@@ -10,7 +10,7 @@ backend; each holds its own code, tests, methodology and results.
 | folder | backend | details |
 |---|---|---|
 | [`cuda/`](cuda/) | NVIDIA GPUs (CUDA) | [cuda/README.md](cuda/README.md) |
-| [`intel/`](intel/) | Intel GPUs (OpenCL); also an OpenCL kernel for standard DFloat11 files | [intel/README.md](intel/README.md) |
+| [`intel/`](intel/) | Intel GPUs (OpenCL); its kernel for standard DFloat11 files moved to df11-kernels/intel on 2026-10-04 | [intel/README.md](intel/README.md) |
 
 Results, with the GPUs and models they cover, are in each folder's README; they are not
 repeated here.

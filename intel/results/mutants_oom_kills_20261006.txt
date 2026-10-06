@@ -1,0 +1,3 @@
+# kernel log, OOM kills during mutants_pocl_cpu_20261006.txt (18:43) and mutants_pocl_cpu_skip_check_20261006.txt (19:11); journalctl -k --since '2026-10-06 18:30' | grep -i 'killed process'; machine RAM 3.6 GB
+2026-10-06T18:43:49+00:00 Out of memory: Killed process 10196 (python) total-vm:7322812kB, anon-rss:3337304kB, file-rss:2856kB, shmem-rss:0kB, UID:1000 pgtables:13508kB oom_score_adj:0
+2026-10-06T19:11:25+00:00 Out of memory: Killed process 13478 (python) total-vm:7321524kB, anon-rss:3222232kB, file-rss:2876kB, shmem-rss:0kB, UID:1000 pgtables:13472kB oom_score_adj:0

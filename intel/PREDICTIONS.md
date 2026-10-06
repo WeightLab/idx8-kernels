@@ -246,3 +246,8 @@ Data: `results/hd500_20261004T084835Z/`.
 | # | prediction | measured | verdict |
 |---|---|---|---|
 | 31 | the missing-barrier mutant caught in each of 3 runs | caught in 3 of 3; in runs 2 and 3 only by test_repeated_decodes | right |
+
+## Note, 2026-10-04: the DF11 kernel moved
+
+The DF11 kernel (predictions 25-31 above, unchanged) moved to df11-kernels/intel on
+2026-10-04; its predictions from then on are there.

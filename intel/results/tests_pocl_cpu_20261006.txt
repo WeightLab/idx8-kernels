@@ -1,0 +1,18 @@
+# python (venv with pyopencl) -B -m unittest -v test_idx8_cl on pocl CPU; date: 2026-10-06T18:26:20Z; commit base: c372b31 (uncommitted move)
+command: python (venv with pyopencl) -B -m unittest -v test_idx8_cl
+test_dominant_one_bit_code (test_idx8_cl.TestDecoder.test_dominant_one_bit_code) ... ok
+test_escape_path (test_idx8_cl.TestDecoder.test_escape_path) ... ok
+test_large_exponents (test_idx8_cl.TestDecoder.test_large_exponents) ... ok
+test_nowrite_exponent_sums (test_idx8_cl.TestDecoder.test_nowrite_exponent_sums) ... ok
+test_other_work_group_size (test_idx8_cl.TestDecoder.test_other_work_group_size) ... ok
+test_partial_last_block (test_idx8_cl.TestDecoder.test_partial_last_block) ... ok
+test_threads_must_be_multiple_of_32 (test_idx8_cl.TestDecoder.test_threads_must_be_multiple_of_32) ... ok
+test_unit_equals_source (test_idx8_cl.TestDecoder.test_unit_equals_source) ... ok
+test_real_model (test_idx8_cl.TestFastTable.test_real_model) ... ok
+test_synthetic_large_exponents (test_idx8_cl.TestFastTable.test_synthetic_large_exponents) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 28.276s
+
+OK
+exit: 0

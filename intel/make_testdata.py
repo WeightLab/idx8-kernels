@@ -76,8 +76,7 @@ def dominant(df11pack):
     write_safetensors(out / "source" / "model.safetensors", w)
     e = (np.concatenate(list(w.values())) >> 7) & 0xFF
     print(f"dominant: share of exponent 126: {(e == 126).mean():.3f}")
-    for idx8 in (True, False):
-        compress(df11pack, out, idx8)
+    compress(df11pack, out, idx8=True)  # the DF11 form is made by df11-kernels/intel/make_testdata.py
 
 
 def main(df11pack):
