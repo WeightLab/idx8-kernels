@@ -28,5 +28,7 @@ the code, the kernels and the documentation and ran the tests and measurements; 
 chose what to build and measure, and decides what to publish. Every commit carries a
 `Co-Authored-By` trailer.
 
+Commit hashes cited before 2026-10-07 may be old ones: see [REWRITTEN_HASHES.md](REWRITTEN_HASHES.md).
+
 The rules the work follows are in [NORMS.md](NORMS.md); how to report a problem is in
 [REPORTING.md](REPORTING.md).
