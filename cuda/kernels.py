@@ -7,6 +7,16 @@ import cupy as cp
 import numpy as np
 
 IDX8_SRC = r'''
+// Shuffles within groups of 32 lanes: a CUDA warp, or half of an AMD wave64 (the
+// width argument splits the wave; HIP's non-sync shuffles take no mask). Kernels
+// here call such a group a warp: lane = tid & 31, warp = tid >> 5.
+#if defined(__HIP__) || defined(__HIPCC_RTC__)
+#define SHFL_UP32(v, o)   __shfl_up((v), (o), 32)
+#define SHFL_DOWN32(v, o) __shfl_down((v), (o), 32)
+#else
+#define SHFL_UP32(v, o)   __shfl_up_sync(0xffffffffu, (v), (o))
+#define SHFL_DOWN32(v, o) __shfl_down_sync(0xffffffffu, (v), (o))
+#endif
 typedef unsigned int   u32;
 typedef unsigned char  u8;
 typedef unsigned short u16;
@@ -64,7 +74,7 @@ extern "C" __global__ void decode_idx8(
     int sum = len;
     #pragma unroll
     for (int off = 1; off < 32; off <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        int v = SHFL_UP32(sum, off);
         if (lane >= off) sum += v;
     }
     __syncthreads();
@@ -170,7 +180,7 @@ __device__ __forceinline__ void idx8_body(
         int sum = len;
         #pragma unroll
         for (int off = 1; off < 32; off <<= 1) {
-            int v = __shfl_up_sync(0xffffffffu, sum, off);
+            int v = SHFL_UP32(sum, off);
             if (lane >= off) sum += v;
         }
         __syncthreads();                    // tables loaded; previous tile written out
@@ -450,7 +460,7 @@ extern "C" __global__ void fused_matvec_idx8_v4(
     int sum = len;
     #pragma unroll
     for (int off = 1; off < 32; off <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        int v = SHFL_UP32(sum, off);
         if (lane >= off) sum += v;
     }
     __syncthreads();                        // tables loaded
@@ -520,7 +530,7 @@ extern "C" __global__ void fused_matvec_idx8_v4(
         }
         acc += acc2;
         #pragma unroll
-        for (int off = 16; off > 0; off >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, off);
+        for (int off = 16; off > 0; off >>= 1) acc += SHFL_DOWN32(acc, off);
         if (lane == 0) atomicAdd(y + mr[3] + r, acc);
     }
 }
@@ -575,7 +585,7 @@ extern "C" __global__ void fused_matvec2_idx8_v4(
     int sum = len;
     #pragma unroll
     for (int off = 1; off < 32; off <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        int v = SHFL_UP32(sum, off);
         if (lane >= off) sum += v;
     }
     __syncthreads();                        // tables loaded
@@ -637,7 +647,7 @@ extern "C" __global__ void fused_matvec2_idx8_v4(
         acc += acc2;
     }
     #pragma unroll
-    for (int off = 16; off > 0; off >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, off);
+    for (int off = 16; off > 0; off >>= 1) acc += SHFL_DOWN32(acc, off);
     if (lane == 0) s_part[warp] = acc;
     __syncthreads();
     const int spr = in_features >> 11;                     // superblocks per row
@@ -699,7 +709,7 @@ extern "C" __global__ void fused_matvec4_idx8_v4(
     int sum = len;
     #pragma unroll
     for (int off = 1; off < 32; off <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        int v = SHFL_UP32(sum, off);
         if (lane >= off) sum += v;
     }
     __syncthreads();                        // tables loaded
@@ -766,7 +776,7 @@ extern "C" __global__ void fused_matvec4_idx8_v4(
         acc += acc2;
     }
     #pragma unroll
-    for (int off = 16; off > 0; off >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, off);
+    for (int off = 16; off > 0; off >>= 1) acc += SHFL_DOWN32(acc, off);
     if (lane == 0) s_part[warp] = acc;
     __syncthreads();
     const int spr = in_features >> 11;                     // superblocks per row
@@ -836,7 +846,7 @@ extern "C" __global__ void fused_matvec2_probe_idx8_v4(
     int sum = len;
     #pragma unroll
     for (int off = 1; off < 32; off <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        int v = SHFL_UP32(sum, off);
         if (lane >= off) sum += v;
     }
     __syncthreads();
@@ -906,7 +916,7 @@ extern "C" __global__ void fused_matvec2_probe_idx8_v4(
         acc += acc2;
     }
     #pragma unroll
-    for (int off = 16; off > 0; off >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, off);
+    for (int off = 16; off > 0; off >>= 1) acc += SHFL_DOWN32(acc, off);
     if (lane == 0) s_part[warp] = acc;
     __syncthreads();
     if (tid == 0) st[4] = clock64();
@@ -967,7 +977,7 @@ extern "C" __global__ void fused_matvec3_idx8_v4(
     int sum = len;
     #pragma unroll
     for (int off = 1; off < 32; off <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        int v = SHFL_UP32(sum, off);
         if (lane >= off) sum += v;
     }
     __syncthreads();                        // tables loaded
@@ -1031,7 +1041,7 @@ extern "C" __global__ void fused_matvec3_idx8_v4(
         acc += acc2;
     }
     #pragma unroll
-    for (int off = 16; off > 0; off >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, off);
+    for (int off = 16; off > 0; off >>= 1) acc += SHFL_DOWN32(acc, off);
     if (lane == 0) s_part[warp] = acc;
     __syncthreads();
     const int spr = in_features >> 11;                     // superblocks per row
@@ -1106,7 +1116,7 @@ extern "C" __global__ void fused_moe_idx8_v4(
     int sum = len;
     #pragma unroll
     for (int off = 1; off < 32; off <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        int v = SHFL_UP32(sum, off);
         if (lane >= off) sum += v;
     }
     __syncthreads();
@@ -1219,7 +1229,7 @@ extern "C" __global__ void decode_idx8_m4(
     int sum = len;
     #pragma unroll
     for (int off = 1; off < 32; off <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, off);
+        int v = SHFL_UP32(sum, off);
         if (lane >= off) sum += v;
     }
     __syncthreads();
@@ -1284,7 +1294,12 @@ _max_shared = {}
 
 def _launch(fn, grid, block, args, shared, stream):
     if shared > 48 * 1024 and _max_shared.get(id(fn), 0) < shared:
-        fn.max_dynamic_shared_size_bytes = shared   # opt in above the 48 KB default
+        if cp.cuda.runtime.is_hip:                  # AMD: no opt-in; a fixed limit per work-group
+            limit = cp.cuda.runtime.getDeviceProperties(cp.cuda.Device().id)["sharedMemPerBlock"]
+            if shared > limit:
+                raise ValueError(f"{shared} bytes of shared memory, over this GPU's {limit}: use fewer threads")
+        else:
+            fn.max_dynamic_shared_size_bytes = shared   # opt in above the 48 KB default
         _max_shared[id(fn)] = shared
     if stream is None:
         fn(grid, block, args, shared_mem=shared)
@@ -1561,6 +1576,8 @@ class Df11Unit:
     _decode = None
 
     def __init__(self, t):
+        if cp.cuda.runtime.is_hip:
+            raise RuntimeError("the official DF11 kernel is NVIDIA PTX (decode.ptx): no AMD build")
         if Df11Unit._decode is None:
             # Locate the file without importing the package: importing
             # dfloat11 pulls in torch and transformers, which are not needed.

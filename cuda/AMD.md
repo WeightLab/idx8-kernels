@@ -1,5 +1,14 @@
 # Running these kernels on AMD GPUs and APUs: what it takes
 
+*Status, 2026-10-16:* item 1 below is done for every kernel here and in
+`df11-kernels/cuda`: shuffles go through `SHFL_UP32` / `SHFL_DOWN32`, 32 lanes wide
+(`__shfl_*_sync` with a 32-bit mask on CUDA, HIP's `__shfl_*` with width 32 on AMD). The
+sources compile with hiprtc for gfx942 and gfx1100, and NVRTC's PTX is unchanged
+(`port_check.py`); `_launch` checks the shared-memory limit on AMD (item 2); the benches skip
+the official DF11 kernel there (item 4) and time a BF16 copy instead. Compilation is cupy
+for ROCm 7 (item 3). Not yet run on AMD hardware: first session `pod/run_mi300x.sh`,
+predictions in `results/mi300x/PREDICTIONS.md`.
+
 Investigation, 2026-09-27. Nothing here has run on AMD hardware yet; each fact is from
 AMD's documentation (checked that day, links below) or from this repository's code.
 

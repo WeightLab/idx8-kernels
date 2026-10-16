@@ -39,6 +39,9 @@ def main():
     ap.add_argument("--kernel", type=int, default=1, choices=(1, 2, 3, 4, 5),
                     help="2, 3: FusedMatvec2 variants; 4: FusedMatvecAny (any in_features a multiple of 64); "
                          "5: FusedMatvec2 variant 4 (sign/mantissa loaded before the decode)")
+    ap.add_argument("--decode-threads", type=int, default=768,
+                    help="threads of the v4 decode timed beside the fused kernel (768 needs ~69 KB of "
+                         "shared memory: over AMD Instinct's 64 KiB, use 512 there)")
     ap.add_argument("--repeat", type=int, default=20)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--save-y", type=Path, help="kernels 2-5: every unit's BF16 outputs, in order, as .npy (int16 bits)")
@@ -52,7 +55,7 @@ def main():
     saved_y = []
     for u in units:
         t = load_unit(i8, u, IDX8_FIELDS)
-        g = Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=4, threads=768, syms=3)
+        g = Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=4, threads=a.decode_threads, syms=3)
         ws = [torch.frombuffer(bytearray(src.read(n).tobytes()), dtype=torch.bfloat16)
               .reshape(src.index[n][3]["shape"]).cuda() for n in names(a.idx8, u)]
         for w in ws:
@@ -131,6 +134,8 @@ def main():
     tot = lambda k: sum(r[k] for r in rows)
     summary = {"gpu": torch.cuda.get_device_name(), "date": time.strftime("%Y-%m-%d"),
                "torch": torch.__version__, "cupy": cp.__version__, "python": platform.python_version(),
+               # the "cublas" fields are torch's F.linear: cuBLAS on NVIDIA, rocBLAS/hipBLASLt on AMD
+               "is_hip": torch.version.hip is not None, "decode_threads": a.decode_threads,
                "kernel": a.kernel, "threads": a.threads if a.kernel == 1 else "per matrix", "units": len(rows), "weights": tot("weights"),
                "all_ok": all(r["ok"] for r in rows), "mutant_caught": mutant_caught,
                "fused_ms": tot("fused_ms"), "cublas_matvec_ms": tot("cublas_matvec_ms"),

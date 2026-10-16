@@ -13,6 +13,16 @@ import m3
 from kernels import _launch
 
 SRC = r'''
+// Shuffles within groups of 32 lanes: a CUDA warp, or half of an AMD wave64 (the
+// width argument splits the wave; HIP's non-sync shuffles take no mask). Kernels
+// here call such a group a warp: lane = tid & 31, warp = tid >> 5.
+#if defined(__HIP__) || defined(__HIPCC_RTC__)
+#define SHFL_UP32(v, o)   __shfl_up((v), (o), 32)
+#define SHFL_DOWN32(v, o) __shfl_down((v), (o), 32)
+#else
+#define SHFL_UP32(v, o)   __shfl_up_sync(0xffffffffu, (v), (o))
+#define SHFL_DOWN32(v, o) __shfl_down_sync(0xffffffffu, (v), (o))
+#endif
 typedef unsigned int u32;
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -61,7 +71,7 @@ __device__ __forceinline__ i64 block_start(i64 b, bool valid, const u8* lengths,
     const int lane = threadIdx.x & 31;
     #pragma unroll
     for (int o = 1; o < 32; o <<= 1) {
-        int v = __shfl_up_sync(0xffffffffu, sum, o);
+        int v = SHFL_UP32(sum, o);
         if (lane >= o) sum += v;
     }
     return valid ? (i64)superblocks[b >> 5] + (i64)(sum - len) : 0;
@@ -183,7 +193,7 @@ extern "C" __global__ void fused_matvec_m3(
         acc += acc2;
     }
     #pragma unroll
-    for (int o = 16; o > 0; o >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, o);
+    for (int o = 16; o > 0; o >>= 1) acc += SHFL_DOWN32(acc, o);
     if (lane == 0) s_part[warp] = acc;
     __syncthreads();
     const int spr = in_features >> 11;
