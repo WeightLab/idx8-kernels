@@ -2,7 +2,7 @@
 # First AMD session: one MI300X (AMD Developer Cloud, a DigitalOcean GPU droplet).
 # Predictions, committed before the run: results/mi300x/PREDICTIONS.md.
 # Runs from this folder (idx8-kernels/cuda, shipped with `git archive HEAD:cuda`), with
-# df11-kernels/cuda shipped the same way beside it (../../df11-kernels/cuda, or $DF11). Writes results/mi300x/ here and in $DF11.
+# df11-kernels/cuda shipped the same way beside it (../../df11-kernels/cuda, or $DF11). Writes results/$RES/ (default mi300x) here and in $DF11.
 #   A correctness (Qwen3-0.6B): every idx8 and DF11 kernel bit for bit against the source,
 #     the fused kernels against float64, and two wave64 mutants that must be caught.
 #     If any unmutated check fails, B and C are skipped.
@@ -10,9 +10,11 @@
 #     fused kernels against torch's matvec (rocBLAS/hipBLASLt), a short sweep.
 #   C end to end (Qwen3-0.6B, then Qwen3-1.7B): BF16 graph, idx8 v4 graph, idx8 fused graph.
 # PART=a|ab|abc (default abc). Ends with "ALL DONE" in every case, so a watcher can stop.
+# Elsewhere (e.g. PART=a on another AMD GPU): RES=<results folder>, ROCM_FAMILY=<repo.amd.com/rocm/whl
+# family, default gfx94X> and ROCM_WHL=<version> pick the fallback ROCm wheels.
 set -uo pipefail
 W=${W:-/root/w}; X=${X:-/root/x}; DF11=${DF11:-$(cd ../../df11-kernels/cuda 2>/dev/null && pwd)}; PART=${PART:-abc}
-R=results/mi300x; RD=$DF11/results/mi300x; mkdir -p $R $RD $W $X
+RES=${RES:-mi300x}; R=results/$RES; RD=$DF11/results/$RES; mkdir -p $R $RD $W $X
 G=$(rocminfo 2>/dev/null | awk -F: '/Marketing Name/ {gsub(/^ +| +$/, "", $2); n = $2} /Device Type: *GPU/ {print n; exit}' \
     | sed 's/^AMD //; s/Instinct //; s/ /_/g')
 G=${G:-unknown_gpu}
@@ -50,10 +52,11 @@ EOF
 probed() { local out; out=$(probe 2>&1); echo "$out" >> "$LOG"; echo "$out" | tail -3; grep -q "^cupy" <<< "$out"; }
 if ! probed; then
     log "cupy probe failed with the system ROCm; trying AMD's ROCm 7 wheels"
-    $X/venv/bin/pip install -q --index-url https://repo.amd.com/rocm/whl/gfx94X-dcgpu/ \
-        "rocm-sdk-core==${ROCM_WHL:-7.13.0}" "rocm-sdk-libraries-gfx94x-dcgpu==${ROCM_WHL:-7.13.0}" 2>&1 | tail -1
+    F=${ROCM_FAMILY:-gfx94X}; f=$(tr X x <<< $F)
+    $X/venv/bin/pip install -q --index-url https://repo.amd.com/rocm/whl/$F-dcgpu/ \
+        "rocm-sdk-core==${ROCM_WHL:-7.13.0}" "rocm-sdk-libraries-$f-dcgpu==${ROCM_WHL:-7.13.0}" 2>&1 | tail -1
     SP=$($PY -c "import site; print(site.getsitepackages()[0])")
-    export LD_LIBRARY_PATH=$SP/_rocm_sdk_core/lib:$SP/_rocm_sdk_libraries_gfx94X_dcgpu/lib:${LD_LIBRARY_PATH:-}
+    export LD_LIBRARY_PATH=$SP/_rocm_sdk_core/lib:$SP/_rocm_sdk_libraries_${F}_dcgpu/lib:${LD_LIBRARY_PATH:-}
     probed || { log "FAILED: cupy cannot run here"; finish; }
 fi
 $PY -c "import torch; print('torch', torch.__version__, 'hip', torch.version.hip, torch.cuda.get_device_name())" 2>&1 | tee -a "$LOG"
