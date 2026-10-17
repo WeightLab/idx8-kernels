@@ -4,7 +4,7 @@ Correctness only, on Qwen3-0.6B (revision c1899de289a04d12100db370d81485cdf75e47
 Ryzen 5 5500U with Radeon Graphics (gfx90c, wave64), 14 GiB RAM shared with the GPU, Ubuntu
 26.04.1 live USB, kernel 7.0.0-30. ROCm 7.11.0 from AMD's pip wheels (gfx90X-dcgpu family,
 gfx90c not in it), cupy-rocm-7-0 14.2.0, Python 3.14.4. No HSA_OVERRIDE_GFX_VERSION.
-Code: idx8-kernels be44246, df11-kernels af6e38e. Predictions and their check: `PREDICTIONS.md`.
+Code: idx8-kernels be44246, df11-kernels af6e38e (fused rows: 31d7aeb and 188dae9, Python 3.13.16). Predictions and their check: `PREDICTIONS.md`.
 
 | check | result | file |
 |---|---|---|
@@ -13,7 +13,9 @@ Code: idx8-kernels be44246, df11-kernels af6e38e. Predictions and their check: `
 | DF11 v2 11, v1 12, v2 12, v2 10 bits | bit for bit, 28/28 units | `../../../../df11-kernels/cuda/results/ryzen5500u_gfx90c/bench_qwen3-0.6b_Radeon_Graphics.json` |
 | wave64 mutant (lane = tid & 63, shuffles 64 wide), idx8 v4 | caught (not bit identical), 3 units | `mutant_wave64_idx8_Radeon_Graphics.json` |
 | same mutant, DF11 v2 11 bits | caught, 3 units | `../../../../df11-kernels/cuda/results/ryzen5500u_gfx90c/mutant_wave64_df11_Radeon_Graphics.json` |
-| idx8 fused k4, DF11 fused v1-3 | not tested: need torch on the GPU | `torch_probe.txt` |
+| idx8 fused k4, without torch (added later the same day) | 28/28 units within 2^-8 (largest 3.20e-3), same bits on rerun, sign-flip mutant caught; at least 99.95% of outputs equal the float64 result rounded to BF16 | `fused_qwen3-0.6b_Radeon_Graphics_k4.json` |
+| DF11 fused v1, v2, v3, without torch (same) | 28/28 units within 2^-8 (largest 2.86e-3), same bits on rerun, mutant caught; at least 99.96% equal to the rounded result | `../../../../df11-kernels/cuda/results/ryzen5500u_gfx90c/fused_qwen3-0.6b_Radeon_Graphics_v*.json` |
+| idx8 fused kernels 1, 2, 3, 5 | not tested: they need in_features % 2048 == 0, and Qwen3-0.6B's are 1024 and 3072 | |
 
 Timings in these files are for this iGPU and say nothing about the MI300X.
 
@@ -40,3 +42,11 @@ How the run went (`run_Radeon_Graphics.log` and `attempt1_stdout.txt` are attemp
    are not trusted.
 
 On the MI300X, an image with system ROCm and torch avoids items 1, 3, 4 and 5. Hypothesis.
+
+Fused kernels without torch (`fused_notorch_Radeon_Graphics.log`). The benches were
+changed to run without torch: `bench_fused.py --no-torch`, or torch missing, in idx8-kernels
+31d7aeb and df11-kernels 188dae9. The reference y = W x is then computed in float64 with
+numpy on the CPU, from the source weights, and there is no cuBLAS baseline. The run used
+the Python 3.13 venv of item 5, with torch hidden from Python, so the benches took the
+no-torch path on their own. Because of this, these files have no rocBLAS times and no
+`frac_equal_to_cublas`.

@@ -33,3 +33,9 @@ natively on gfx90c, so the override was not needed. Details: `README.md` here.
 - L3. Hit: every failure was in the setup, none in the kernels. The setup failures were:
   /tmp full while packing DF11, no torch, and the wheel ROCm without hipcc on PATH,
   ROCM_HOME or the rocThrust headers.
+
+Added 2026-10-17, later: the fused kernels ran without torch (`README.md`, last section).
+idx8 fused kernel 4 and DF11 fused variants 1-3 were within tolerance on 28/28 units, gave
+the same bits on rerun, and caught the mutant. That completes L2 for A4 and D2. Kernels 1,
+2, 3 and 5 are not covered: they need in_features divisible by 2048, which Qwen3-0.6B
+does not have.
