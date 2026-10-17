@@ -57,6 +57,7 @@ if ! probed; then
         "rocm-sdk-core==${ROCM_WHL:-7.13.0}" "rocm-sdk-libraries-$f-dcgpu==${ROCM_WHL:-7.13.0}" 2>&1 | tail -1
     SP=$($PY -c "import site; print(site.getsitepackages()[0])")
     export LD_LIBRARY_PATH=$SP/_rocm_sdk_core/lib:$SP/_rocm_sdk_libraries_${F}_dcgpu/lib:${LD_LIBRARY_PATH:-}
+    export ROCM_HOME=$SP/_rocm_sdk_core PATH=$SP/_rocm_sdk_core/bin:$PATH   # cupy runs hipcc for include dirs
     probed || { log "FAILED: cupy cannot run here"; finish; }
 fi
 $PY -c "import torch; print('torch', torch.__version__, 'hip', torch.version.hip, torch.cuda.get_device_name())" 2>&1 | tee -a "$LOG"
