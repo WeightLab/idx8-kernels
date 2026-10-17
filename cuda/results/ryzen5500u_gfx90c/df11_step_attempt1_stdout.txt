@@ -1,0 +1,25 @@
+[06:12:50] DF11 steps of part A run by hand (attempt 1 ran out of /tmp space while packing DF11); df11-kernels af6e38e
+  wrote 29 safetensors files + config.json + generation_config.json -> /tmp/w/df11_06
+[06:12:52] A: DF11 decoders (v2 11 bits, v1 12 bits, v2 12 and 10 bits), Qwen3-0.6B
+In file included from /tmp/v/lib/python3.14/site-packages/cupy/_core/include/cupy/complex.cuh:3:
+In file included from /tmp/v/lib/python3.14/site-packages/cupy/_core/include/cupy/complex/complex.h:23:
+/tmp/v/lib/python3.14/site-packages/cupy/_core/include/cupy/complex/namespace.h:1:10: fatal error: 'thrust/detail/config/namespace.h' file not found
+    1 | #include <thrust/detail/config/namespace.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated when compiling for gfx90c.
+[06:12:54] CHECK DF11 decoders bit for bit: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; print(json.load(open('/home/ubuntu/c/df11-kernels/cuda/results/ryzen5500u_gfx90c/bench_qwen3-0.6b_Radeon_Graphics.json'))['summary']['all_bit_identical'])
+                                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ubuntu/c/df11-kernels/cuda/results/ryzen5500u_gfx90c/bench_qwen3-0.6b_Radeon_Graphics.json'
+[06:12:54] A: wave64 mutant, DF11 v2 (8 lines changed)
+/tmp/v/lib/python3.14/site-packages/cupy/_core/include/cupy/complex/namespace.h:1:10: fatal error: 'thrust/detail/config/namespace.h' file not found
+    1 | #include <thrust/detail/config/namespace.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated when compiling for gfx90c.
+[06:12:55] CHECK wave64 mutant DF11 caught (bit_identical False): Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; print(json.load(open('/home/ubuntu/c/df11-kernels/cuda/results/ryzen5500u_gfx90c/mutant_wave64_df11_Radeon_Graphics.json'))['summary']['all_bit_identical'])
+                                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ubuntu/c/df11-kernels/cuda/results/ryzen5500u_gfx90c/mutant_wave64_df11_Radeon_Graphics.json'
+[06:12:55] DF11 STEP DONE

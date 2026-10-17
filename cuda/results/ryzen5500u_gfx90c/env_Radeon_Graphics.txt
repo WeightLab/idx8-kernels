@@ -1,0 +1,50 @@
+Sat Oct 17 05:57:16 UTC 2026
+Linux ubuntu 7.0.0-30-generic #30-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 18:22:54 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+AMD Ryzen 5 5500U with Radeon Graphics
+               total        used        free      shared  buff/cache   available
+Mem:              14           7           0           5          13           7
+Swap:              0           0           0
+Filesystem      Size  Used Avail Use% Mounted on
+/cow             15G  1.7G   13G  12% /
+tmpfs            11G  5.9G  5.2G  53% /tmp
+Fail to open libdrm_amdgpu.so: libdrm_amdgpu.so: cannot open shared object file: No such file or directory
+
+
+============================ ROCm System Management Interface ============================
+============================== Version of System Component ===============================
+Driver version: 7.0.0-30-generic
+==========================================================================================
+====================================== Product Info ======================================
+GPU[0]		: get_name, Failed to load a library
+GPU[0]		: Card Series: 		N/A
+GPU[0]		: Card Model: 		0x164c
+GPU[0]		: Card Vendor: 		Advanced Micro Devices, Inc. [AMD/ATI]
+GPU[0]		: Card SKU: 		LUCIENNE
+GPU[0]		: Subsystem ID: 	0x3e4d
+GPU[0]		: Device Rev: 		0xc2
+GPU[0]		: Node ID: 		1
+GPU[0]		: GUID: 		44638
+GPU[0]		: GFX Version: 		gfx90c
+==========================================================================================
+================================== End of ROCm SMI Log ===================================
+  Marketing Name:          AMD Ryzen 5 5500U with Radeon Graphics
+  Compute Unit:            12                                 
+  Name:                    gfx90c                             
+  Marketing Name:          AMD Radeon Graphics                
+  Compute Unit:            7                                  
+  Wavefront Size:          64(0x40)                           
+  Workgroup Max Size:      1024(0x400)                        
+  Workgroup Max Size per Dimension:
+      Name:                    amdgcn-amd-amdhsa--gfx90c:xnack+   
+      Workgroup Max Size:      1024(0x400)                        
+      Workgroup Max Size per Dimension:
+      Name:                    amdgcn-amd-amdhsa--gfx9-generic:xnack+
+      Workgroup Max Size:      1024(0x400)                        
+      Workgroup Max Size per Dimension:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import torch; print('torch', torch.__version__, 'hip', torch.version.hip)
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'torch'

@@ -1,0 +1,514 @@
+[05:57:16] start; idx8-kernels be44246, df11-kernels af6e38e; PART=a
+[05:57:22] environment in results/ryzen5500u_gfx90c/env_Radeon_Graphics.txt
+Traceback (most recent call last):
+  File "/tmp/x/venv/lib/python3.14/site-packages/cupy/__init__.py", line 18, in <module>
+    from cupy import _core  # NOQA
+    ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/x/venv/lib/python3.14/site-packages/cupy/_core/__init__.py", line 5, in <module>
+    from cupy._core import core  # NOQA
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cupy/_core/core.pyx", line 1, in init cupy._core.core
+  File "/tmp/x/venv/lib/python3.14/site-packages/cupy/cuda/__init__.py", line 13, in <module>
+    from cupy.cuda import compiler  # NOQA
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/x/venv/lib/python3.14/site-packages/cupy/cuda/compiler.py", line 15, in <module>
+    from cupy.cuda import device
+  File "cupy/cuda/device.pyx", line 1, in init cupy.cuda.device
+ImportError: libamdhip64.so.7: cannot open shared object file: No such file or directory
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "/tmp/x/venv/lib/python3.14/site-packages/cupy/__init__.py", line 20, in <module>
+        raise ImportError(f'''
+    ...<6 lines>...
+    ''') from exc
+ImportError: 
+================================================================
+Failed to import CuPy.
+
+If you installed CuPy via wheels (cupy-cudaXXX or cupy-rocm-X-X), make sure that the package matches with the version of CUDA or ROCm installed.
+
+On Linux, you may need to set LD_LIBRARY_PATH environment variable depending on how you installed CUDA/ROCm.
+On Windows, try setting CUDA_PATH environment variable.
+
+Check the Installation Guide for details:
+  https://docs.cupy.dev/en/latest/install.html
+
+Original error:
+  ImportError: libamdhip64.so.7: cannot open shared object file: No such file or directory
+================================================================
+[05:59:46] cupy probe failed with the system ROCm; trying AMD's ROCm 7 wheels
+cupy 14.2.0 is_hip True arch b'gfx90c:xnack+' warpSize 64 sharedMemPerBlock 65536 runtime 70253150
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import torch; print('torch', torch.__version__, 'hip', torch.version.hip, torch.cuda.get_device_name())
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'torch'
+[06:07:17] df11pack: df11pack 0.1.1
+  wrote 29 safetensors files + config.json + generation_config.json -> /tmp/w/idx8_06
+df11pack: No space left on device (os error 28)
+[06:08:25] A: idx8 decode v1_t256_x1_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+model.layers.0               n= 15,728,640  bf16_copy   1.606 ms  idx8   8.912 ms  x 0.18  ok=True
+model.layers.1               n= 15,728,640  bf16_copy   1.628 ms  idx8   8.939 ms  x 0.18  ok=True
+model.layers.2               n= 15,728,640  bf16_copy   1.582 ms  idx8   9.522 ms  x 0.17  ok=True
+model.layers.3               n= 15,728,640  bf16_copy   1.598 ms  idx8   9.245 ms  x 0.17  ok=True
+model.layers.4               n= 15,728,640  bf16_copy   1.588 ms  idx8   9.267 ms  x 0.17  ok=True
+model.layers.5               n= 15,728,640  bf16_copy   1.576 ms  idx8   9.188 ms  x 0.17  ok=True
+model.layers.6               n= 15,728,640  bf16_copy   1.583 ms  idx8   9.547 ms  x 0.17  ok=True
+model.layers.7               n= 15,728,640  bf16_copy   1.585 ms  idx8   9.100 ms  x 0.17  ok=True
+model.layers.8               n= 15,728,640  bf16_copy   1.586 ms  idx8   9.200 ms  x 0.17  ok=True
+model.layers.9               n= 15,728,640  bf16_copy   1.583 ms  idx8   9.332 ms  x 0.17  ok=True
+model.layers.10              n= 15,728,640  bf16_copy   1.585 ms  idx8   8.792 ms  x 0.18  ok=True
+model.layers.11              n= 15,728,640  bf16_copy   1.583 ms  idx8   8.606 ms  x 0.18  ok=True
+model.layers.12              n= 15,728,640  bf16_copy   1.594 ms  idx8   8.565 ms  x 0.19  ok=True
+model.layers.13              n= 15,728,640  bf16_copy   1.578 ms  idx8   8.576 ms  x 0.18  ok=True
+model.layers.14              n= 15,728,640  bf16_copy   1.580 ms  idx8   8.798 ms  x 0.18  ok=True
+model.layers.15              n= 15,728,640  bf16_copy   1.589 ms  idx8   8.565 ms  x 0.19  ok=True
+model.layers.16              n= 15,728,640  bf16_copy   1.574 ms  idx8   8.725 ms  x 0.18  ok=True
+model.layers.17              n= 15,728,640  bf16_copy   1.610 ms  idx8   8.756 ms  x 0.18  ok=True
+model.layers.18              n= 15,728,640  bf16_copy   1.579 ms  idx8   8.615 ms  x 0.18  ok=True
+model.layers.19              n= 15,728,640  bf16_copy   1.582 ms  idx8   8.799 ms  x 0.18  ok=True
+model.layers.20              n= 15,728,640  bf16_copy   1.595 ms  idx8   8.673 ms  x 0.18  ok=True
+model.layers.21              n= 15,728,640  bf16_copy   1.580 ms  idx8   8.754 ms  x 0.18  ok=True
+model.layers.22              n= 15,728,640  bf16_copy   1.600 ms  idx8   8.595 ms  x 0.19  ok=True
+model.layers.23              n= 15,728,640  bf16_copy   1.587 ms  idx8   8.622 ms  x 0.18  ok=True
+model.layers.24              n= 15,728,640  bf16_copy   1.579 ms  idx8   8.644 ms  x 0.18  ok=True
+model.layers.25              n= 15,728,640  bf16_copy   1.675 ms  idx8   8.678 ms  x 0.19  ok=True
+model.layers.26              n= 15,728,640  bf16_copy   1.581 ms  idx8   8.872 ms  x 0.18  ok=True
+model.layers.27              n= 15,728,640  bf16_copy   1.582 ms  idx8   8.749 ms  x 0.18  ok=True
+{
+ "gpu": "AMD Radeon Graphics",
+ "cuda_runtime": 70253150,
+ "is_hip": true,
+ "cupy": "14.2.0",
+ "python": "3.14.4",
+ "date": "2026-10-17",
+ "idx8_kernel_version": 1,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": null,
+ "baseline": "bf16_copy",
+ "units": 28,
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "bf16_copy": 44.54540175199509,
+  "idx8": 248.63600778579712
+ },
+ "speedup_idx8_over_bf16_copy": 0.17915909344221567,
+ "GBps_out": {
+  "bf16_copy": 19.773170862928648,
+  "idx8": 3.54254336628033
+ }
+}
+[06:09:09] CHECK idx8 v1_t256_x1_s3 bit for bit: True
+[06:09:09] A: idx8 decode v2_t512_x1_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+model.layers.0               n= 15,728,640  bf16_copy   1.579 ms  idx8   3.359 ms  x 0.47  ok=True
+model.layers.1               n= 15,728,640  bf16_copy   1.584 ms  idx8   3.599 ms  x 0.44  ok=True
+model.layers.2               n= 15,728,640  bf16_copy   1.581 ms  idx8   3.253 ms  x 0.49  ok=True
+model.layers.3               n= 15,728,640  bf16_copy   1.643 ms  idx8   3.465 ms  x 0.47  ok=True
+model.layers.4               n= 15,728,640  bf16_copy   1.605 ms  idx8   3.204 ms  x 0.50  ok=True
+model.layers.5               n= 15,728,640  bf16_copy   1.587 ms  idx8   3.416 ms  x 0.46  ok=True
+model.layers.6               n= 15,728,640  bf16_copy   1.588 ms  idx8   3.183 ms  x 0.50  ok=True
+model.layers.7               n= 15,728,640  bf16_copy   1.592 ms  idx8   3.449 ms  x 0.46  ok=True
+model.layers.8               n= 15,728,640  bf16_copy   1.579 ms  idx8   3.204 ms  x 0.49  ok=True
+model.layers.9               n= 15,728,640  bf16_copy   1.584 ms  idx8   3.372 ms  x 0.47  ok=True
+model.layers.10              n= 15,728,640  bf16_copy   1.584 ms  idx8   3.241 ms  x 0.49  ok=True
+model.layers.11              n= 15,728,640  bf16_copy   1.583 ms  idx8   3.456 ms  x 0.46  ok=True
+model.layers.12              n= 15,728,640  bf16_copy   1.586 ms  idx8   3.191 ms  x 0.50  ok=True
+model.layers.13              n= 15,728,640  bf16_copy   1.579 ms  idx8   3.388 ms  x 0.47  ok=True
+model.layers.14              n= 15,728,640  bf16_copy   1.589 ms  idx8   3.138 ms  x 0.51  ok=True
+model.layers.15              n= 15,728,640  bf16_copy   1.593 ms  idx8   3.363 ms  x 0.47  ok=True
+model.layers.16              n= 15,728,640  bf16_copy   1.582 ms  idx8   3.251 ms  x 0.49  ok=True
+model.layers.17              n= 15,728,640  bf16_copy   1.580 ms  idx8   3.432 ms  x 0.46  ok=True
+model.layers.18              n= 15,728,640  bf16_copy   1.581 ms  idx8   3.246 ms  x 0.49  ok=True
+model.layers.19              n= 15,728,640  bf16_copy   1.577 ms  idx8   3.412 ms  x 0.46  ok=True
+model.layers.20              n= 15,728,640  bf16_copy   1.580 ms  idx8   3.213 ms  x 0.49  ok=True
+model.layers.21              n= 15,728,640  bf16_copy   1.581 ms  idx8   3.388 ms  x 0.47  ok=True
+model.layers.22              n= 15,728,640  bf16_copy   1.581 ms  idx8   3.186 ms  x 0.50  ok=True
+model.layers.23              n= 15,728,640  bf16_copy   1.590 ms  idx8   3.394 ms  x 0.47  ok=True
+model.layers.24              n= 15,728,640  bf16_copy   1.586 ms  idx8   3.208 ms  x 0.49  ok=True
+model.layers.25              n= 15,728,640  bf16_copy   1.591 ms  idx8   3.405 ms  x 0.47  ok=True
+model.layers.26              n= 15,728,640  bf16_copy   1.594 ms  idx8   3.289 ms  x 0.48  ok=True
+model.layers.27              n= 15,728,640  bf16_copy   1.582 ms  idx8   3.461 ms  x 0.46  ok=True
+{
+ "gpu": "AMD Radeon Graphics",
+ "cuda_runtime": 70253150,
+ "is_hip": true,
+ "cupy": "14.2.0",
+ "python": "3.14.4",
+ "date": "2026-10-17",
+ "idx8_kernel_version": 2,
+ "idx8_threads": 512,
+ "idx8_tiles": 1,
+ "idx8_syms": null,
+ "baseline": "bf16_copy",
+ "units": 28,
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "bf16_copy": 44.44032245874405,
+  "idx8": 93.16510546207428
+ },
+ "speedup_idx8_over_bf16_copy": 0.4770060876154415,
+ "GBps_out": {
+  "bf16_copy": 19.81992459252945,
+  "idx8": 9.454224686715545
+ }
+}
+[06:09:56] CHECK idx8 v2_t512_x1_s3 bit for bit: True
+[06:09:56] A: idx8 decode v3_t512_x1_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+model.layers.0               n= 15,728,640  bf16_copy   1.583 ms  idx8   3.213 ms  x 0.49  ok=True
+model.layers.1               n= 15,728,640  bf16_copy   1.597 ms  idx8   3.401 ms  x 0.47  ok=True
+model.layers.2               n= 15,728,640  bf16_copy   1.605 ms  idx8   2.833 ms  x 0.57  ok=True
+model.layers.3               n= 15,728,640  bf16_copy   1.593 ms  idx8   3.326 ms  x 0.48  ok=True
+model.layers.4               n= 15,728,640  bf16_copy   1.579 ms  idx8   2.785 ms  x 0.57  ok=True
+model.layers.5               n= 15,728,640  bf16_copy   1.595 ms  idx8   3.004 ms  x 0.53  ok=True
+model.layers.6               n= 15,728,640  bf16_copy   1.590 ms  idx8   3.424 ms  x 0.46  ok=True
+model.layers.7               n= 15,728,640  bf16_copy   1.596 ms  idx8   2.806 ms  x 0.57  ok=True
+model.layers.8               n= 15,728,640  bf16_copy   1.600 ms  idx8   3.038 ms  x 0.53  ok=True
+model.layers.9               n= 15,728,640  bf16_copy   1.590 ms  idx8   2.999 ms  x 0.53  ok=True
+model.layers.10              n= 15,728,640  bf16_copy   1.579 ms  idx8   3.038 ms  x 0.52  ok=True
+model.layers.11              n= 15,728,640  bf16_copy   1.577 ms  idx8   2.997 ms  x 0.53  ok=True
+model.layers.12              n= 15,728,640  bf16_copy   1.580 ms  idx8   3.087 ms  x 0.51  ok=True
+model.layers.13              n= 15,728,640  bf16_copy   1.579 ms  idx8   3.399 ms  x 0.46  ok=True
+model.layers.14              n= 15,728,640  bf16_copy   1.576 ms  idx8   3.436 ms  x 0.46  ok=True
+model.layers.15              n= 15,728,640  bf16_copy   1.578 ms  idx8   3.434 ms  x 0.46  ok=True
+model.layers.16              n= 15,728,640  bf16_copy   1.595 ms  idx8   3.061 ms  x 0.52  ok=True
+model.layers.17              n= 15,728,640  bf16_copy   1.580 ms  idx8   3.440 ms  x 0.46  ok=True
+model.layers.18              n= 15,728,640  bf16_copy   1.591 ms  idx8   2.887 ms  x 0.55  ok=True
+model.layers.19              n= 15,728,640  bf16_copy   1.594 ms  idx8   3.361 ms  x 0.47  ok=True
+model.layers.20              n= 15,728,640  bf16_copy   1.578 ms  idx8   3.439 ms  x 0.46  ok=True
+model.layers.21              n= 15,728,640  bf16_copy   1.583 ms  idx8   2.913 ms  x 0.54  ok=True
+model.layers.22              n= 15,728,640  bf16_copy   1.580 ms  idx8   3.440 ms  x 0.46  ok=True
+model.layers.23              n= 15,728,640  bf16_copy   1.586 ms  idx8   3.347 ms  x 0.47  ok=True
+model.layers.24              n= 15,728,640  bf16_copy   1.584 ms  idx8   3.087 ms  x 0.51  ok=True
+model.layers.25              n= 15,728,640  bf16_copy   1.579 ms  idx8   3.372 ms  x 0.47  ok=True
+model.layers.26              n= 15,728,640  bf16_copy   1.584 ms  idx8   3.182 ms  x 0.50  ok=True
+model.layers.27              n= 15,728,640  bf16_copy   1.579 ms  idx8   3.410 ms  x 0.46  ok=True
+{
+ "gpu": "AMD Radeon Graphics",
+ "cuda_runtime": 70253150,
+ "is_hip": true,
+ "cupy": "14.2.0",
+ "python": "3.14.4",
+ "date": "2026-10-17",
+ "idx8_kernel_version": 3,
+ "idx8_threads": 512,
+ "idx8_tiles": 1,
+ "idx8_syms": null,
+ "baseline": "bf16_copy",
+ "units": 28,
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "bf16_copy": 44.41191077232361,
+  "idx8": 89.15907692909241
+ },
+ "speedup_idx8_over_bf16_copy": 0.4981199032336785,
+ "GBps_out": {
+  "bf16_copy": 19.832604017319042,
+  "idx8": 9.879014793978826
+ }
+}
+[06:10:30] CHECK idx8 v3_t512_x1_s3 bit for bit: True
+[06:10:30] A: idx8 decode v4_t512_x1_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+model.layers.0               n= 15,728,640  bf16_copy   1.580 ms  idx8   2.257 ms  x 0.70  ok=True
+model.layers.1               n= 15,728,640  bf16_copy   1.579 ms  idx8   2.152 ms  x 0.73  ok=True
+model.layers.2               n= 15,728,640  bf16_copy   1.575 ms  idx8   2.722 ms  x 0.58  ok=True
+model.layers.3               n= 15,728,640  bf16_copy   1.583 ms  idx8   2.210 ms  x 0.72  ok=True
+model.layers.4               n= 15,728,640  bf16_copy   1.582 ms  idx8   2.533 ms  x 0.62  ok=True
+model.layers.5               n= 15,728,640  bf16_copy   1.578 ms  idx8   2.330 ms  x 0.68  ok=True
+model.layers.6               n= 15,728,640  bf16_copy   1.591 ms  idx8   2.149 ms  x 0.74  ok=True
+model.layers.7               n= 15,728,640  bf16_copy   1.585 ms  idx8   2.269 ms  x 0.70  ok=True
+model.layers.8               n= 15,728,640  bf16_copy   1.578 ms  idx8   2.350 ms  x 0.67  ok=True
+model.layers.9               n= 15,728,640  bf16_copy   1.585 ms  idx8   2.215 ms  x 0.72  ok=True
+model.layers.10              n= 15,728,640  bf16_copy   1.576 ms  idx8   2.571 ms  x 0.61  ok=True
+model.layers.11              n= 15,728,640  bf16_copy   1.584 ms  idx8   2.218 ms  x 0.71  ok=True
+model.layers.12              n= 15,728,640  bf16_copy   1.575 ms  idx8   2.789 ms  x 0.56  ok=True
+model.layers.13              n= 15,728,640  bf16_copy   1.582 ms  idx8   2.353 ms  x 0.67  ok=True
+model.layers.14              n= 15,728,640  bf16_copy   1.658 ms  idx8   2.555 ms  x 0.65  ok=True
+model.layers.15              n= 15,728,640  bf16_copy   1.595 ms  idx8   2.438 ms  x 0.65  ok=True
+model.layers.16              n= 15,728,640  bf16_copy   1.577 ms  idx8   2.588 ms  x 0.61  ok=True
+model.layers.17              n= 15,728,640  bf16_copy   1.578 ms  idx8   2.151 ms  x 0.73  ok=True
+model.layers.18              n= 15,728,640  bf16_copy   1.580 ms  idx8   2.615 ms  x 0.60  ok=True
+model.layers.19              n= 15,728,640  bf16_copy   1.587 ms  idx8   2.267 ms  x 0.70  ok=True
+model.layers.20              n= 15,728,640  bf16_copy   1.581 ms  idx8   2.524 ms  x 0.63  ok=True
+model.layers.21              n= 15,728,640  bf16_copy   1.585 ms  idx8   2.205 ms  x 0.72  ok=True
+model.layers.22              n= 15,728,640  bf16_copy   1.581 ms  idx8   2.671 ms  x 0.59  ok=True
+model.layers.23              n= 15,728,640  bf16_copy   1.587 ms  idx8   2.172 ms  x 0.73  ok=True
+model.layers.24              n= 15,728,640  bf16_copy   1.582 ms  idx8   2.655 ms  x 0.60  ok=True
+model.layers.25              n= 15,728,640  bf16_copy   1.584 ms  idx8   2.183 ms  x 0.73  ok=True
+model.layers.26              n= 15,728,640  bf16_copy   1.582 ms  idx8   2.547 ms  x 0.62  ok=True
+model.layers.27              n= 15,728,640  bf16_copy   1.582 ms  idx8   2.395 ms  x 0.66  ok=True
+{
+ "gpu": "AMD Radeon Graphics",
+ "cuda_runtime": 70253150,
+ "is_hip": true,
+ "cupy": "14.2.0",
+ "python": "3.14.4",
+ "date": "2026-10-17",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 512,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "baseline": "bf16_copy",
+ "units": 28,
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "bf16_copy": 44.371534526348114,
+  "idx8": 67.08471369743347
+ },
+ "speedup_idx8_over_bf16_copy": 0.661425413939654,
+ "GBps_out": {
+  "bf16_copy": 19.85065085988795,
+  "idx8": 13.129724961972936
+ }
+}
+[06:10:41] CHECK idx8 v4_t512_x1_s3 bit for bit: True
+[06:10:41] A: idx8 decode v4_t512_x4_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+model.layers.0               n= 15,728,640  bf16_copy   1.581 ms  idx8   2.232 ms  x 0.71  ok=True
+model.layers.1               n= 15,728,640  bf16_copy   1.576 ms  idx8   2.273 ms  x 0.69  ok=True
+model.layers.2               n= 15,728,640  bf16_copy   1.589 ms  idx8   2.156 ms  x 0.74  ok=True
+model.layers.3               n= 15,728,640  bf16_copy   1.576 ms  idx8   2.216 ms  x 0.71  ok=True
+model.layers.4               n= 15,728,640  bf16_copy   1.579 ms  idx8   2.392 ms  x 0.66  ok=True
+model.layers.5               n= 15,728,640  bf16_copy   1.587 ms  idx8   2.255 ms  x 0.70  ok=True
+model.layers.6               n= 15,728,640  bf16_copy   1.578 ms  idx8   2.281 ms  x 0.69  ok=True
+model.layers.7               n= 15,728,640  bf16_copy   1.579 ms  idx8   2.128 ms  x 0.74  ok=True
+model.layers.8               n= 15,728,640  bf16_copy   1.579 ms  idx8   2.397 ms  x 0.66  ok=True
+model.layers.9               n= 15,728,640  bf16_copy   1.586 ms  idx8   2.383 ms  x 0.67  ok=True
+model.layers.10              n= 15,728,640  bf16_copy   1.601 ms  idx8   2.267 ms  x 0.71  ok=True
+model.layers.11              n= 15,728,640  bf16_copy   1.594 ms  idx8   2.306 ms  x 0.69  ok=True
+model.layers.12              n= 15,728,640  bf16_copy   1.583 ms  idx8   2.281 ms  x 0.69  ok=True
+model.layers.13              n= 15,728,640  bf16_copy   1.585 ms  idx8   2.415 ms  x 0.66  ok=True
+model.layers.14              n= 15,728,640  bf16_copy   1.581 ms  idx8   2.296 ms  x 0.69  ok=True
+model.layers.15              n= 15,728,640  bf16_copy   1.578 ms  idx8   2.170 ms  x 0.73  ok=True
+model.layers.16              n= 15,728,640  bf16_copy   1.581 ms  idx8   2.295 ms  x 0.69  ok=True
+model.layers.17              n= 15,728,640  bf16_copy   1.594 ms  idx8   2.304 ms  x 0.69  ok=True
+model.layers.18              n= 15,728,640  bf16_copy   1.590 ms  idx8   2.364 ms  x 0.67  ok=True
+model.layers.19              n= 15,728,640  bf16_copy   1.589 ms  idx8   2.316 ms  x 0.69  ok=True
+model.layers.20              n= 15,728,640  bf16_copy   1.581 ms  idx8   2.364 ms  x 0.67  ok=True
+model.layers.21              n= 15,728,640  bf16_copy   1.588 ms  idx8   2.176 ms  x 0.73  ok=True
+model.layers.22              n= 15,728,640  bf16_copy   1.588 ms  idx8   2.392 ms  x 0.66  ok=True
+model.layers.23              n= 15,728,640  bf16_copy   1.589 ms  idx8   2.297 ms  x 0.69  ok=True
+model.layers.24              n= 15,728,640  bf16_copy   1.581 ms  idx8   2.338 ms  x 0.68  ok=True
+model.layers.25              n= 15,728,640  bf16_copy   1.584 ms  idx8   2.143 ms  x 0.74  ok=True
+model.layers.26              n= 15,728,640  bf16_copy   1.583 ms  idx8   2.323 ms  x 0.68  ok=True
+model.layers.27              n= 15,728,640  bf16_copy   1.583 ms  idx8   2.360 ms  x 0.67  ok=True
+{
+ "gpu": "AMD Radeon Graphics",
+ "cuda_runtime": 70253150,
+ "is_hip": true,
+ "cupy": "14.2.0",
+ "python": "3.14.4",
+ "date": "2026-10-17",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 512,
+ "idx8_tiles": 4,
+ "idx8_syms": 3,
+ "baseline": "bf16_copy",
+ "units": 28,
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "bf16_copy": 44.36335653066635,
+  "idx8": 64.12068057060242
+ },
+ "speedup_idx8_over_bf16_copy": 0.6918728269238886,
+ "GBps_out": {
+  "bf16_copy": 19.85431015327122,
+  "idx8": 13.736657692367421
+ }
+}
+[06:11:04] CHECK idx8 v4_t512_x4_s3 bit for bit: True
+[06:11:04] A: idx8 decode v4_t256_x1_s4, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+model.layers.0               n= 15,728,640  bf16_copy   1.585 ms  idx8   3.788 ms  x 0.42  ok=True
+model.layers.1               n= 15,728,640  bf16_copy   1.587 ms  idx8   3.632 ms  x 0.44  ok=True
+model.layers.2               n= 15,728,640  bf16_copy   1.586 ms  idx8   4.131 ms  x 0.38  ok=True
+model.layers.3               n= 15,728,640  bf16_copy   1.651 ms  idx8   3.723 ms  x 0.44  ok=True
+model.layers.4               n= 15,728,640  bf16_copy   1.586 ms  idx8   3.814 ms  x 0.42  ok=True
+model.layers.5               n= 15,728,640  bf16_copy   1.576 ms  idx8   4.028 ms  x 0.39  ok=True
+model.layers.6               n= 15,728,640  bf16_copy   1.720 ms  idx8   3.812 ms  x 0.45  ok=True
+model.layers.7               n= 15,728,640  bf16_copy   1.577 ms  idx8   3.764 ms  x 0.42  ok=True
+model.layers.8               n= 15,728,640  bf16_copy   1.580 ms  idx8   3.817 ms  x 0.41  ok=True
+model.layers.9               n= 15,728,640  bf16_copy   1.574 ms  idx8   3.770 ms  x 0.42  ok=True
+model.layers.10              n= 15,728,640  bf16_copy   1.576 ms  idx8   4.079 ms  x 0.39  ok=True
+model.layers.11              n= 15,728,640  bf16_copy   1.580 ms  idx8   3.763 ms  x 0.42  ok=True
+model.layers.12              n= 15,728,640  bf16_copy   1.581 ms  idx8   3.934 ms  x 0.40  ok=True
+model.layers.13              n= 15,728,640  bf16_copy   1.583 ms  idx8   3.856 ms  x 0.41  ok=True
+model.layers.14              n= 15,728,640  bf16_copy   1.590 ms  idx8   3.729 ms  x 0.43  ok=True
+model.layers.15              n= 15,728,640  bf16_copy   1.575 ms  idx8   3.819 ms  x 0.41  ok=True
+model.layers.16              n= 15,728,640  bf16_copy   1.575 ms  idx8   3.590 ms  x 0.44  ok=True
+model.layers.17              n= 15,728,640  bf16_copy   1.584 ms  idx8   3.908 ms  x 0.41  ok=True
+model.layers.18              n= 15,728,640  bf16_copy   1.582 ms  idx8   3.780 ms  x 0.42  ok=True
+model.layers.19              n= 15,728,640  bf16_copy   1.588 ms  idx8   3.789 ms  x 0.42  ok=True
+model.layers.20              n= 15,728,640  bf16_copy   1.582 ms  idx8   3.610 ms  x 0.44  ok=True
+model.layers.21              n= 15,728,640  bf16_copy   1.581 ms  idx8   3.815 ms  x 0.41  ok=True
+model.layers.22              n= 15,728,640  bf16_copy   1.580 ms  idx8   3.859 ms  x 0.41  ok=True
+model.layers.23              n= 15,728,640  bf16_copy   1.575 ms  idx8   3.972 ms  x 0.40  ok=True
+model.layers.24              n= 15,728,640  bf16_copy   1.573 ms  idx8   3.563 ms  x 0.44  ok=True
+model.layers.25              n= 15,728,640  bf16_copy   1.615 ms  idx8   3.869 ms  x 0.42  ok=True
+model.layers.26              n= 15,728,640  bf16_copy   1.575 ms  idx8   3.826 ms  x 0.41  ok=True
+model.layers.27              n= 15,728,640  bf16_copy   1.575 ms  idx8   3.557 ms  x 0.44  ok=True
+{
+ "gpu": "AMD Radeon Graphics",
+ "cuda_runtime": 70253150,
+ "is_hip": true,
+ "cupy": "14.2.0",
+ "python": "3.14.4",
+ "date": "2026-10-17",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": 4,
+ "baseline": "bf16_copy",
+ "units": 28,
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "bf16_copy": 44.49352180957794,
+  "idx8": 106.59807443618774
+ },
+ "speedup_idx8_over_bf16_copy": 0.41739517383320907,
+ "GBps_out": {
+  "bf16_copy": 19.796226600574307,
+  "idx8": 8.26284944318831
+ }
+}
+[06:11:16] CHECK idx8 v4_t256_x1_s4 bit for bit: True
+[06:11:16] A: idx8 v4 at 768 threads (needs ~69 KB of shared memory; must fail cleanly)
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Traceback (most recent call last):
+  File "/home/ubuntu/c/idx8-kernels/cuda/bench.py", line 126, in <module>
+    main()
+    ~~~~^^
+  File "/home/ubuntu/c/idx8-kernels/cuda/bench.py", line 57, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                                         ~~~~~~~~~^^
+  File "/home/ubuntu/c/idx8-kernels/cuda/kernels.py", line 1396, in decode
+    _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/c/idx8-kernels/cuda/kernels.py", line 1300, in _launch
+    raise ValueError(f"{shared} bytes of shared memory, over this GPU's {limit}: use fewer threads")
+ValueError: 68352 bytes of shared memory, over this GPU's 65536: use fewer threads
+[06:11:17] A: idx8 fused, FusedMatvecAny (kernel 4), Qwen3-0.6B
+Traceback (most recent call last):
+  File "/home/ubuntu/c/idx8-kernels/cuda/bench_fused.py", line 19, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+[06:11:17] CHECK idx8 fused k4 within tolerance: MISSING
+[06:11:17] CHECK idx8 fused k4 same on rerun: MISSING
+[06:11:17] CHECK idx8 fused k4 sign-flip mutant caught: MISSING
+[06:11:17] A: DF11 decoders (v2 11 bits, v1 12 bits, v2 12 and 10 bits), Qwen3-0.6B
+SKIP official DF11 kernel: NVIDIA PTX, no AMD build; Df11Fast timed against a BF16 copy
+Traceback (most recent call last):
+  File "/home/ubuntu/c/df11-kernels/cuda/bench.py", line 75, in <module>
+    main()
+    ~~~~^^
+  File "/home/ubuntu/c/df11-kernels/cuda/bench.py", line 36, in main
+    want = cp.asarray(np.concatenate([src.read(n).view("<u2") for n in unit_weight_names(a.df11, u)]))
+                                                                       ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/ubuntu/c/df11-kernels/cuda/df11format.py", line 74, in unit_weight_names
+    cfg = json.loads((Path(directory) / "config.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/w/df11_06/config.json'
+[06:11:18] A: DF11 row split, CPU (test_fused)
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.014s
+
+OK
+[06:11:19] A: DF11 fused variant 1, Qwen3-0.6B
+Traceback (most recent call last):
+  File "/home/ubuntu/c/df11-kernels/cuda/bench_fused.py", line 21, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+[06:11:20] A: DF11 fused variant 2, Qwen3-0.6B
+Traceback (most recent call last):
+  File "/home/ubuntu/c/df11-kernels/cuda/bench_fused.py", line 21, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+[06:11:20] A: DF11 fused variant 3, Qwen3-0.6B
+Traceback (most recent call last):
+  File "/home/ubuntu/c/df11-kernels/cuda/bench_fused.py", line 21, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+[06:11:23] CHECK DF11 decoders bit for bit: MISSING
+[06:11:23] CHECK DF11 fused v1 within tolerance: MISSING
+[06:11:23] CHECK DF11 fused v1 same on rerun: MISSING
+[06:11:23] CHECK DF11 fused v1 sign-flip mutant caught: MISSING
+[06:11:23] CHECK DF11 fused v2 within tolerance: MISSING
+[06:11:23] CHECK DF11 fused v2 same on rerun: MISSING
+[06:11:23] CHECK DF11 fused v2 sign-flip mutant caught: MISSING
+[06:11:23] CHECK DF11 fused v3 within tolerance: MISSING
+[06:11:23] CHECK DF11 fused v3 same on rerun: MISSING
+[06:11:23] CHECK DF11 fused v3 sign-flip mutant caught: MISSING
+[06:11:24] A: wave64 mutant, idx8 v4
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+model.layers.0               n= 15,728,640  bf16_copy   1.582 ms  idx8   2.191 ms  x 0.72  ok=False
+model.layers.1               n= 15,728,640  bf16_copy   1.586 ms  idx8   2.661 ms  x 0.60  ok=False
+model.layers.2               n= 15,728,640  bf16_copy   1.581 ms  idx8   2.253 ms  x 0.70  ok=False
+{
+ "gpu": "AMD Radeon Graphics",
+ "cuda_runtime": 70253150,
+ "is_hip": true,
+ "cupy": "14.2.0",
+ "python": "3.14.4",
+ "date": "2026-10-17",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 512,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "baseline": "bf16_copy",
+ "units": 3,
+ "weights": 47185920,
+ "all_bit_identical": false,
+ "total_ms": {
+  "bf16_copy": 4.74950098991394,
+  "idx8": 7.105495452880859
+ },
+ "speedup_idx8_over_bf16_copy": 0.6684264343576911,
+ "GBps_out": {
+  "bf16_copy": 19.869843210983305,
+  "idx8": 13.281528448763948
+ }
+}
+[06:11:27] CHECK wave64 mutant idx8 caught (bit_identical False): False
+[06:11:27] A: wave64 mutant, DF11 v2
+SKIP official DF11 kernel: NVIDIA PTX, no AMD build; Df11Fast timed against a BF16 copy
+Traceback (most recent call last):
+  File "/tmp/w/mutant/df11/bench.py", line 75, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/w/mutant/df11/bench.py", line 36, in main
+    want = cp.asarray(np.concatenate([src.read(n).view("<u2") for n in unit_weight_names(a.df11, u)]))
+                                                                       ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/tmp/w/mutant/df11/df11format.py", line 74, in unit_weight_names
+    cfg = json.loads((Path(directory) / "config.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 788, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/w/df11_06/config.json'
+[06:11:29] CHECK wave64 mutant DF11 caught (bit_identical False): MISSING
+[06:11:29] A: all checks passed: 0
+[06:11:29] A failed: B and C skipped
+[06:11:29] ALL DONE

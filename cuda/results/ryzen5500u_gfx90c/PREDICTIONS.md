@@ -16,3 +16,20 @@ whose instruction set is the base of gfx90c (hypothesis, not checked against ISA
   tolerance with the mutant caught, both wave64 mutants caught.
 - L3. A failure, if any, is in the runtime (override, iGPU memory, hangs), not in the
   kernels. Hypothesis.
+
+## Check, 2026-10-17 (after the run; the predictions above are unchanged)
+
+Run with `HSA_OVERRIDE_GFX_VERSION` unset, not 9.0.0 as written above: the probe passed
+natively on gfx90c, so the override was not needed. Details: `README.md` here.
+
+- L1. Hit, and more: the cupy probe passed without the override (arch gfx90c:xnack+,
+  warpSize 64, sharedMemPerBlock 65,536) and with 9.0.0 (gfx900). Measured.
+- L2. Hit for everything that ran; part not tested.
+  Ran: the six idx8 decode configurations bit for bit on all 28 layer units; v4 at
+  768 threads stopped before launch (68,352 bytes requested, 65,536 available); the four
+  DF11 decoders bit for bit on all 28 units; both wave64 mutants caught (3 units each).
+  Not tested: idx8 fused kernel 4 and DF11 fused variants 1-3. They need torch on the
+  GPU, and no ROCm torch build runs on gfx90c (`torch_probe.txt`).
+- L3. Hit: every failure was in the setup, none in the kernels. The setup failures were:
+  /tmp full while packing DF11, no torch, and the wheel ROCm without hipcc on PATH,
+  ROCM_HOME or the rocThrust headers.

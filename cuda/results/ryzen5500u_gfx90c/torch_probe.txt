@@ -1,0 +1,22 @@
+# torch on gfx90c, 2026-10-17: torch 2.9.1+rocm7.11.0 (gfx90X-dcgpu wheels, Python 3.13), /tmp/tprobe.py below
+import torch, torch.nn.functional as F
+print("torch", torch.__version__, "hip", torch.version.hip, torch.cuda.is_available(), torch.cuda.get_device_name() if torch.cuda.is_available() else "-", torch.cuda.get_arch_list())
+x = torch.randn(1, 1024, dtype=torch.bfloat16, device="cuda"); w = torch.randn(512, 1024, dtype=torch.bfloat16, device="cuda")
+y = F.linear(x, w); r = (w.double() @ x.view(-1).double()); print("linear max rel err", ((y.view(-1).double() - r).abs().max() / r.abs().max()).item())
+import cupy as cp; print("cupy", cp.cuda.runtime.getDeviceProperties(0)["gcnArchName"])
+--- HSA_OVERRIDE_GFX_VERSION=
+torch 2.9.1+rocm7.11.0 hip 7.2.53150-7b886380f9 True AMD Radeon Graphics ['gfx906', 'gfx908', 'gfx90a']
+Traceback (most recent call last):
+  File "/tmp/tprobe.py", line 3, in <module>
+    x = torch.randn(1, 1024, dtype=torch.bfloat16, device="cuda"); w = torch.randn(512, 1024, dtype=torch.bfloat16, device="cuda")
+torch.AcceleratorError: HIP error: device kernel image is invalid
+--- HSA_OVERRIDE_GFX_VERSION=9.0.0
+torch 2.9.1+rocm7.11.0 hip 7.2.53150-7b886380f9 True AMD Radeon Graphics ['gfx906', 'gfx908', 'gfx90a']
+Traceback (most recent call last):
+  File "/tmp/tprobe.py", line 3, in <module>
+    x = torch.randn(1, 1024, dtype=torch.bfloat16, device="cuda"); w = torch.randn(512, 1024, dtype=torch.bfloat16, device="cuda")
+torch.AcceleratorError: HIP error: device kernel image is invalid
+--- HSA_OVERRIDE_GFX_VERSION=9.0.6
+torch 2.9.1+rocm7.11.0 hip 7.2.53150-7b886380f9 True AMD Radeon Graphics ['gfx906', 'gfx908', 'gfx90a']
+linear max rel err nan
+cupy b'gfx906:sramecc-:xnack+'

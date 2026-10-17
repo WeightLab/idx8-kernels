@@ -1,0 +1,107 @@
+{
+ "summary": {
+  "gpu": "AMD Radeon Graphics",
+  "cuda_runtime": 70253150,
+  "is_hip": true,
+  "cupy": "14.2.0",
+  "python": "3.14.4",
+  "date": "2026-10-17",
+  "idx8_kernel_version": 4,
+  "idx8_threads": 512,
+  "idx8_tiles": 1,
+  "idx8_syms": 3,
+  "baseline": "bf16_copy",
+  "units": 3,
+  "weights": 47185920,
+  "all_bit_identical": false,
+  "total_ms": {
+   "bf16_copy": 4.74950098991394,
+   "idx8": 7.105495452880859
+  },
+  "speedup_idx8_over_bf16_copy": 0.6684264343576911,
+  "GBps_out": {
+   "bf16_copy": 19.869843210983305,
+   "idx8": 13.281528448763948
+  }
+ },
+ "units": [
+  {
+   "unit": "model.layers.0",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": false
+   },
+   "ms": {
+    "bf16_copy": 1.5824854969978333,
+    "idx8": 2.1912620067596436
+   },
+   "ms_min": {
+    "bf16_copy": 1.5736290216445923,
+    "idx8": 2.1754510402679443
+   },
+   "GBps_out": {
+    "bf16_copy": 19.878400187349754,
+    "idx8": 14.355782148807414
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276616
+   },
+   "idx8_escapes": 14,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.1",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": false
+   },
+   "ms": {
+    "bf16_copy": 1.5860725045204163,
+    "idx8": 2.661073923110962
+   },
+   "ms_min": {
+    "bf16_copy": 1.571465015411377,
+    "idx8": 2.628551959991455
+   },
+   "GBps_out": {
+    "bf16_copy": 19.83344387494555,
+    "idx8": 11.82127250460764
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276504
+   },
+   "idx8_escapes": 0,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.2",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": false
+   },
+   "ms": {
+    "bf16_copy": 1.580942988395691,
+    "idx8": 2.253159523010254
+   },
+   "ms_min": {
+    "bf16_copy": 1.5716650485992432,
+    "idx8": 2.204667091369629
+   },
+   "GBps_out": {
+    "bf16_copy": 19.897795322728378,
+    "idx8": 13.961408270805707
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276520
+   },
+   "idx8_escapes": 2,
+   "m4": null
+  }
+ ]
+}
