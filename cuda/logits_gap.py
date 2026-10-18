@@ -58,33 +58,47 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", required=True); ap.add_argument("--idx8", required=True)
     ap.add_argument("--prompt", type=int, default=512); ap.add_argument("--new", type=int, default=128)
+    ap.add_argument("--offsets", type=int, nargs="*", default=[0],
+                    help="character offsets into the wikitext file; one prompt of --prompt tokens each (0 is e2e.py's prompt)")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     tok = AutoTokenizer.from_pretrained(a.source)
-    ids = tok(TEXT.read_text()[:40000], return_tensors="pt").input_ids[:, : a.prompt].cuda()
+    text = TEXT.read_text()
+    prompts = [tok(text[o:o + 40000], return_tensors="pt").input_ids[:, : a.prompt].cuda() for o in a.offsets]
+    assert all(p.shape[1] == a.prompt for p in prompts), "a prompt is shorter than --prompt tokens; lower the offsets"
     ref = AutoModelForCausalLM.from_pretrained(a.source, dtype=torch.bfloat16, device_map="cuda").eval()
-    T, A = run_loop(ref, ids, a.new)
-    T2, A2 = run_loop(ref, ids, a.new)
+    refs = []
+    for n, ids in enumerate(prompts):
+        T, A = run_loop(ref, ids, a.new)
+        T2, A2 = run_loop(ref, ids, a.new)               # repeatability of the reference, every prompt
+        refs.append((T, A, bool(torch.equal(A, A2)) and T == T2, float((A - A2).abs().max())))
     for t in list(ref.parameters()) + list(ref.buffers()):
         t.data = torch.empty(0, dtype=t.dtype)
     del ref
     free()
     cm = CompressedModel(a.source, a.idx8, "idx8", pipeline=False, cache_gb=0.0, experts="grouped",
                          embed_rows=True, kernel=4, syms=3, graph=False, fused=4)
-    own_B, B = run_loop(cm.model, ids, a.new, forced=T)
-    free_run, _ = run_loop(cm.model, ids, a.new)          # the fused model on its own greedy path
-    res = {"source": a.source, "prompt_tokens": int(ids.shape[1]), "new": a.new, "gpu": torch.cuda.get_device_name(),
-           "torch": torch.__version__, "bf16_repeatable": bool(torch.equal(A, A2)) and T == T2,
-           "bf16_vs_bf16_rerun_max_abs_dlogit": float((A - A2).abs().max()),
-           "fused_free_running_first_divergence_from_bf16": next((i for i, (x, y) in enumerate(zip(free_run, T)) if x != y), None),
-           "teacher_forced": analyse(records(A, B)), "tokens_bf16": T,
-           "top2_margin_of_bf16_at_each_step": [r["a_margin_top2"] for r in records(A, B)]}
-    args = res["teacher_forced"]
-    print(json.dumps({k: v for k, v in res.items() if k not in ("tokens_bf16", "top2_margin_of_bf16_at_each_step")}, indent=1))
+    per = []
+    for o, ids, (T, A, rep, d2) in zip(a.offsets, prompts, refs):
+        own_B, B = run_loop(cm.model, ids, a.new, forced=T)
+        free_run, _ = run_loop(cm.model, ids, a.new)      # the fused model on its own greedy path
+        recs = records(A, B)
+        per.append({"offset": o, "bf16_repeatable": rep, "bf16_vs_rerun_max_abs_dlogit": d2,
+                    "fused_free_running_first_divergence_from_bf16": next((i for i, (x, y) in enumerate(zip(free_run, T)) if x != y), None),
+                    "teacher_forced": analyse(recs), "tokens_bf16": T,
+                    "top2_margin_of_bf16_at_each_step": [r["a_margin_top2"] for r in recs]})
+    res = {"source": a.source, "prompt_tokens": a.prompt, "new": a.new, "gpu": torch.cuda.get_device_name(),
+           "torch": torch.__version__, "prompts": per,
+           "total_steps": sum(p["teacher_forced"]["steps"] for p in per),
+           "total_mismatches": sum(p["teacher_forced"]["mismatches"] for p in per),
+           "all_bf16_repeatable": all(p["bf16_repeatable"] for p in per),
+           "all_mismatches_explained": all(p["teacher_forced"]["all_explained"] for p in per)}
+    print(json.dumps({"summary": {k: v for k, v in res.items() if k != "prompts"},
+                      "per_prompt": [{k: v for k, v in p.items() if k not in ("tokens_bf16", "top2_margin_of_bf16_at_each_step")} for p in per]}, indent=1))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(res, indent=1))
-    ok = res["bf16_repeatable"] and args["all_explained"]
-    print("RESULT:", "mismatches (if any) are within 2 BF16 steps; BF16 repeatable" if ok else "HYPOTHESIS REFUTED OR NOT CONFIRMED: see the json")
+    ok = res["all_bf16_repeatable"] and res["all_mismatches_explained"]
+    print("RESULT:", "every mismatch (if any) is within 2 BF16 steps; BF16 repeatable" if ok else "HYPOTHESIS REFUTED OR NOT CONFIRMED: see the json")
     return 0 if ok else 1
 
 
