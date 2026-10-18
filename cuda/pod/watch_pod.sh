@@ -3,12 +3,13 @@
 # starts the session. It polls the pod for the DONE (or FAILED) flag, fetches the results (NORMS 8.3),
 # and prints a loud DESTROY THE POD line. It also stops at a time limit so a stuck session cannot
 # bill silently.
-# Usage: watch_pod.sh SSH_TARGET [MAX_MINUTES=120] [REMOTE_DIR=/workspace] [LOCAL_RESULTS=results/ncu_l40s]
+# Usage: watch_pod.sh SSH_TARGET [MAX_MINUTES=120] [REMOTE_DIR=/workspace] [LOCAL_RESULTS=results/$RUN]; set RUN=ncu_<gpu> as for run_ncu.sh (default ncu_l40s)
 # SSH_TARGET is whatever `ssh` accepts (an alias or user@host -p ...: quote it as one word via an alias).
-target=$1; max=${2:-120}; rdir=${3:-/workspace}; local_dst=${4:-results/ncu_l40s}
+run=${RUN:-ncu_l40s}
+target=$1; max=${2:-120}; rdir=${3:-/workspace}; local_dst=${4:-results/$run}
 [ -n "$target" ] || { echo "usage: $0 SSH_TARGET [MAX_MINUTES] [REMOTE_DIR] [LOCAL_RESULTS]"; exit 64; }
 start=$(date +%s); fails=0
-fetch() { mkdir -p "$local_dst" && rsync -az "$target:$rdir/results/ncu_l40s/" "$local_dst/" 2>&1 | tail -2; }
+fetch() { mkdir -p "$local_dst" && rsync -az "$target:$rdir/results/$run/" "$local_dst/" 2>&1 | tail -2; }
 while :; do
     if out=$(ssh -o ConnectTimeout=15 -o BatchMode=yes "$target" "test -f $rdir/DONE && echo DONE; test -f $rdir/FAILED && echo FAILED; true"); then
         fails=0

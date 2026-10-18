@@ -2,7 +2,7 @@
 # Nsight Compute on the fused idx8 kernel (variant 4, `fused_matvec4_idx8_v4`, bench_fused --kernel 5)
 # and on the cuBLAS BF16 matvec of the same shapes, on a pod whose host allows the counters
 # (Lium "GPU Profiling (ncu)" filter). Predictions: results/ncu_l40s/PREDICTIONS.md, committed first.
-# Output: $W/results/ncu_l40s/ on the pod (fetched by pod/watch_pod.sh into results/ncu_l40s/). Run from the cuda/ directory, as pod/run_fused.sh.
+# Output: $W/results/$RUN/ on the pod (default RUN=ncu_l40s; fetched by pod/watch_pod.sh, which reads the same RUN, into results/$RUN/). Run from the cuda/ directory, as pod/run_fused.sh.
 #
 # Order is chosen to spend little before knowing whether the counters work:
 #   1. a tiny random model, ncu on one launch (P1). If it fails, the script stops here.
@@ -13,7 +13,8 @@
 set -uo pipefail
 W=${W:-/workspace}
 X=${X:-$W}
-R=$W/results/ncu_l40s   # on the pod; watch_pod.sh fetches this folder
+RUN=${RUN:-ncu_l40s}   # results folder name; set RUN=ncu_<gpu> so each GPU keeps its own predictions
+R=$W/results/$RUN   # on the pod; watch_pod.sh fetches this folder
 mkdir -p $W $X $R
 LOG=$R/run.log
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
