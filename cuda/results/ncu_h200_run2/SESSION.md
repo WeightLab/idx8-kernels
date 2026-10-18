@@ -13,7 +13,7 @@ e633e6817ab7 (extras); `logits_gap.py` was replaced on the pod by the corrected 
 ## Conditions
 - Lium, 1x NVIDIA H200, host 86.38.x (the same address as the first H200 session, another port), driver 580.178.04, CUDA 13.0, power limit 700 W,
   167 GB RAM, 44 CPUs, 354 GB disk. `ncu` 2025.3.1.0 installed by the script. torch 2.12.0+cu130, cupy 14.2.0, transformers 5.17.0.
-- Price per hour, destroy time: not read by the assistant; to be filled by the author: ______
+- Price per hour: not read by the assistant (the first H200 listing was 4.22 USD/h; this one was not seen). Destroyed: reported by the author at about 22:19 UTC on 2026-10-18 (exact time and invoice not read). From 21:35 that is about 45 minutes of rental.
 - Models, all checked against the Hub's sha256 by `pod/hf_fetch.py`: DeepSeek-R1-Distill-Llama-8B at 6a6f4aa4197940add57724a7707d069478df56b1
   and Qwen3-8B at b968826d9c46dd6066d109eabc6255188de91218, compressed with `df11pack 0.1.0 --index idx8` (and DF11, default index, for the bench).
 - Prompt text for `e2e.py` and `logits_gap.py`: the author's wikitext2 test file, sha256 bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a
