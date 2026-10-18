@@ -1,0 +1,97 @@
+fetch 0.00 of 16.40 GB
+fetch 0.00 of 16.40 GB
+fetch 0.00 of 16.40 GB
+fetch 0.00 of 16.40 GB
+fetch 0.00 of 16.40 GB
+fetch 0.00 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.13 of 16.40 GB
+fetch 0.27 of 16.40 GB
+fetch 2.95 of 16.40 GB
+fetch 2.95 of 16.40 GB
+fetch 2.95 of 16.40 GB
+fetch 3.09 of 16.40 GB
+fetch 3.09 of 16.40 GB
+fetch 3.09 of 16.40 GB
+fetch 3.49 of 16.40 GB
+fetch 3.49 of 16.40 GB
+fetch 4.40 of 16.40 GB
+fetch 4.40 of 16.40 GB
+fetch 4.40 of 16.40 GB
+fetch 5.07 of 16.40 GB
+fetch 5.07 of 16.40 GB
+fetch 5.74 of 16.40 GB
+fetch 6.68 of 16.40 GB
+fetch 6.68 of 16.40 GB
+fetch 6.68 of 16.40 GB
+fetch 7.08 of 16.40 GB
+fetch 7.08 of 16.40 GB
+fetch 7.08 of 16.40 GB
+fetch 7.08 of 16.40 GB
+fetch 7.08 of 16.40 GB
+fetch 7.75 of 16.40 GB
+fetch 7.75 of 16.40 GB
+fetch 7.75 of 16.40 GB
+fetch 8.29 of 16.40 GB
+fetch 8.29 of 16.40 GB
+fetch 8.29 of 16.40 GB
+fetch 8.29 of 16.40 GB
+fetch 9.50 of 16.40 GB
+fetch 9.73 of 16.40 GB
+fetch 9.73 of 16.40 GB
+fetch 9.73 of 16.40 GB
+fetch 9.73 of 16.40 GB
+fetch 9.73 of 16.40 GB
+fetch 9.73 of 16.40 GB
+fetch 9.87 of 16.40 GB
+fetch 10.14 of 16.40 GB
+fetch 10.14 of 16.40 GB
+fetch 10.14 of 16.40 GB
+fetch 10.14 of 16.40 GB
+fetch 10.27 of 16.40 GB
+fetch 10.27 of 16.40 GB
+fetch 10.27 of 16.40 GB
+fetch 12.28 of 16.40 GB
+fetch 12.28 of 16.40 GB
+fetch 12.49 of 16.40 GB
+fetch 12.49 of 16.40 GB
+fetch 14.77 of 16.40 GB
+fetch 15.14 of 16.40 GB
+fetch 15.15 of 16.40 GB
+fetch 15.29 of 16.40 GB
+fetch 15.29 of 16.40 GB
+ok config.json
+ok generation_config.json
+ok model-00001-of-00005.safetensors
+ok model-00002-of-00005.safetensors
+ok model-00003-of-00005.safetensors
+ok model-00004-of-00005.safetensors
+ok model-00005-of-00005.safetensors
+ok model.safetensors.index.json
+ok tokenizer.json
+ok tokenizer_config.json
+ok vocab.json
+fetched 11 files, 16.40 GB, every file checked
+kept config.json
+kept generation_config.json
+kept model-00001-of-00005.safetensors
+kept model-00002-of-00005.safetensors
+kept model-00003-of-00005.safetensors
+kept model-00004-of-00005.safetensors
+kept model-00005-of-00005.safetensors
+kept model.safetensors.index.json
+kept tokenizer.json
+kept tokenizer_config.json
+kept vocab.json
+fetched 11 files, 16.40 GB, every file checked

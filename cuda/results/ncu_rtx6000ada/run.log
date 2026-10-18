@@ -1,0 +1,57 @@
+[21:07:02] start 2026-10-18T21:07:02Z, commit d18778bad13dd64e4d05aeef5ea7bd05b87e1cdc
+[21:07:02] gpu: NVIDIA RTX 6000 Ada Generation, 49140 MiB, 595.84, disk 1.2T free
+[21:07:02] no ncu in the image; installing cuda-nsight-compute-13-0
+Setting up cuda-nsight-compute-13-0 (13.0.3-1) ...
+[21:07:30] ncu: Version 2025.3.1.0 (build 36398880) (public-release)
+[21:07:32] CUDA major (driver): 13, using cupy-cuda13x
+torch 2.12.0+cu130 cupy 14.2.0
+[21:07:51] df11pack: df11pack 0.1.0
+[21:07:51] P1: tiny model
+  wrote 5 -> /workspace/tiny_idx8
+[21:08:09] FATAL: P1: the counters are closed on this node; stop and destroy the pod
+[21:08:42] start 2026-10-18T21:08:42Z, commit d18778bad13dd64e4d05aeef5ea7bd05b87e1cdc
+[21:08:42] gpu: NVIDIA RTX 6000 Ada Generation, 49140 MiB, 595.84, disk 1.2T free
+[21:08:42] ncu: Version 2025.3.1.0 (build 36398880) (public-release)
+[21:08:42] CUDA major (driver): 13, using cupy-cuda13x
+torch 2.12.0+cu130 cupy 14.2.0
+[21:08:46] df11pack: df11pack 0.1.0
+[21:08:46] SKIP_NCU set: no counters, no profiling
+[21:08:46] inference: download Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218
+  wrote 39 -> /workspace/idx8_8b
+[21:21:13] inference: BF16 (eager control and CUDA graph) against idx8 (default runtime, fused variant 4, with and without graph)
+[21:21:17] exit 1
+total 64
+drwxr-xr-x 2 root root   179 Oct 18 21:21 .
+drwxr-xr-x 3 root root    28 Oct 18 21:07 ..
+-rw-r--r-- 1 root root   775 Oct 18 21:21 e2e.log
+-rw-r--r-- 1 root root  2052 Oct 18 21:21 fetch_src8.log
+-rw-r--r-- 1 root root   161 Oct 18 21:07 fetch_src_llama8b.log
+-rw-r--r-- 1 root root 22801 Oct 18 21:21 gpu_monitor.csv
+-rw-r--r-- 1 root root  1493 Oct 18 21:08 ncu_p1_tiny.log
+-rw-r--r-- 1 root root 14310 Oct 18 21:08 nvidia_smi_q.txt
+-rw-r--r-- 1 root root  3310 Oct 18 21:08 pip_freeze.txt
+-rw-r--r-- 1 root root  1303 Oct 18 21:21 run.log
+[21:21:17] ALL DONE
+[21:21:44] start 2026-10-18T21:21:44Z, commit d18778bad13dd64e4d05aeef5ea7bd05b87e1cdc
+[21:21:44] gpu: NVIDIA RTX 6000 Ada Generation, 49140 MiB, 595.84, disk 1.2T free
+[21:21:44] ncu: Version 2025.3.1.0 (build 36398880) (public-release)
+[21:21:44] CUDA major (driver): 13, using cupy-cuda13x
+torch 2.12.0+cu130 cupy 14.2.0
+[21:21:48] df11pack: df11pack 0.1.0
+[21:21:48] SKIP_NCU set: no counters, no profiling
+[21:21:48] inference: download Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218
+[21:21:53] inference: BF16 (eager control and CUDA graph) against idx8 (default runtime, fused variant 4, with and without graph)
+[21:23:25] exit 0
+total 56
+drwxr-xr-x 2 root root  4096 Oct 18 21:22 .
+drwxr-xr-x 3 root root    28 Oct 18 21:07 ..
+-rw-r--r-- 1 root root  1737 Oct 18 21:23 e2e.log
+-rw-r--r-- 1 root root  7949 Oct 18 21:23 e2e_Qwen3-8B_NVIDIA_RTX_6000_Ada_Generation.json
+-rw-r--r-- 1 root root  2431 Oct 18 21:21 fetch_src8.log
+-rw-r--r-- 1 root root   161 Oct 18 21:07 fetch_src_llama8b.log
+-rw-r--r-- 1 root root  3352 Oct 18 21:23 gpu_monitor.csv
+-rw-r--r-- 1 root root  1493 Oct 18 21:08 ncu_p1_tiny.log
+-rw-r--r-- 1 root root 14310 Oct 18 21:21 nvidia_smi_q.txt
+-rw-r--r-- 1 root root  3310 Oct 18 21:21 pip_freeze.txt
+-rw-r--r-- 1 root root  2519 Oct 18 21:23 run.log
+[21:23:25] ALL DONE

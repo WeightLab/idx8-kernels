@@ -56,6 +56,9 @@ BIN=$X/bin/df11pack
 [ -x "$BIN" ] || die "df11pack binary"
 log "df11pack: $($BIN --version)"
 
+# e2e.py reads its prompt text from <W>/mantissa_compression/data/wikitext2_test.txt (ship it from the author's copy, sha256 in SESSION.md);
+# checked now so that a missing file does not cost a download first.
+[ -f $W/mantissa_compression/data/wikitext2_test.txt ] || die "missing $W/mantissa_compression/data/wikitext2_test.txt (needed by e2e.py)"
 # 1. P1 on a tiny model: needs a tokenizer source only for tiny_model.py, so use the small config of Llama-8B.
 SRC=$W/src_llama8b
 fetch() {   # repo revision dir [include patterns...]: parallel exact-size ranges, every file checked (pod/hf_fetch.py)
@@ -113,6 +116,7 @@ GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '_')
 log "inference: BF16 (eager control and CUDA graph) against idx8 (default runtime, fused variant 4, with and without graph)"
 timeout 3000 $PY e2e.py --source $W/src8 --idx8 $W/idx8_8b --prompt 512 --new 128 --repeat 3 \
     --configs idx8 bf16+graph idx8+v4+fused idx8+v4+fused+graph --out $R/e2e_Qwen3-8B_${GPU}.json 2>&1 \
-    | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" | tee $R/e2e.log | tail -12; log "exit ${PIPESTATUS[0]}"
+    | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" | tee $R/e2e.log | tail -12; rc=${PIPESTATUS[0]}; log "exit $rc"
+[ "$rc" -eq 0 ] || die "e2e.py failed (exit $rc), see e2e.log"
 ls -la $R | tee -a "$LOG"
 log "ALL DONE"; touch $W/DONE

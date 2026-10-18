@@ -1,0 +1,31 @@
+==PROF== Connected to process 2005 (/usr/bin/python3.12)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 0.665 ms  cuBLAS 0.7751680016517639 ms  v4 decode 1.330 ms  err 2.01e-03 (cuBLAS 0.002010460305426799) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999927601095198, 'frac_equal_to_cublas': 0.9998815290648694, 'frac_cublas_equal_to_rounded_ref': 0.999874947346251}
+{
+ "gpu": "NVIDIA RTX 6000 Ada Generation",
+ "date": "2026-10-18",
+ "torch": "2.12.0+cu130",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "reference": "torch float64 on the GPU",
+ "is_hip": false,
+ "decode_threads": 768,
+ "kernel": 5,
+ "threads": "per matrix",
+ "units": 1,
+ "weights": 311164928,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 0.6648640036582947,
+ "cublas_matvec_ms": 0.7751680016517639,
+ "v4_decode_ms": 1.3301759958267212,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.999927601095198,
+ "min_frac_equal_to_cublas": 0.9998815290648694,
+ "min_frac_cublas_equal_to_rounded_ref": 0.999874947346251,
+ "fused_over_cublas": 0.8577031072510367,
+ "decode_plus_matvec_over_fused": 3.166578406853444
+}
+==PROF== Disconnected from process 2005
+P1 FAILED: ERR_NVGPUCTRPERM (counters closed on this node)
