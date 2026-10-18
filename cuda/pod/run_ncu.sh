@@ -10,6 +10,8 @@
 #   3. ncu --set full on 40 launches of the fused kernel and on the BF16 cuBLAS matvec alone
 #      (pod/cublas_bf16.py), then both again with --clock-control none (comparable durations).
 #   4. tokens per second, BF16 against idx8, on Qwen3-8B (e2e.py).
+# P1_CONTINUE=1: if the counters are closed, go on with steps 4 and 5 instead of stopping.
+# Step 5 (logits_gap.py) follows step 4.
 # SKIP_NCU=1 runs only step 4 (the node of 2026-10-18 on an RTX 6000 Ada had closed counters).
 # Run on an H200 on 2026-10-18 (results/ncu_h200), then changed: ncu install, checked parallel download,
 # the BF16 cuBLAS matvec profiled by itself, 40 fused launches, and the tokens-per-second test.
@@ -74,8 +76,10 @@ log "P1: tiny model"
 [ -d $W/tiny_idx8 ] || $BIN compress $W/tiny --arch qwen3-8b -o $W/tiny_idx8 --index idx8 2>&1 | grep -v -i warn | tail -1 | tee -a "$LOG"
 bash pod/ncu_check.sh $R/ncu_p1_tiny.log timeout 300 $NCU --kernel-name regex:fused_matvec4 --launch-count 1 \
     --set basic $PY bench_fused.py --idx8 $W/tiny_idx8 --source $W/tiny --kernel 5 --units 1 --repeat 1 \
-    || die "P1: the counters are closed on this node; stop and destroy the pod"
-log "P1 OK"
+    || { if [ -n "${P1_CONTINUE:-}" ]; then log "P1 FAILED (counters closed); P1_CONTINUE set: skipping profiling, continuing"; SKIP_NCU=1
+         else die "P1: the counters are closed on this node; stop and destroy the pod"; fi; }
+[ -n "${SKIP_NCU:-}" ] || log "P1 OK"
+if [ -z "${SKIP_NCU:-}" ]; then   # P1_CONTINUE may have set it just above
 
 # 2. The model.
 log "download $LL@$REV"
@@ -104,6 +108,7 @@ for f in ncu_fused4 ncu_cublas_bf16 ncu_fused4_clocknone ncu_cublas_bf16_clockno
     else log "WARNING: $f.ncu-rep was not written; see $f.log"; fi
 done
 log "profiling done"
+fi
 else log "SKIP_NCU set: no counters, no profiling"; fi
 
 # 4. Tokens per second, BF16 against idx8 (Qwen3-8B, as Result 7 and the A40/A100/L40S runs).
@@ -118,5 +123,13 @@ timeout 3000 $PY e2e.py --source $W/src8 --idx8 $W/idx8_8b --prompt 512 --new 12
     --configs idx8 bf16+graph idx8+v4+fused idx8+v4+fused+graph --out $R/e2e_Qwen3-8B_${GPU}.json 2>&1 \
     | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" | tee $R/e2e.log | tail -12; rc=${PIPESTATUS[0]}; log "exit $rc"
 [ "$rc" -eq 0 ] || die "e2e.py failed (exit $rc), see e2e.log"
+
+# 5. Why do the fused tokens diverge: teacher-forced logit comparison (results/logits_gap/PREDICTIONS.md).
+log "logits: teacher-forced BF16 against idx8 fused, same prefix at every step (logits_gap.py)"
+rm -f $R/logits_gap.json
+timeout 1800 $PY logits_gap.py --source $W/src8 --idx8 $W/idx8_8b --out $R/logits_gap.json 2>&1 \
+    | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" | tee $R/logits_gap.log | tail -30
+[ -f $R/logits_gap.json ] || die "logits_gap.py did not write its json, see logits_gap.log"
+log "logits_gap done (its RESULT line says whether the prediction held; a refuted prediction is a result, not an error)"
 ls -la $R | tee -a "$LOG"
 log "ALL DONE"; touch $W/DONE
