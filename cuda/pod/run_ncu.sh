@@ -10,6 +10,7 @@
 #   3. ncu --set full on 40 launches of the fused kernel and on the BF16 cuBLAS matvec alone
 #      (pod/cublas_bf16.py), then both again with --clock-control none (comparable durations).
 #   4. tokens per second, BF16 against idx8, on Qwen3-8B (e2e.py).
+# SKIP_NCU=1 runs only step 4 (the node of 2026-10-18 on an RTX 6000 Ada had closed counters).
 # Run on an H200 on 2026-10-18 (results/ncu_h200), then changed: ncu install, checked parallel download,
 # the BF16 cuBLAS matvec profiled by itself, 40 fused launches, and the tokens-per-second test.
 set -uo pipefail
@@ -63,6 +64,7 @@ fetch() {   # repo revision dir [include patterns...]: parallel exact-size range
 }
 LL=deepseek-ai/DeepSeek-R1-Distill-Llama-8B
 REV=6a6f4aa4197940add57724a7707d069478df56b1
+if [ -z "${SKIP_NCU:-}" ]; then   # SKIP_NCU=1: only the tokens-per-second test (node without open counters)
 log "P1: tiny model"
 [ -f $W/tiny/config.json ] || { mkdir -p $SRC && fetch $LL $REV $SRC '*.json'
     $PY tiny_model.py $W/tiny --tokenizer-from $SRC 2>&1 | grep -v -i warn | tail -1; }
@@ -99,6 +101,7 @@ for f in ncu_fused4 ncu_cublas_bf16 ncu_fused4_clocknone ncu_cublas_bf16_clockno
     else log "WARNING: $f.ncu-rep was not written; see $f.log"; fi
 done
 log "profiling done"
+else log "SKIP_NCU set: no counters, no profiling"; fi
 
 # 4. Tokens per second, BF16 against idx8 (Qwen3-8B, as Result 7 and the A40/A100/L40S runs).
 Q=Qwen/Qwen3-8B; QREV=b968826d9c46dd6066d109eabc6255188de91218

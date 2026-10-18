@@ -33,6 +33,7 @@ def url(path):
 
 
 def fetch_chunk(path, start, end, out):
+    global done
     want = end - start + 1
     for _ in range(8):
         try: os.remove(out)
@@ -43,6 +44,8 @@ def fetch_chunk(path, start, end, out):
             if fault[0] and want > 1:
                 fault[0] = False
                 with open(out, "r+b") as fh: fh.write(bytes([fh.read(1)[0] ^ 0xFF]))   # one flipped byte, same size
+            with lock:
+                done += want                    # counted as each range finishes, so the progress line moves
             return want
     raise RuntimeError(f"chunk {path} {start}-{end} failed 8 times")
 
@@ -68,8 +71,7 @@ def one_file(f, pool):
         futs = [pool.submit(fetch_chunk, path, s, e, t) for (i, s, e), t in zip(parts, tmp)] if size else []
         got = 0
         for fu in futs:
-            n = fu.result(); got += n
-            with lock: done += n
+            got += fu.result()
         with open(dst, "wb") as out:
             for t in tmp:
                 with open(t, "rb") as src:
