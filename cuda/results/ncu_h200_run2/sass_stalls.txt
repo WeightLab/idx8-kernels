@@ -1,0 +1,11 @@
+1016 SASS instructions, 93767 stall samples, 1658 warp instructions executed per warp
+first use of the bitstream word (SHF.L.U32 R10, R8, R31): 14.4% of samples; the next shift (SHF.L.U64.HI R14, R26, R23): 4.8%
+exit barrier (@P0 EXIT): 11.5%; BSSY before it: 2.4%
+stall reasons, share of all samples: long_sb 29.5%, short_sb 19.4%, barrier 13.8%, wait 9.7%, not_selected 7.8%, mio 5.9%, math 4.1%
+by how often an instruction runs per warp (instructions, share of executed instructions, share of samples):
+    1.0x:  622 SASS instructions,  37.5% of instructions,  44.7% of samples
+   23.7x:   25 SASS instructions,  35.7% of instructions,  22.3% of samples
+   22.0x:   13 SASS instructions,  17.3% of instructions,  18.4% of samples
+   45.6x:    1 SASS instructions,   2.7% of instructions,   1.1% of samples
+    2.0x:   22 SASS instructions,   2.7% of instructions,   6.1% of samples
+    2.5x:   10 SASS instructions,   1.5% of instructions,   5.0% of samples
