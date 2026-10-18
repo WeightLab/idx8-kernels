@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Nsight Compute on the fused idx8 kernel (variant 4, `fused_matvec4_idx8_v4`, bench_fused --kernel 5)
 # and on the cuBLAS BF16 matvec of the same shapes, on a pod whose host allows the counters
-# (Lium "GPU Profiling (ncu)" filter). Predictions: results/ncu_l40s/PREDICTIONS.md, committed first.
+# (Lium "GPU Profiling (ncu)" filter). Predictions: results/$RUN/PREDICTIONS.md, committed first.
 # Output: $W/results/$RUN/ on the pod (default RUN=ncu_l40s; fetched by pod/watch_pod.sh, which reads the same RUN, into results/$RUN/). Run from the cuda/ directory, as pod/run_fused.sh.
 #
 # Order is chosen to spend little before knowing whether the counters work:
 #   1. a tiny random model, ncu on one launch (P1). If it fails, the script stops here.
 #   2. DeepSeek-R1-Distill-Llama-8B (same revision as Result 10), compressed with --index idx8.
-#   3. ncu --set full on 8 launches of the fused kernel, and on the first 6 launches of any kernel
-#      that is not ours (the cuBLAS matvec), then one launch with --clock-control none.
-# Not run yet (written 2026-10-17, no GPU available when it was written).
+#   3. ncu --set full on 40 launches of the fused kernel and on the BF16 cuBLAS matvec alone
+#      (pod/cublas_bf16.py), then both again with --clock-control none (comparable durations).
+#   4. tokens per second, BF16 against idx8, on Qwen3-8B (e2e.py).
+# Run on an H200 on 2026-10-18 (results/ncu_h200), then changed: ncu install, checked parallel download,
+# the BF16 cuBLAS matvec profiled by itself, 40 fused launches, and the tokens-per-second test.
 set -uo pipefail
 W=${W:-/workspace}
 X=${X:-$W}
@@ -27,7 +29,14 @@ nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,temperature.gpu,power.draw
 MON=$!
 trap 'kill $MON 2>/dev/null' EXIT
 NCU=$(command -v ncu || ls /usr/local/cuda*/bin/ncu 2>/dev/null | head -1)
-[ -n "$NCU" ] || die "no ncu in the image"
+if [ -z "$NCU" ]; then   # the Lium image for the H200 (2026-10-18) had no ncu
+    REL=$(nvcc --version 2>/dev/null | sed -n 's/.*release \([0-9]*\)\.\([0-9]*\).*/\1-\2/p' | head -1)
+    log "no ncu in the image; installing cuda-nsight-compute-$REL"
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq "cuda-nsight-compute-$REL" 2>&1 | tail -1 | tee -a "$LOG"
+    NCU=$(command -v ncu || ls /usr/local/cuda*/bin/ncu 2>/dev/null | head -1)
+fi
+[ -n "$NCU" ] || die "no ncu in the image and the install failed"
 log "ncu: $($NCU --version | tail -1)"
 
 [ -x $X/venv/bin/python ] || python3 -m venv --system-site-packages $X/venv
@@ -48,17 +57,14 @@ log "df11pack: $($BIN --version)"
 
 # 1. P1 on a tiny model: needs a tokenizer source only for tiny_model.py, so use the small config of Llama-8B.
 SRC=$W/src_llama8b
-fetch() {   # repo revision dir
-    $PY -c "
-from huggingface_hub import snapshot_download
-snapshot_download('$1', revision='$2', local_dir='$3', allow_patterns=['*.json','model*.safetensors'], max_workers=16)" 2>&1 | tail -1
+fetch() {   # repo revision dir [include patterns...]: parallel exact-size ranges, every file checked (pod/hf_fetch.py)
+    local repo=$1 rev=$2 dir=$3; shift 3
+    $PY pod/hf_fetch.py "$repo" "$rev" "$dir" ${@:+--include "$@"} 2>&1 | tee -a "$R/fetch_$(basename "$dir").log" | tail -2
 }
 LL=deepseek-ai/DeepSeek-R1-Distill-Llama-8B
 REV=6a6f4aa4197940add57724a7707d069478df56b1
 log "P1: tiny model"
-[ -f $W/tiny/config.json ] || { mkdir -p $SRC && $PY -c "
-from huggingface_hub import snapshot_download
-snapshot_download('$LL', revision='$REV', local_dir='$SRC', allow_patterns=['*.json'])" 2>&1 | tail -1
+[ -f $W/tiny/config.json ] || { mkdir -p $SRC && fetch $LL $REV $SRC '*.json'
     $PY tiny_model.py $W/tiny --tokenizer-from $SRC 2>&1 | grep -v -i warn | tail -1; }
 [ -d $W/tiny_idx8 ] || $BIN compress $W/tiny --arch qwen3-8b -o $W/tiny_idx8 --index idx8 2>&1 | grep -v -i warn | tail -1 | tee -a "$LOG"
 bash pod/ncu_check.sh $R/ncu_p1_tiny.log timeout 300 $NCU --kernel-name regex:fused_matvec4 --launch-count 1 \
@@ -68,24 +74,42 @@ log "P1 OK"
 
 # 2. The model.
 log "download $LL@$REV"
-fetch $LL $REV $SRC
+fetch $LL $REV $SRC "*.json" "model*.safetensors"
 [ -f $SRC/config.json ] || die "download"
 [ -d $W/idx8_llama8b ] || $BIN compress $SRC --arch llama-3.3-70b -o $W/idx8_llama8b --index idx8 2>&1 | grep -v -i warn | tail -1 | tee -a "$LOG"
 
 # 3. Profiling. Same bench_fused command as the speed runs, so the shapes are Result 10's.
 COMMON="$PY bench_fused.py --idx8 $W/idx8_llama8b --source $SRC --units 8 --repeat 1"
-log "ncu: fused kernel 4, --set full, 8 launches"
-timeout 1500 $NCU --kernel-name regex:fused_matvec4 --launch-count 8 --set full -o $R/ncu_fused4 \
+log "ncu: fused kernel 4, --set full, 40 launches (lm_head repeated, then the layer matrices)"
+timeout 1800 $NCU --kernel-name regex:fused_matvec4 --launch-count 40 --set full -o $R/ncu_fused4 \
     $COMMON --kernel 5 > $R/ncu_fused4.log 2>&1; log "exit $?"
-log "ncu: cuBLAS and any non-idx8 kernel, 6 launches"
-timeout 1500 $NCU --kernel-name 'regex:^(?!fused_matvec|decode_idx8)' --launch-count 6 --set full -o $R/ncu_cublas \
-    $COMMON --kernel 5 > $R/ncu_cublas.log 2>&1; log "exit $?"
-log "ncu: one fused launch with --clock-control none (comparable durations)"
-timeout 600 $NCU --clock-control none --kernel-name regex:fused_matvec4 --launch-count 1 --set basic -o $R/ncu_fused4_clocknone \
+log "ncu: BF16 cuBLAS matvec alone (pod/cublas_bf16.py), --set full"
+timeout 900 $NCU --profile-from-start off --set full -o $R/ncu_cublas_bf16 \
+    $PY pod/cublas_bf16.py --json $R/cublas_bf16_under_ncu.json > $R/ncu_cublas_bf16.log 2>&1; log "exit $?"
+log "ncu: unlocked clocks (--clock-control none), fused 16 launches and the cuBLAS BF16 matvec"
+timeout 600 $NCU --clock-control none --kernel-name regex:fused_matvec4 --launch-count 16 --set basic -o $R/ncu_fused4_clocknone \
     $COMMON --kernel 5 > $R/ncu_fused4_clocknone.log 2>&1; log "exit $?"
-for f in ncu_fused4 ncu_cublas ncu_fused4_clocknone; do
-    [ -f $R/$f.ncu-rep ] && $NCU --import $R/$f.ncu-rep --csv --page details > $R/$f.csv 2>$R/$f.csv.err
-    [ -f $R/$f.ncu-rep ] || log "WARNING: $f.ncu-rep was not written; see $f.log"
+timeout 600 $NCU --clock-control none --profile-from-start off --set basic -o $R/ncu_cublas_bf16_clocknone \
+    $PY pod/cublas_bf16.py > $R/ncu_cublas_bf16_clocknone.log 2>&1; log "exit $?"
+$PY pod/cublas_bf16.py --json $R/cublas_bf16_timing.json > $R/cublas_bf16_timing.log 2>&1   # no profiler attached
+for f in ncu_fused4 ncu_cublas_bf16 ncu_fused4_clocknone ncu_cublas_bf16_clocknone; do
+    if [ -f $R/$f.ncu-rep ]; then
+        $NCU --import $R/$f.ncu-rep --csv --page details > $R/$f.csv 2>$R/$f.csv.err
+        $NCU --import $R/$f.ncu-rep --csv --page raw > $R/$f.raw.csv 2>$R/$f.raw.csv.err
+    else log "WARNING: $f.ncu-rep was not written; see $f.log"; fi
 done
+log "profiling done"
+
+# 4. Tokens per second, BF16 against idx8 (Qwen3-8B, as Result 7 and the A40/A100/L40S runs).
+Q=Qwen/Qwen3-8B; QREV=b968826d9c46dd6066d109eabc6255188de91218
+log "inference: download $Q@$QREV"
+fetch $Q $QREV $W/src8 "*.json" "model*.safetensors"
+[ -f $W/src8/config.json ] || die "download $Q"
+[ -d $W/idx8_8b ] || $BIN compress $W/src8 --arch qwen3-8b -o $W/idx8_8b --index idx8 2>&1 | grep -v -i warn | tail -1 | tee -a "$LOG"
+GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '_')
+log "inference: BF16 (eager control and CUDA graph) against idx8 (default runtime, fused variant 4, with and without graph)"
+timeout 3000 $PY e2e.py --source $W/src8 --idx8 $W/idx8_8b --prompt 512 --new 128 --repeat 3 \
+    --configs idx8 bf16+graph idx8+v4+fused idx8+v4+fused+graph --out $R/e2e_Qwen3-8B_${GPU}.json 2>&1 \
+    | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" | tee $R/e2e.log | tail -12; log "exit ${PIPESTATUS[0]}"
 ls -la $R | tee -a "$LOG"
 log "ALL DONE"; touch $W/DONE
