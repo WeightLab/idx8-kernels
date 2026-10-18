@@ -9,7 +9,7 @@ the second part), `pod/ncu_check.sh`, `pod/hf_fetch.py`, `pod/watch_pod.sh`. Com
   49140 MiB, power limit 300 W (default and maximum), driver 595.84, CUDA 13.2, 125 GB RAM, 32 CPUs, 1.2 TB disk.
   Not an Ampere A6000; the predictions written for the A6000 (`../ncu_a6000/`) were not used, and nothing ran under them.
 - Price per hour and destroy time: not read by the assistant (the author said 0.42 USD/h for the A6000 listing;
-  this pod's listing was not seen). To be filled by the author: ______
+  this pod's listing was not seen). Destroyed: reported by the author at about 21:25 UTC on 2026-10-18 (exact time and invoice not read).
 - The pod was created with the first SSH key; the access took a recreated pod (the key of the first pod had been
   deleted locally by the assistant after the H200 session, an avoidable delay).
 - Software: torch 2.12.0+cu130, cupy 14.2.0, transformers 5.17.0, python 3.12.3, ncu 2025.3.1.0 installed by the script.
