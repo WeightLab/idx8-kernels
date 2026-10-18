@@ -28,8 +28,8 @@ d6a5f896f33c5943650f0ff742a7d6d83a9b4b6c. Analysis script: `summarise.py` (outpu
   hash then matched.
 - 20:04:53 run restarted; 20:05:25 to 20:06:53 the three ncu passes (each exit 0, `.csv.err` empty);
   20:06:55 ALL DONE. Results fetched to this folder by hand and by `watch_pod.sh` (exit 0).
-- Pod destroyed at (UTC): ______ (to be filled by the author). Cost: at 4.22 USD/h from 18:34 to the
-  destroy time; 93 minutes to 20:07 is about 6.5 USD.
+- Pod destroyed: reported by the author at about 20:16 UTC on 2026-10-18 (exact time not read from the provider). Cost: at 4.22 USD/h from 18:34 to the
+  destroy time; 93 minutes to 20:07 is about 6.5 USD (provider invoice not read).
 
 ## What was profiled (deviation from the predictions' wording)
 - The fused kernel `fused_matvec4_idx8_v4` was captured on 8 launches: 7 on the same matrix
