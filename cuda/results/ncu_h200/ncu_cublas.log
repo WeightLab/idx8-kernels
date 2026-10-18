@@ -1,0 +1,46 @@
+==PROF== Connected to process 8546 (/usr/bin/python3.12)
+==WARNING== Unable to access the following 6 metrics: ctc__rx_bytes_data_user.sum, ctc__rx_bytes_data_user.sum.pct_of_peak_sustained_elapsed, ctc__rx_bytes_data_user.sum.per_second, ctc__tx_bytes_data_user.sum, ctc__tx_bytes_data_user.sum.pct_of_peak_sustained_elapsed, ctc__tx_bytes_data_user.sum.per_second.
+
+
+==PROF== Profiling "distribution_elementwise_grid_stride_kernel": 0%....50%....100% - 38 passes
+==PROF== Profiling "unrolled_elementwise_kernel": 0%....50%....100% - 38 passes
+==PROF== Profiling "unrolled_elementwise_kernel": 0%....50%....100% - 38 passes
+==PROF== Profiling "unrolled_elementwise_kernel": 0%....50%....100% - 38 passes
+==PROF== Profiling "gemv2T_kernel_val": 0%....50%....100% - 38 passes
+==PROF== Profiling "unrolled_elementwise_kernel": 0%....50%....100% - 38 passes
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 0.870 ms  cuBLAS 0.3949759900569916 ms  v4 decode 1.008 ms  err 2.69e-03 (cuBLAS 0.0026897304919117223) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998830464071856, 'frac_equal_to_cublas': 0.9977077095808383, 'frac_cublas_equal_to_rounded_ref': 0.9976921157684631}
+model.layers.0           fused 0.976 ms  cuBLAS 1.4966720342636108 ms  v4 decode 0.478 ms  err 1.55e-03 (cuBLAS 0.0015503374515473895) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999534970238095, 'frac_equal_to_cublas': 0.9980701264880952, 'frac_cublas_equal_to_rounded_ref': 0.998046875}
+model.layers.1           fused 0.862 ms  cuBLAS 1.4721599817276 ms  v4 decode 0.476 ms  err 2.08e-03 (cuBLAS 0.0020834770028333367) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998837425595238, 'frac_equal_to_cublas': 0.9979538690476191, 'frac_cublas_equal_to_rounded_ref': 0.9980003720238095}
+model.layers.2           fused 0.881 ms  cuBLAS 1.4869120121002197 ms  v4 decode 0.479 ms  err 3.17e-03 (cuBLAS 0.003165134587932969) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302455357143, 'frac_equal_to_cublas': 0.9978608630952381, 'frac_cublas_equal_to_rounded_ref': 0.9978841145833334}
+model.layers.3           fused 0.862 ms  cuBLAS 1.4839999675750732 ms  v4 decode 0.473 ms  err 2.08e-03 (cuBLAS 0.002077612148686184) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9997907366071429, 'frac_equal_to_cublas': 0.9979306175595238, 'frac_cublas_equal_to_rounded_ref': 0.9979771205357143}
+model.layers.4           fused 0.852 ms  cuBLAS 1.4849920272827148 ms  v4 decode 0.473 ms  err 2.33e-03 (cuBLAS 0.0023314291048589985) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302455357143, 'frac_equal_to_cublas': 0.9978841145833334, 'frac_cublas_equal_to_rounded_ref': 0.9979073660714286}
+model.layers.5           fused 0.772 ms  cuBLAS 1.3479679822921753 ms  v4 decode 0.473 ms  err 3.12e-03 (cuBLAS 0.003123086897388156) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999767485119048, 'frac_equal_to_cublas': 0.998046875, 'frac_cublas_equal_to_rounded_ref': 0.9980236235119048}
+model.layers.6           fused 0.794 ms  cuBLAS 1.3318079710006714 ms  v4 decode 0.466 ms  err 1.97e-03 (cuBLAS 0.0019696804112294187) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998139880952381, 'frac_equal_to_cublas': 0.9981166294642857, 'frac_cublas_equal_to_rounded_ref': 0.9981631324404762}
+{
+ "gpu": "NVIDIA H200",
+ "date": "2026-10-18",
+ "torch": "2.12.0+cu130",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "reference": "torch float64 on the GPU",
+ "is_hip": false,
+ "decode_threads": 768,
+ "kernel": 5,
+ "threads": "per matrix",
+ "units": 8,
+ "weights": 2052063232,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 6.869952023029327,
+ "cublas_matvec_ms": 10.499487966299057,
+ "v4_decode_ms": 4.326495945453644,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9997907366071429,
+ "min_frac_equal_to_cublas": 0.9977077095808383,
+ "min_frac_cublas_equal_to_rounded_ref": 0.9976921157684631,
+ "fused_over_cublas": 0.6543130527012645,
+ "decode_plus_matvec_over_fused": 2.1580913319413746
+}
+==PROF== Disconnected from process 8546
+==PROF== Report: /workspace/results/ncu_h200/ncu_cublas.ncu-rep

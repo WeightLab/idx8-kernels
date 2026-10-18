@@ -1,0 +1,56 @@
+[18:35:24] start 2026-10-18T18:35:24Z, commit d6a5f896f33c5943650f0ff742a7d6d83a9b4b6c
+[18:35:24] gpu: NVIDIA H200, 143771 MiB, 580.178.04, disk 353G free
+[18:35:25] ncu: Version 2025.3.1.0 (build 36398880) (public-release)
+[18:35:27] CUDA major (driver): 13, using cupy-cuda13x
+torch 2.12.0+cu130 cupy 14.2.0
+[18:35:45] df11pack: df11pack 0.1.0
+[18:35:45] P1: tiny model
+  wrote 5 -> /workspace/tiny_idx8
+[18:36:09] P1 OK
+[18:36:09] download deepseek-ai/DeepSeek-R1-Distill-Llama-8B@6a6f4aa4197940add57724a7707d069478df56b1
+[19:46:30] start 2026-10-18T19:46:30Z, commit d6a5f896f33c5943650f0ff742a7d6d83a9b4b6c
+[19:46:30] gpu: NVIDIA H200, 143771 MiB, 580.178.04, disk 338G free
+[19:46:30] ncu: Version 2025.3.1.0 (build 36398880) (public-release)
+[19:46:31] CUDA major (driver): 13, using cupy-cuda13x
+torch 2.12.0+cu130 cupy 14.2.0
+[19:46:35] df11pack: df11pack 0.1.0
+[19:46:35] P1: tiny model
+[19:46:42] P1 OK
+[19:46:42] download deepseek-ai/DeepSeek-R1-Distill-Llama-8B@6a6f4aa4197940add57724a7707d069478df56b1
+[20:04:53] start 2026-10-18T20:04:53Z, commit d6a5f896f33c5943650f0ff742a7d6d83a9b4b6c
+[20:04:54] gpu: NVIDIA H200, 143771 MiB, 580.178.04, disk 335G free
+[20:04:54] ncu: Version 2025.3.1.0 (build 36398880) (public-release)
+[20:04:54] CUDA major (driver): 13, using cupy-cuda13x
+torch 2.12.0+cu130 cupy 14.2.0
+[20:04:58] df11pack: df11pack 0.1.0
+[20:04:58] P1: tiny model
+[20:05:05] P1 OK
+[20:05:05] download deepseek-ai/DeepSeek-R1-Distill-Llama-8B@6a6f4aa4197940add57724a7707d069478df56b1
+  wrote 35 -> /workspace/idx8_llama8b
+[20:05:25] ncu: fused kernel 4, --set full, 8 launches
+[20:06:05] exit 0
+[20:06:05] ncu: cuBLAS and any non-idx8 kernel, 6 launches
+[20:06:38] exit 0
+[20:06:38] ncu: one fused launch with --clock-control none (comparable durations)
+[20:06:53] exit 0
+total 32684
+drwxr-xr-x 2 root root     4096 Oct 18 20:06 .
+drwxr-xr-x 3 root root     4096 Oct 18 18:35 ..
+-rw-r--r-- 1 root root     3938 Oct 18 20:06 gpu_monitor.csv
+-rw-r--r-- 1 root root   414833 Oct 18 20:06 ncu_cublas.csv
+-rw-r--r-- 1 root root        0 Oct 18 20:06 ncu_cublas.csv.err
+-rw-r--r-- 1 root root     4226 Oct 18 20:06 ncu_cublas.log
+-rw-r--r-- 1 root root 16360889 Oct 18 20:06 ncu_cublas.ncu-rep
+-rw-r--r-- 1 root root   183573 Oct 18 20:06 ncu_fused4.csv
+-rw-r--r-- 1 root root        0 Oct 18 20:06 ncu_fused4.csv.err
+-rw-r--r-- 1 root root     4337 Oct 18 20:06 ncu_fused4.log
+-rw-r--r-- 1 root root 16073998 Oct 18 20:05 ncu_fused4.ncu-rep
+-rw-r--r-- 1 root root     9648 Oct 18 20:06 ncu_fused4_clocknone.csv
+-rw-r--r-- 1 root root        0 Oct 18 20:06 ncu_fused4_clocknone.csv.err
+-rw-r--r-- 1 root root     3633 Oct 18 20:06 ncu_fused4_clocknone.log
+-rw-r--r-- 1 root root   344069 Oct 18 20:06 ncu_fused4_clocknone.ncu-rep
+-rw-r--r-- 1 root root     6372 Oct 18 20:05 ncu_p1_tiny.log
+-rw-r--r-- 1 root root    14127 Oct 18 20:04 nvidia_smi_q.txt
+-rw-r--r-- 1 root root     3310 Oct 18 20:04 pip_freeze.txt
+-rw-r--r-- 1 root root     1795 Oct 18 20:06 run.log
+[20:06:55] ALL DONE

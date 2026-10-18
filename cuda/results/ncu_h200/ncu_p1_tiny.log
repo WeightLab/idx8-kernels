@@ -1,0 +1,115 @@
+==PROF== Connected to process 7861 (/usr/bin/python3.12)
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 0.575 ms  cuBLAS 0.3099839985370636 ms  v4 decode 0.630 ms  err 2.01e-03 (cuBLAS 0.0020111591053756693) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999927601095198, 'frac_equal_to_cublas': 0.9988416175231677, 'frac_cublas_equal_to_rounded_ref': 0.9988745261162595}
+{
+ "gpu": "NVIDIA H200",
+ "date": "2026-10-18",
+ "torch": "2.12.0+cu130",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "reference": "torch float64 on the GPU",
+ "is_hip": false,
+ "decode_threads": 768,
+ "kernel": 5,
+ "threads": "per matrix",
+ "units": 1,
+ "weights": 311164928,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 0.5748479962348938,
+ "cublas_matvec_ms": 0.3099839985370636,
+ "v4_decode_ms": 0.6304960250854492,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.999927601095198,
+ "min_frac_equal_to_cublas": 0.9988416175231677,
+ "min_frac_cublas_equal_to_rounded_ref": 0.9988745261162595,
+ "fused_over_cublas": 1.854444096946383,
+ "decode_plus_matvec_over_fused": 1.6360499293420427
+}
+==PROF== Disconnected from process 7861
+[7861] python3.12@127.0.0.1
+  fused_matvec4_idx8_v4 (9496, 1, 1)x(512, 1, 1), Context 1, Stream 7, Device 0, CC 9.0
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         3.20
+    SM Frequency                    Ghz         1.50
+    Elapsed Cycles                cycle       868593
+    Memory Throughput                 %        91.04
+    DRAM Throughput                   %        15.09
+    Duration                         us       579.14
+    L1/TEX Cache Throughput           %        92.74
+    L2 Cache Throughput               %        20.25
+    SM Active Cycles              cycle    852226.20
+    Compute (SM) Throughput           %        54.52
+    ----------------------- ----------- ------------
+
+    INF   This workload is utilizing greater than 80.0% of the available compute or memory performance of the device.   
+          To further improve performance, work will likely need to be shifted from the most utilized to another unit.   
+          Start by analyzing L1 in the Memory Workload Analysis section.                                                
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                   512
+    Cluster Scheduling Policy                           PolicySpread
+    Cluster Size                                                   0
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                   9496
+    Registers Per Thread             register/thread              38
+    Shared Memory Configuration Size           Kbyte          167.94
+    Driver Shared Memory Per Block       Kbyte/block            1.02
+    Dynamic Shared Memory Per Block      Kbyte/block           52.54
+    Static Shared Memory Per Block        byte/block               0
+    # SMs                                         SM             132
+    Stack Size                                                  1024
+    Threads                                   thread         4861952
+    # TPCs                                                        66
+    Enabled TPC IDs                                              all
+    Uses Green Context                                             0
+    Waves Per SM                                               23.98
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Max Active Clusters                 cluster            0
+    Max Cluster Size                      block            8
+    Overall GPU Occupancy                     %            0
+    Cluster Occupancy                         %            0
+    Block Limit Barriers                  block           32
+    Block Limit SM                        block           32
+    Block Limit Registers                 block            3
+    Block Limit Shared Mem                block            3
+    Block Limit Warps                     block            4
+    Theoretical Active Warps per SM        warp           48
+    Theoretical Occupancy                     %           75
+    Achieved Occupancy                        %        73.23
+    Achieved Active Warps Per SM           warp        46.86
+    ------------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 25%                                                                                       
+          The 12.00 theoretical warps per scheduler this kernel can issue according to its occupancy are below the      
+          hardware maximum of 16. This kernel's theoretical occupancy (75.0%) is limited by the number of required      
+          registers, and the required amount of shared memory.                                                          
+
+    Section: GPU and Memory Workload Distribution
+    -------------------------- ----------- ------------
+    Metric Name                Metric Unit Metric Value
+    -------------------------- ----------- ------------
+    Average DRAM Active Cycles       cycle       273716
+    Total DRAM Elapsed Cycles        cycle     88935168
+    Average L1 Active Cycles         cycle    852226.20
+    Total L1 Elapsed Cycles          cycle    114600226
+    Average L2 Active Cycles         cycle    900610.44
+    Total L2 Elapsed Cycles          cycle     91050186
+    Average SM Active Cycles         cycle    852226.20
+    Total SM Elapsed Cycles          cycle    114600226
+    Average SMSP Active Cycles       cycle    851976.81
+    Total SMSP Elapsed Cycles        cycle    458400904
+    -------------------------- ----------- ------------
+
