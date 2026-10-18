@@ -53,13 +53,17 @@ def main():
     ap.add_argument("--arch", default="gfx942")
     ap.add_argument("--sm", default="80")
     ap.add_argument("--ptx-out")
+    ap.add_argument("--define", action="append", default=[], help="-D macro for the compile, e.g. H5_MINB=4 (repeatable)")
+    ap.add_argument("--ptxas-info", action="store_true",
+                    help="NVIDIA: compile to a real sm_XX target with ptxas -v, so the log lists registers and shared memory per kernel")
     a = ap.parse_args()
     src = read_source(a.file, a.var)
     failed = False
     if a.nvrtc:
-        ok, log, ptx = compile_rtc(ctypes.CDLL(a.nvrtc), "nvrtc", src,
-                                   [f"--gpu-architecture=compute_{a.sm}", "-std=c++14"], True)
-        print(f"nvrtc compute_{a.sm}: {'OK' if ok else 'FAIL'}")
+        opts = ([f"--gpu-architecture=sm_{a.sm}", "--ptxas-options=--verbose"] if a.ptxas_info
+                else [f"--gpu-architecture=compute_{a.sm}"]) + ["-std=c++14"] + [f"-D{d}" for d in a.define]
+        ok, log, ptx = compile_rtc(ctypes.CDLL(a.nvrtc), "nvrtc", src, opts, not a.ptxas_info)
+        print(f"nvrtc {'sm' if a.ptxas_info else 'compute'}_{a.sm} {' '.join(a.define)}: {'OK' if ok else 'FAIL'}")
         if not ok or log.strip():
             print(log)
         if ok and a.ptx_out:

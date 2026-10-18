@@ -71,7 +71,7 @@ class CompressedModel:
                  embed_rows=True, kernel=3, syms=3, graph=False, fused=False):
         self.fmt, self.pipeline, self.experts_mode, self.graph = fmt, pipeline, experts, graph
         self.fused = fused
-        assert fused in (0, 2, 3, 4), "fused is 0 (off) or the kernel variant, 2, 3 or 4"
+        assert fused in (0, 2, 3, 4, 5), "fused is 0 (off) or the kernel variant, 2, 3, 4 or 5"
         assert not fused or (fmt == "idx8" and kernel == 4 and syms == 3 and not pipeline and cache_gb == 0), \
             "fused needs idx8, kernel v4 with 3 symbols, no pipelining and no cache"
         cfg = AutoConfig.from_pretrained(source)

@@ -46,9 +46,14 @@ def main():
     ap.add_argument("--source", required=True)
     ap.add_argument("--units", type=int, default=0)
     ap.add_argument("--threads", type=int, default=256, help="kernel 1 only")
-    ap.add_argument("--kernel", type=int, default=1, choices=(1, 2, 3, 4, 5),
+    ap.add_argument("--kernel", type=int, default=1, choices=(1, 2, 3, 4, 5, 6),
                     help="2, 3: FusedMatvec2 variants; 4: FusedMatvecAny (any in_features a multiple of 64); "
-                         "5: FusedMatvec2 variant 4 (sign/mantissa loaded before the decode)")
+                         "5: FusedMatvec2 variant 4 (sign/mantissa loaded before the decode); "
+                         "6: FusedMatvec2 variant 5 (persistent, prefetch), also checked bit for bit against variant 4")
+    ap.add_argument("--h5-prefetch", type=int, default=1, choices=(0, 1), help="kernel 6: H5_PREFETCH")
+    ap.add_argument("--h5-minb", type=int, default=3, choices=(2, 3, 4), help="kernel 6: H5_MINB (resident blocks per SM)")
+    ap.add_argument("--h5-grid", choices=("persistent", "tiles"), default="persistent",
+                    help="kernel 6: a grid of SMs x minb blocks looping over tiles, or one block per tile")
     ap.add_argument("--decode-threads", type=int, default=768,
                     help="threads of the v4 decode timed beside the fused kernel (768 needs ~69 KB of "
                          "shared memory: over AMD Instinct's 64 KiB, use 512 there)")
@@ -71,6 +76,7 @@ def main():
     xs = {}
     rows = []
     mutant_caught = None
+    ident_mutant_caught = None
     saved_y = []
     for u in units:
         t = load_unit(i8, u, IDX8_FIELDS)
@@ -113,7 +119,9 @@ def main():
             for w in ws:
                 mats.append(FusedMatvecAny(g, first, w.shape[0], w.shape[1]) if a.kernel == 4
                             else FusedMatvec2(g, first, w.shape[0], w.shape[1],
-                                              variant=4 if a.kernel == 5 else a.kernel))
+                                              variant=4 if a.kernel == 5 else 5 if a.kernel == 6 else a.kernel,
+                                              **({"persistent": a.h5_grid == "persistent", "prefetch": a.h5_prefetch,
+                                                  "minb": a.h5_minb} if a.kernel == 6 else {})))
                 first += w.shape[0] * w.shape[1] // 64
             yb = torch.empty(ref.size, dtype=torch.bfloat16, device="cuda") if use_torch else cp.empty(ref.size, cp.uint16)
             offs = [0]
@@ -135,7 +143,23 @@ def main():
             again = bits(yb).copy()
             run()
             yh = bits(yb)
-            extra = {"same_on_rerun": bool(np.array_equal(again, yh)),
+            if a.kernel == 6:                         # variant 5 must give variant 4's bits, whatever the knobs
+                first, mats4 = 0, []
+                for w in ws:
+                    mats4.append(FusedMatvec2(g, first, w.shape[0], w.shape[1], variant=4))
+                    first += w.shape[0] * w.shape[1] // 64
+                y4 = torch.empty_like(yb) if use_torch else cp.empty_like(yb)
+                for m, w, o in zip(mats4, ws, offs):
+                    m(ptr(xs[w.shape[1]]), ptr(y4[o:]))
+                identical_v4 = bool(np.array_equal(bits(y4), yh))
+                print(f"{u}: variant 5 identical to variant 4: {identical_v4}", flush=True)
+                if ident_mutant_caught is None:       # a deliberately wrong decode (signs flipped) must not compare equal
+                    run(flip=True)
+                    ident_mutant_caught = not np.array_equal(bits(y4), bits(yb))
+                    run()
+                    print(f"identity check on a wrong decode: caught={ident_mutant_caught}", flush=True)
+            extra = {**({"identical_to_variant4": identical_v4} if a.kernel == 6 else {}),
+                     "same_on_rerun": bool(np.array_equal(again, yh)),
                      "frac_equal_to_rounded_ref": float(np.mean(yh == rounded)),
                      "frac_equal_to_cublas": None if cub is None else float(np.mean(yh == cub)),
                      "frac_cublas_equal_to_rounded_ref": None if cub is None else float(np.mean(cub == rounded))}
@@ -171,9 +195,13 @@ def main():
                "is_hip": torch.version.hip is not None if use_torch else bool(cp.cuda.runtime.is_hip),
                "decode_threads": a.decode_threads,
                "kernel": a.kernel, "threads": a.threads if a.kernel == 1 else "per matrix", "units": len(rows), "weights": tot("weights"),
-               "all_ok": all(r["ok"] for r in rows), "mutant_caught": mutant_caught,
+               "all_ok": all(r["ok"] and r.get("identical_to_variant4", True) for r in rows), "mutant_caught": mutant_caught,
                "fused_ms": tot("fused_ms"), "cublas_matvec_ms": tot("cublas_matvec_ms") if use_torch else None,
                "v4_decode_ms": tot("v4_decode_ms")}
+    if a.kernel == 6:
+        summary["all_identical_to_variant4"] = all(r["identical_to_variant4"] for r in rows)
+        summary["identity_mutant_caught"] = ident_mutant_caught     # the comparison with variant 4 does fail on a wrong decode
+        summary["h5"] = {"prefetch": a.h5_prefetch, "minb": a.h5_minb, "grid": a.h5_grid}
     if a.kernel >= 2:
         summary["all_same_on_rerun"] = all(r["same_on_rerun"] for r in rows)
         for k in ("frac_equal_to_rounded_ref", "frac_equal_to_cublas", "frac_cublas_equal_to_rounded_ref"):

@@ -790,6 +790,168 @@ extern "C" __global__ void fused_matvec4_idx8_v4(
         out[r] = (unsigned short)((f + 0x7FFFu + ((f >> 16) & 1u)) >> 16);
     }
 }
+#if !(defined(__HIP__) || defined(__HIPCC_RTC__))   // not built for AMD (untested there); the other kernels are unaffected
+// Variant 5 (2026-10-18; written for Hopper, valid on any GPU with 512-thread blocks): fused_matvec4_idx8_v4's
+// decode and multiply, copied unchanged (same sums, same order, same bits), in a persistent loop over tiles.
+// What changes, from the Nsight Compute samples of variant 4 on an H200 (results/ncu_h200_run2):
+//  - the tables (shared-memory copy of the LUTs) are loaded once per CUDA block, not once per tile;
+//  - the next tile's `lengths` code and superblock base are loaded at the start of the current tile, and its
+//    bitstream lines are prefetched into L1 before the multiply, so the dependent global loads that start a
+//    tile in variant 4 (lengths -> prefix -> words, the largest stall in the samples) are no longer exposed;
+//  - launch bounds (H5_MINB) allow 4 resident blocks per SM when the registers fit.
+// Compile-time knobs (-D): H5_PREFETCH (0 or 1), H5_MINB (resident blocks per SM the compiler must allow).
+// n_tiles = ceil(out_features / rows); the host chooses the grid: n_tiles (one tile per CUDA block, as variant 4)
+// or fewer blocks (persistent). The shared-memory array s_part is double-buffered by tile parity so one barrier
+// per tile is enough.
+#ifndef H5_PREFETCH
+#define H5_PREFETCH 1
+#endif
+#ifndef H5_MINB
+#define H5_MINB 3
+#endif
+extern "C" __global__ void __launch_bounds__(512, H5_MINB) fused_matvec5_idx8_v4(
+    const u8*  __restrict__ luts, int n_luts,
+    const u32* __restrict__ words,
+    const u8*  __restrict__ sign_mantissa,
+    const u8*  __restrict__ lengths,
+    const u32* __restrict__ superblocks,
+    const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc,
+    int minlen, const u32* __restrict__ mlut,
+    i64 b_first, i64 b_count, const unsigned short* __restrict__ xin, int in_features,
+    unsigned short* __restrict__ out, int flip_sign, int n_tiles)
+{
+    constexpr int MS = 3, stride = 68;
+    extern __shared__ u8 smem[];
+    const int lut_bytes = n_luts * 256;
+    u8* s_lut = smem;
+    u32* s_mlut = (u32*)(smem + ((lut_bytes + 15) & ~15));
+    u8* s_exp = (u8*)s_mlut + 4096 * 4;
+    const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
+    float* s_part_base = (float*)(s_exp + T * stride);     // T * stride is a multiple of 4; two buffers of T/32 floats
+    for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
+    for (int k = tid; k < 4096; k += T) s_mlut[k] = mlut[k];
+    const u8* s_lens = s_lut + lut_bytes - 256;
+    const int spr = in_features >> 11;                     // superblocks per row
+    const int rows = (T >> 5) / spr;
+
+    int tile = blockIdx.x;
+    // front end of this CUDA block's first tile (overlaps the table load, as in variant 4)
+    i64 lb = (i64)tile * T + tid;                          // block index within the matrix
+    bool valid = tile < n_tiles && lb < b_count;
+    u32 code = 0, sbv = 0;
+    if (valid) { code = lengths[b_first + lb]; sbv = superblocks[(b_first + lb) >> 5]; }
+    __syncthreads();                        // tables loaded
+    for (int it = 0; tile < n_tiles; tile += gridDim.x, ++it) {
+        const i64 b = b_first + lb;
+        // the next tile's front end: loads only, consumed at the end of this tile
+        const int tile2 = tile + gridDim.x;
+        const i64 lb2 = (i64)tile2 * T + tid;
+        const bool valid2 = tile2 < n_tiles && lb2 < b_count;
+        u32 code2 = 0, sbv2 = 0;
+        if (valid2) { code2 = lengths[b_first + lb2]; sbv2 = superblocks[(b_first + lb2) >> 5]; }
+        float* s_part = s_part_base + (it & 1) * (T >> 5);
+        int len = 0;
+        if (valid) {
+            if (code == 255u) {
+                int lo = 0, hi = n_esc - 1;
+                while (lo < hi) {
+                    int mid = (lo + hi) >> 1;
+                    if (esc_blocks[mid] < (u32)b) lo = mid + 1; else hi = mid;
+                }
+                len = (int)esc_lens[lo];
+            } else {
+                len = (int)code + minlen;
+            }
+        }
+        int sum = len;
+        #pragma unroll
+        for (int off = 1; off < 32; off <<= 1) {
+            int v = SHFL_UP32(sum, off);
+            if (lane >= off) sum += v;
+        }
+        float acc = 0.f;
+        uint2 svp[8];                                      // sign/mantissa bytes, loaded before the decode
+        if (valid) {
+            const u8* smp = sign_mantissa + b * 64;
+            #pragma unroll
+            for (int q = 0; q < 8; ++q) svp[q] = *(const uint2*)(smp + 8 * q);
+        }
+        if (valid) {
+        i64 p = (i64)sbv + (i64)(sum - len);
+        i64 wi = p >> 5;
+        const int sh = (int)(p & 31);
+        unsigned long long buf = (((unsigned long long)words[wi] << 32) | words[wi + 1]) << sh;
+        int nb = 64 - sh;
+        wi += 2;
+        u8* row = s_exp + tid * stride;
+        for (int i = 0; i < 64; ) {
+            if (nb < 32) { buf |= (unsigned long long)words[wi++] << (32 - nb); nb += 32; }
+            const u32 m = s_mlut[(u32)(buf >> 52)];
+            const int k = (int)(m >> (8 * MS + 4));
+            if (k) {
+                #pragma unroll
+                for (int j = 0; j < MS; ++j) row[i + j] = (u8)(m >> (8 * j));
+                const int l = (int)(m >> (8 * MS)) & 15;
+                buf <<= l; nb -= l; i += k;
+                continue;
+            }
+            const u32 w = (u32)(buf >> 32);
+            int table = 0, shift = 24;
+            u8 v = s_lut[(w >> 24) & 0xFF];
+            while (v >= 240 && shift > 0) {
+                table = 256 - v;
+                shift -= 8;
+                v = s_lut[table * 256 + ((w >> shift) & 0xFF)];
+            }
+            row[i] = v;
+            const int l = s_lens[v];
+            buf <<= l; nb -= l; ++i;
+        }
+#if H5_PREFETCH && !(defined(__HIP__) || defined(__HIPCC_RTC__))
+        if (valid2 && lane < 6)                 // the next tile's bitstream for this warp's superblock: ~5.4 lines of 128 bytes
+            asm volatile("prefetch.L1 [%0];" :: "l"(words + (i64)(sbv2 >> 5) + 32 * lane));
+#endif
+        const i64 c0 = (lb * 64) % in_features;
+        const unsigned short* x = xin + c0;
+        const u32 flip = flip_sign ? 0x80808080u : 0u;
+        float acc2 = 0.f;
+        #pragma unroll
+        for (int k = 0; k < 64; k += 8) {
+            const uint4 xv = *(const uint4*)(x + k);
+            const uint2 sv = svp[k >> 3];
+            const uint2 ev = make_uint2(*(const u32*)(row + k), *(const u32*)(row + k + 4));
+            #pragma unroll
+            for (int h = 0; h < 2; ++h) {
+                const u32 sm4 = h ? sv.y : sv.x, e4 = h ? ev.y : ev.x;
+                const u32 hi = ((sm4 & 0x80808080u) ^ flip) | ((e4 >> 1) & 0x7F7F7F7Fu);
+                const u32 lo = ((e4 << 7) & 0x80808080u) | (sm4 & 0x7F7F7F7Fu);
+                const u32 w01 = __byte_perm(lo, hi, 0x5140), w23 = __byte_perm(lo, hi, 0x7362);
+                const u32 x01 = h ? xv.z : xv.x, x23 = h ? xv.w : xv.y;
+                acc  = fmaf(__uint_as_float(w01 << 16), __uint_as_float(x01 << 16), acc);
+                acc2 = fmaf(__uint_as_float(w01 & 0xFFFF0000u), __uint_as_float(x01 & 0xFFFF0000u), acc2);
+                acc  = fmaf(__uint_as_float(w23 << 16), __uint_as_float(x23 << 16), acc);
+                acc2 = fmaf(__uint_as_float(w23 & 0xFFFF0000u), __uint_as_float(x23 & 0xFFFF0000u), acc2);
+            }
+        }
+        acc += acc2;
+        }
+        #pragma unroll
+        for (int off = 16; off > 0; off >>= 1) acc += SHFL_DOWN32(acc, off);
+        if (lane == 0) s_part[warp] = acc;
+        __syncthreads();
+        const i64 r = (i64)tile * rows + tid;
+        if (tid < rows && r * in_features < b_count * 64) {
+            float y = 0.f;
+            for (int j = 0; j < spr; ++j) y += s_part[tid * spr + j];
+            // float -> BF16, round to nearest even (no NaN in these sums)
+            const u32 f = __float_as_uint(y);
+            out[r] = (unsigned short)((f + 0x7FFFu + ((f >> 16) & 1u)) >> 16);
+        }
+        valid = valid2; lb = lb2; code = code2; sbv = sbv2;
+    }
+}
+#endif
 // Probe (timing only, not used by the runtime): fused_matvec2_idx8_v4 with phases that can
 // be switched off, and clock64() stamps taken by thread 0 of each CUDA block at the phase
 // boundaries (stamps[6 * block + k]: 0 start, 1 tables loaded, 2 index and prefix done,
@@ -1279,6 +1441,19 @@ def idx8_kernel(name="decode_idx8"):
     return _kernels[name]
 
 
+def idx8_kernel5(prefetch=1, minb=3):
+    """fused_matvec5_idx8_v4 compiled with its knobs (-DH5_PREFETCH, -DH5_MINB); one module per combination."""
+    key = ("fused_matvec5_idx8_v4", int(prefetch), int(minb))
+    if key not in _kernels:
+        k = cp.RawKernel(IDX8_SRC, key[0], backend="nvrtc", options=(f"-DH5_PREFETCH={int(prefetch)}", f"-DH5_MINB={int(minb)}"))
+        try:
+            k.preferred_shared_memory_carveout = 100    # up to 4 resident blocks of ~55 KB need the largest shared-memory split
+        except Exception:                               # an older CuPy without the attribute: the driver's default split
+            pass
+        _kernels[key] = k
+    return _kernels[key]
+
+
 def _target(unit, out):
     """Where to decode: the caller's buffer (any CUDA array of >= n uint16, e.g. a
     torch tensor via DLPack), or the unit's own, allocated on first use only."""
@@ -1467,11 +1642,12 @@ class FusedMatvec:
 class FusedMatvec2:
     """y = W x for one matrix of an idx8 unit (v4, 3 symbols), decoded inside the
     matvec (fused_matvec2_idx8_v4); BF16 out, the same on every run.
-    first_block: the matrix's first idx8 block in the unit."""
+    first_block: the matrix's first idx8 block in the unit.
+    variant 5 (2026-10-18): the variant 4 arithmetic in a persistent loop with prefetch (see the kernel's comment);
+    persistent=False gives one tile per CUDA block; prefetch and minb are its compile-time knobs."""
 
-    def __init__(self, unit, first_block, out_features, in_features, variant=2):
-        assert unit.version == 4 and unit.syms == 3 and variant in (2, 3, 4)
-        self.name = f"fused_matvec{variant}_idx8_v4"
+    def __init__(self, unit, first_block, out_features, in_features, variant=2, persistent=True, prefetch=1, minb=3):
+        assert unit.version == 4 and unit.syms == 3 and variant in (2, 3, 4, 5)
         stage = 20 if variant == 3 else 68
         assert in_features % 2048 == 0 and first_block % 32 == 0
         self.u, self.b0 = unit, first_block
@@ -1480,19 +1656,31 @@ class FusedMatvec2:
         spr = in_features // 2048
         self.T = 32 * spr * max(1, 16 // spr)       # whole rows per CUDA block: 512 threads for 1, 2, 4, 8, 16
         assert self.T <= 1024, "rows too long for one CUDA block"   # superblocks per row, fewer otherwise
+        if variant == 5 and self.T > 512:
+            variant = 4                             # variant 5 is built for blocks of at most 512 threads
         rows = (self.T // 32) // spr
-        self.grid = (math.ceil(out_features / rows),)
-        self.shared = ((unit.n_luts * 256 + 15) & ~15) + 4096 * 4 + self.T * stage + (self.T // 32) * 4
+        self.variant, self.knobs = variant, (prefetch, minb)
+        self.name = f"fused_matvec{variant}_idx8_v4"
+        self.n_tiles = math.ceil(out_features / rows)
+        self.grid = (self.n_tiles,)
+        part = (self.T // 32) * 4 * (2 if variant == 5 else 1)   # variant 5 double-buffers the row partial sums
+        if variant == 5 and persistent:
+            sms = cp.cuda.Device().attributes["MultiProcessorCount"]
+            self.grid = (min(self.n_tiles, sms * minb),)
+        self.shared = ((unit.n_luts * 256 + 15) & ~15) + 4096 * 4 + self.T * stage + part
 
     def __call__(self, x_ptr, out_ptr, stream=None, flip_sign=False):
         """x_ptr: device address of in_features BF16 activations; out_ptr: of
         out_features BF16 outputs. flip_sign (tests only): a deliberately wrong decode."""
         u = self.u
-        _launch(idx8_kernel(self.name), self.grid, (self.T,),
-                (u.luts, np.int32(u.n_luts), u.words, u.sm, u.lengths, u.superblocks, u.esc_blocks,
-                 u.esc_lens, np.int32(u.n_esc), np.int32(u.minlen), u.mlut,
-                 np.int64(self.b0), np.int64(self.n_blocks), np.uint64(x_ptr), np.int32(self.in_f),
-                 np.uint64(out_ptr), np.int32(1 if flip_sign else 0)), self.shared, stream)
+        args = (u.luts, np.int32(u.n_luts), u.words, u.sm, u.lengths, u.superblocks, u.esc_blocks,
+                u.esc_lens, np.int32(u.n_esc), np.int32(u.minlen), u.mlut,
+                np.int64(self.b0), np.int64(self.n_blocks), np.uint64(x_ptr), np.int32(self.in_f),
+                np.uint64(out_ptr), np.int32(1 if flip_sign else 0))
+        if self.variant == 5:
+            _launch(idx8_kernel5(*self.knobs), self.grid, (self.T,), args + (np.int32(self.n_tiles),), self.shared, stream)
+            return
+        _launch(idx8_kernel(self.name), self.grid, (self.T,), args, self.shared, stream)
 
 
 class FusedMoE:
