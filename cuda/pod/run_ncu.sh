@@ -31,7 +31,11 @@ NCU=$(command -v ncu || ls /usr/local/cuda*/bin/ncu 2>/dev/null | head -1)
 log "ncu: $($NCU --version | tail -1)"
 
 [ -x $X/venv/bin/python ] || python3 -m venv --system-site-packages $X/venv
-$X/venv/bin/pip install -q numpy cupy-cuda12x huggingface_hub accelerate 'transformers==5.17.0' 2>&1 | tail -1
+# CuPy wheel must match the image's CUDA major (the Lium image offered for the H200 is CUDA 13.0)
+CUDAMAJ=$(nvidia-smi | sed -n 's/.*CUDA Version: *\([0-9]*\)\..*/\1/p' | head -1)
+case "$CUDAMAJ" in 12|13) ;; *) die "unsupported CUDA major '$CUDAMAJ'";; esac
+log "CUDA major (driver): $CUDAMAJ, using cupy-cuda${CUDAMAJ}x"
+$X/venv/bin/pip install -q numpy "cupy-cuda${CUDAMAJ}x" huggingface_hub accelerate 'transformers==5.17.0' 2>&1 | tail -1
 PY=$X/venv/bin/python
 $PY -c "import cupy, torch; cupy.zeros(1); assert torch.cuda.is_available(); print('torch', torch.__version__, 'cupy', cupy.__version__)" \
     | tee -a "$LOG" || die "cupy/torch"
