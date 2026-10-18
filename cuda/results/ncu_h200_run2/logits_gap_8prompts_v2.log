@@ -1,0 +1,365 @@
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+{
+ "summary": {
+  "source": "/workspace/src8",
+  "prompt_tokens": 512,
+  "new": 128,
+  "gpu": "NVIDIA H200",
+  "torch": "2.12.0+cu130",
+  "total_steps": 1024,
+  "total_mismatches": 16,
+  "total_mismatches_bf16_vs_bf16_rerun": 4,
+  "all_bf16_repeatable": false,
+  "all_mismatches_explained": true
+ },
+ "per_prompt": [
+  {
+   "offset": 0,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 1.41015625,
+   "fused_free_running_first_divergence_from_bf16": 81,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 1.3125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 81,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.25,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   },
+   "bf16_vs_bf16_rerun_teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 1.41015625,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 81,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.1875,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 150000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 0.8828125,
+   "fused_free_running_first_divergence_from_bf16": 112,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 3,
+    "max_dmax": 0.453125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 52,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.15625,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 81,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.1875,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 112,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.1875,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   },
+   "bf16_vs_bf16_rerun_teacher_forced": {
+    "steps": 128,
+    "mismatches": 0,
+    "max_dmax": 0.8828125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 300000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 0.5,
+   "fused_free_running_first_divergence_from_bf16": null,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 0.75,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 86,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.2109375,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   },
+   "bf16_vs_bf16_rerun_teacher_forced": {
+    "steps": 128,
+    "mismatches": 0,
+    "max_dmax": 0.5,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 450000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 0.6875,
+   "fused_free_running_first_divergence_from_bf16": 86,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 1.21875,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 86,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.1875,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   },
+   "bf16_vs_bf16_rerun_teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 0.6875,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 83,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.17578125,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 600000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 0.4375,
+   "fused_free_running_first_divergence_from_bf16": 2,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 3,
+    "max_dmax": 0.828125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 2,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.21875,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 55,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.125,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 60,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.15625,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   },
+   "bf16_vs_bf16_rerun_teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 0.4375,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 55,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.125,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 750000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 2.5,
+   "fused_free_running_first_divergence_from_bf16": 8,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 4,
+    "max_dmax": 3.1796875,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 8,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.125,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 35,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.4375,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 73,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.25,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 77,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.25,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   },
+   "bf16_vs_bf16_rerun_teacher_forced": {
+    "steps": 128,
+    "mismatches": 0,
+    "max_dmax": 2.5,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 900000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 2.65625,
+   "fused_free_running_first_divergence_from_bf16": null,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 0,
+    "max_dmax": 3.125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [],
+    "all_explained": true
+   },
+   "bf16_vs_bf16_rerun_teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 2.65625,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 37,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.1875,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 1050000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 15.03125,
+   "fused_free_running_first_divergence_from_bf16": 4,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 3,
+    "max_dmax": 15.03125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 4,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.1875,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 79,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.34375,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 107,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.171875,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   },
+   "bf16_vs_bf16_rerun_teacher_forced": {
+    "steps": 128,
+    "mismatches": 0,
+    "max_dmax": 15.03125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [],
+    "all_explained": true
+   }
+  }
+ ]
+}
+RESULT: fused vs BF16: 16 argmax mismatches in 1024 steps; BF16 vs BF16 rerun: 4; BF16 bit-repeatable on every prompt: False; every fused mismatch has a margin within 2 BF16 steps

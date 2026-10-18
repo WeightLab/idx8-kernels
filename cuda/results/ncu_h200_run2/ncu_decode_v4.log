@@ -1,0 +1,39 @@
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+==PROF== Connected to process 10192 (/usr/bin/python3.12)
+==WARNING== Unable to access the following 6 metrics: ctc__rx_bytes_data_user.sum, ctc__rx_bytes_data_user.sum.pct_of_peak_sustained_elapsed, ctc__rx_bytes_data_user.sum.per_second, ctc__tx_bytes_data_user.sum, ctc__tx_bytes_data_user.sum.pct_of_peak_sustained_elapsed, ctc__tx_bytes_data_user.sum.per_second.
+
+
+==PROF== Profiling "decode_idx8_v4s3": 0%....50%....100% - 38 passes
+==PROF== Profiling "decode_idx8_v4s3": 0%....50%....100% - 38 passes
+==PROF== Profiling "decode_idx8_v4s3": 0%....50%....100% - 38 passes
+==PROF== Profiling "decode_idx8_v4s3": 0%....50%....100% - 38 passes
+==PROF== Profiling "decode_idx8_v4s3": 0%....50%....100% - 38 passes
+==PROF== Profiling "decode_idx8_v4s3": 0%....50%....100% - 38 passes
+lm_head                      n=622,329,856  bf16_copy   0.607 ms  idx8 3491.880 ms  x 0.00  ok=True
+{
+ "gpu": "NVIDIA H200",
+ "cuda_runtime": 13020,
+ "is_hip": false,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-10-18",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "baseline": "bf16_copy",
+ "units": 1,
+ "weights": 622329856,
+ "all_bit_identical": true,
+ "total_ms": {
+  "bf16_copy": 0.6074879765510559,
+  "idx8": 3491.880126953125
+ },
+ "speedup_idx8_over_bf16_copy": 0.00017397160110451033,
+ "GBps_out": {
+  "bf16_copy": 2048.863121647961,
+  "idx8": 0.3564439977170809
+ }
+}
+==PROF== Disconnected from process 10192
+==PROF== Report: /workspace/results/ncu_h200_run2/ncu_decode_v4.ncu-rep

@@ -1,0 +1,11 @@
+[22:00:00] extras3 start 2026-10-18T22:00:00Z, commit e633e6817ab750ff2d083cc5141de9685ab19003
+[22:00:00] 1. Qwen3-8B: fused variants 2 and 3 with graph
+[22:01:10] exit 0
+[22:01:10] 2. Llama-8B: bf16+graph against idx8+v4+fused+graph
+[22:01:56] exit 0
+-rw-r--r-- 1 root root    14127 Oct 18 21:36 nvidia_smi_q.txt
+-rw-r--r-- 1 root root     5398 Oct 18 21:46 phases.log
+-rw-r--r-- 1 root root      887 Oct 18 21:46 phases_llama8b_NVIDIA_H200.json
+-rw-r--r-- 1 root root     3310 Oct 18 21:37 pip_freeze.txt
+-rw-r--r-- 1 root root     4259 Oct 18 21:46 run.log
+[22:01:56] EXTRAS3 DONE

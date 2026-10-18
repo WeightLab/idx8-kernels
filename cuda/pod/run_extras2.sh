@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Third block on the same pod, after pod/run_extras.sh (models on disk, only DF11 files are made here):
+#   A0. the 8-prompt logit comparison again with the corrected BF16 control (a teacher-forced rerun)
 #   A. the logit comparison again with CUBLAS_WORKSPACE_CONFIG=:4096:8 (the first H200 run found two identical BF16 runs
 #      differing by up to 0.75 in a logit; this tests whether cuBLAS workspace settings make BF16 repeatable)
 #   B. decode throughput on this GPU: the official DF11 kernel against idx8 (bench.py; both outputs checked bit for bit)
@@ -14,9 +15,14 @@ log "extras2 start $(date -u +%Y-%m-%dT%H:%M:%SZ), commit $(cat COMMIT 2>/dev/nu
 for d in src8 idx8_8b; do [ -e $W/$d ] || { log "FATAL: $W/$d missing"; touch $W/FAILED; exit 1; }; done
 [ -x "$BIN" ] || BIN=$(find $X/bin -name df11pack -type f | head -1)
 
-log "A. logits_gap with CUBLAS_WORKSPACE_CONFIG=:4096:8, 3 prompts"
+log "A0. logits_gap, 8 prompts, BF16 control = teacher-forced rerun"
+timeout 2400 $PY logits_gap.py --source $W/src8 --idx8 $W/idx8_8b --prompt 512 --new 128 \
+    --offsets 0 150000 300000 450000 600000 750000 900000 1050000 --out $R/logits_gap_8prompts_v2.json 2>&1 \
+    | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" > $R/logits_gap_8prompts_v2.log; log "exit ${PIPESTATUS[0]}"
+
+log "A. logits_gap with CUBLAS_WORKSPACE_CONFIG=:4096:8, 4 prompts"
 CUBLAS_WORKSPACE_CONFIG=:4096:8 timeout 1800 $PY logits_gap.py --source $W/src8 --idx8 $W/idx8_8b --prompt 512 --new 128 \
-    --offsets 0 300000 600000 --out $R/logits_gap_cublas_ws.json 2>&1 \
+    --offsets 0 150000 300000 600000 --out $R/logits_gap_cublas_ws.json 2>&1 \
     | grep --line-buffered -v -E "Warning|Loading|generation flags|Setting" > $R/logits_gap_cublas_ws.log; log "exit ${PIPESTATUS[0]}"
 
 log "B. DF11 files, then bench.py (official DF11 kernel against idx8)"

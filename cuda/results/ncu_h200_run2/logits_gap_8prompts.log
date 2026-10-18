@@ -1,0 +1,198 @@
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+{
+ "summary": {
+  "source": "/workspace/src8",
+  "prompt_tokens": 512,
+  "new": 128,
+  "gpu": "NVIDIA H200",
+  "torch": "2.12.0+cu130",
+  "total_steps": 1024,
+  "total_mismatches": 8,
+  "all_bf16_repeatable": false,
+  "all_mismatches_explained": true
+ },
+ "per_prompt": [
+  {
+   "offset": 0,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 1.140625,
+   "fused_free_running_first_divergence_from_bf16": 81,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 1.71875,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 81,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.140625,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 150000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 36.0,
+   "fused_free_running_first_divergence_from_bf16": 112,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 2,
+    "max_dmax": 0.53125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 103,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.1953125,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 112,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.1875,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 300000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 48.078125,
+   "fused_free_running_first_divergence_from_bf16": 11,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 2,
+    "max_dmax": 2.5625,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 11,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.125,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 30,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.125,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 450000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 40.203125,
+   "fused_free_running_first_divergence_from_bf16": 118,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 0,
+    "max_dmax": 1.4375,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 600000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 38.90625,
+   "fused_free_running_first_divergence_from_bf16": 2,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 2,
+    "max_dmax": 2.9375,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 2,
+      "margin": 0.125,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 1.0,
+      "dmax": 0.21875,
+      "explained_by_rounding": true
+     },
+     {
+      "step": 65,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.140625,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 750000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 39.21875,
+   "fused_free_running_first_divergence_from_bf16": 17,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 0,
+    "max_dmax": 1.375,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 900000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 2.380859375,
+   "fused_free_running_first_divergence_from_bf16": 37,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 0,
+    "max_dmax": 5.4375,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [],
+    "all_explained": true
+   }
+  },
+  {
+   "offset": 1050000,
+   "bf16_repeatable": false,
+   "bf16_vs_rerun_max_abs_dlogit": 9.9375,
+   "fused_free_running_first_divergence_from_bf16": 4,
+   "teacher_forced": {
+    "steps": 128,
+    "mismatches": 1,
+    "max_dmax": 5.953125,
+    "ulps_allowed": 2.0,
+    "mismatch_steps": [
+     {
+      "step": 4,
+      "margin": 0.0,
+      "bf16_step_at_top_logit": 0.125,
+      "margin_in_bf16_steps": 0.0,
+      "dmax": 0.1875,
+      "explained_by_rounding": true
+     }
+    ],
+    "all_explained": true
+   }
+  }
+ ]
+}
+RESULT: HYPOTHESIS REFUTED OR NOT CONFIRMED: see the json

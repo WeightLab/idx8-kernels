@@ -1,0 +1,33 @@
+bf16 {"prefill_ms": 30.21546799936914, "ms_per_token": 27.969860708683374, "gpu_peak_GB": 16.545358848, "weights_GB": 16.38147072, "same_tokens": true}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8 {"prefill_ms": 41.00064199883491, "ms_per_token": 35.77730856696281, "gpu_peak_GB": 2.181964288, "compressed_GB": 11.082881536, "cached_units": 0, "total_GB": 13.264845824, "same_tokens": true, "compared_with": "bf16 (control)", "cache_GB": 0.0, "kernel": 3, "experts_impl": null, "first_divergence": null}
+bf16+graph {"prefill_ms": 30.594428000767948, "ms_per_token": 9.433268637786663, "graph": true, "gpu_peak_GB": 16.742623232, "same_tokens": true, "first_divergence": null}
+idx8+v4+fused {"prefill_ms": 37.43297699838877, "ms_per_token": 34.53166520471779, "gpu_peak_GB": 2.874000384, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.957193216, "same_tokens": true, "compared_with": "bf16 (control)", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+idx8+v4+fused+graph {"prefill_ms": 38.926039000216406, "ms_per_token": 17.731690590554486, "graph": true, "gpu_peak_GB": 2.874000384, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.957193216, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 81}
+{
+ "bf16 (control)": {
+  "ms_per_token": 27.97,
+  "x": 1.0,
+  "same": true
+ },
+ "idx8": {
+  "ms_per_token": 35.78,
+  "x": 1.28,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 9.43,
+  "x": 0.34,
+  "same": true
+ },
+ "idx8+v4+fused": {
+  "ms_per_token": 34.53,
+  "x": 1.23,
+  "same": true
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 17.73,
+  "x": 0.63,
+  "same": false
+ }
+}

@@ -1,0 +1,21 @@
+ok config.json
+ok generation_config.json
+ok model.safetensors.index.json
+ok tokenizer.json
+ok tokenizer_config.json
+fetched 5 files, 0.01 GB, every file checked
+fetch 3.36 of 16.07 GB
+fetch 6.44 of 16.07 GB
+fetch 8.60 of 16.07 GB
+fetch 11.42 of 16.07 GB
+fetch 13.44 of 16.07 GB
+fetch 16.07 of 16.07 GB
+fetch 16.07 of 16.07 GB
+kept config.json
+kept generation_config.json
+ok model-00001-of-000002.safetensors
+ok model-00002-of-000002.safetensors
+kept model.safetensors.index.json
+kept tokenizer.json
+kept tokenizer_config.json
+fetched 7 files, 16.07 GB, every file checked

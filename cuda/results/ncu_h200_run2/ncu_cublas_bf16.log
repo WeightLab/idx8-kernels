@@ -1,0 +1,35 @@
+==PROF== Connected to process 5400 (/usr/bin/python3.12)
+==WARNING== Unable to access the following 6 metrics: ctc__rx_bytes_data_user.sum, ctc__rx_bytes_data_user.sum.pct_of_peak_sustained_elapsed, ctc__rx_bytes_data_user.sum.per_second, ctc__tx_bytes_data_user.sum, ctc__tx_bytes_data_user.sum.pct_of_peak_sustained_elapsed, ctc__tx_bytes_data_user.sum.per_second.
+
+
+==PROF== Profiling "nvjet_sm90_tst_256x8_64x6_2x1..." - 0: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_256x8_64x6_2x1..." - 1: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_256x8_64x6_2x1..." - 2: 0%....50%....100% - 38 passes
+lm_head  (128256, 4096) 2437.8341 ms 0 GB/s
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 3: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 4: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 5: 0%....50%....100% - 38 passes
+gate_up  (14336, 4096) 1860.6875 ms 0 GB/s
+==PROF== Profiling "nvjet_sm90_tst_128x8_64x12_2x..." - 6: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 7: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_128x8_64x12_2x..." - 8: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 9: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_128x8_64x12_2x..." - 10: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 11: 0%....50%....100% - 38 passes
+down     (4096, 14336) 3774.1579 ms 0 GB/s
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 12: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 13: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 14: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 15: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 16: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 17: 0%....50%....100% - 38 passes
+q_o      (4096, 4096) 3755.1419 ms 0 GB/s
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_4x1..." - 18: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 19: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_4x1..." - 20: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 21: 0%....50%....100% - 38 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_4x1..." - 22: 0%....50%....100% - 38 passes
+==PROF== Profiling "splitKreduce_kernel" - 23: 0%....50%....100% - 38 passes
+k_v      (1024, 4096) 3753.5488 ms 0 GB/s
+==PROF== Disconnected from process 5400
+==PROF== Report: /workspace/results/ncu_h200_run2/ncu_cublas_bf16.ncu-rep

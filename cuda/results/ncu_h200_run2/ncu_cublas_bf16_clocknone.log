@@ -1,0 +1,33 @@
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 6873 (/usr/bin/python3.12)
+==PROF== Profiling "nvjet_sm90_tst_256x8_64x6_2x1..." - 0: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_256x8_64x6_2x1..." - 1: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_256x8_64x6_2x1..." - 2: 0%....50%....100% - 10 passes
+lm_head  (128256, 4096) 576.8004 ms 2 GB/s
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 3: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 4: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 5: 0%....50%....100% - 10 passes
+gate_up  (14336, 4096) 333.4138 ms 0 GB/s
+==PROF== Profiling "nvjet_sm90_tst_128x8_64x12_2x..." - 6: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 7: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_128x8_64x12_2x..." - 8: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 9: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_128x8_64x12_2x..." - 10: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 11: 0%....50%....100% - 10 passes
+down     (4096, 14336) 694.5228 ms 0 GB/s
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 12: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 13: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 14: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 15: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_2x1..." - 16: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 17: 0%....50%....100% - 10 passes
+q_o      (4096, 4096) 664.3379 ms 0 GB/s
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_4x1..." - 18: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 19: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_4x1..." - 20: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 21: 0%....50%....100% - 10 passes
+==PROF== Profiling "nvjet_sm90_tst_64x8_64x16_4x1..." - 22: 0%....50%....100% - 10 passes
+==PROF== Profiling "splitKreduce_kernel" - 23: 0%....50%....100% - 10 passes
+k_v      (1024, 4096) 665.6857 ms 0 GB/s
+==PROF== Disconnected from process 6873
+==PROF== Report: /workspace/results/ncu_h200_run2/ncu_cublas_bf16_clocknone.ncu-rep

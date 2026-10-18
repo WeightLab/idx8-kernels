@@ -1,0 +1,13 @@
+== ncu_decode_v4
+[0] decode_idx8_v4s3                                 grid=  37984 dur=1362.2us dram=31.4% (1512 GB/s, read 838 MB) sm=71.9% issue=72.3% warps_active=72.5% regs=32 smem/blk=35.6KB limits(regs/smem/warps)=8/6/8 bank_conf/wavefronts=50.5%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 48%, not_selected 15%, wait 13%, math_pipe_throttle 11%
+[1] decode_idx8_v4s3                                 grid=  37984 dur=1360.7us dram=31.5% (1514 GB/s, read 838 MB) sm=72.0% issue=72.3% warps_active=72.5% regs=32 smem/blk=35.6KB limits(regs/smem/warps)=8/6/8 bank_conf/wavefronts=50.5%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 48%, not_selected 15%, wait 13%, math_pipe_throttle 11%
+[2] decode_idx8_v4s3                                 grid=  37984 dur=1361.3us dram=31.4% (1513 GB/s, read 838 MB) sm=71.9% issue=72.3% warps_active=72.5% regs=32 smem/blk=35.6KB limits(regs/smem/warps)=8/6/8 bank_conf/wavefronts=50.5%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 48%, not_selected 15%, wait 13%, math_pipe_throttle 11%
+[3] decode_idx8_v4s3                                 grid=  37984 dur=1361.2us dram=31.5% (1513 GB/s, read 838 MB) sm=72.0% issue=72.3% warps_active=72.5% regs=32 smem/blk=35.6KB limits(regs/smem/warps)=8/6/8 bank_conf/wavefronts=50.5%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 48%, not_selected 15%, wait 13%, math_pipe_throttle 11%
+[4] decode_idx8_v4s3                                 grid=  37984 dur=1361.2us dram=31.5% (1513 GB/s, read 838 MB) sm=72.0% issue=72.3% warps_active=72.5% regs=32 smem/blk=35.6KB limits(regs/smem/warps)=8/6/8 bank_conf/wavefronts=50.5%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 48%, not_selected 15%, wait 13%, math_pipe_throttle 11%
+[5] decode_idx8_v4s3                                 grid=  37984 dur=1361.6us dram=31.4% (1513 GB/s, read 838 MB) sm=71.9% issue=72.4% warps_active=72.5% regs=32 smem/blk=35.6KB limits(regs/smem/warps)=8/6/8 bank_conf/wavefronts=50.5%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 48%, not_selected 15%, wait 13%, math_pipe_throttle 11%

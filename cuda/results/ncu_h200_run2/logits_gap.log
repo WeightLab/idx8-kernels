@@ -1,0 +1,20 @@
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+{
+ "source": "/workspace/src8",
+ "prompt_tokens": 512,
+ "new": 128,
+ "gpu": "NVIDIA H200",
+ "torch": "2.12.0+cu130",
+ "bf16_repeatable": false,
+ "bf16_vs_bf16_rerun_max_abs_dlogit": 0.75,
+ "fused_free_running_first_divergence_from_bf16": null,
+ "teacher_forced": {
+  "steps": 128,
+  "mismatches": 0,
+  "max_dmax": 1.25,
+  "ulps_allowed": 2.0,
+  "mismatch_steps": [],
+  "all_explained": true
+ }
+}
+RESULT: HYPOTHESIS REFUTED OR NOT CONFIRMED: see the json

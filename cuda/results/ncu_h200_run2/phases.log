@@ -1,0 +1,70 @@
+lm_head {'runtime': 0.829, 'probe_all': 0.862, 'probe_tables_only': 0.065, 'probe_no_decode': 0.527, 'probe_no_multiply': 0.409}
+model.layers.0 {'runtime': 1.236, 'probe_all': 1.288, 'probe_tables_only': 0.132, 'probe_no_decode': 0.79, 'probe_no_multiply': 0.643}
+model.layers.1 {'runtime': 1.646, 'probe_all': 1.714, 'probe_tables_only': 0.199, 'probe_no_decode': 1.054, 'probe_no_multiply': 0.879}
+model.layers.2 {'runtime': 2.049, 'probe_all': 2.137, 'probe_tables_only': 0.266, 'probe_no_decode': 1.319, 'probe_no_multiply': 1.108}
+model.layers.3 {'runtime': 2.456, 'probe_all': 2.564, 'probe_tables_only': 0.333, 'probe_no_decode': 1.582, 'probe_no_multiply': 1.342}
+model.layers.4 {'runtime': 2.861, 'probe_all': 2.986, 'probe_tables_only': 0.4, 'probe_no_decode': 1.846, 'probe_no_multiply': 1.571}
+model.layers.5 {'runtime': 3.261, 'probe_all': 3.405, 'probe_tables_only': 0.467, 'probe_no_decode': 2.109, 'probe_no_multiply': 1.798}
+model.layers.6 {'runtime': 3.667, 'probe_all': 3.83, 'probe_tables_only': 0.535, 'probe_no_decode': 2.372, 'probe_no_multiply': 2.03}
+model.layers.7 {'runtime': 4.073, 'probe_all': 4.255, 'probe_tables_only': 0.602, 'probe_no_decode': 2.635, 'probe_no_multiply': 2.262}
+model.layers.8 {'runtime': 4.482, 'probe_all': 4.682, 'probe_tables_only': 0.668, 'probe_no_decode': 2.899, 'probe_no_multiply': 2.499}
+model.layers.9 {'runtime': 4.891, 'probe_all': 5.111, 'probe_tables_only': 0.736, 'probe_no_decode': 3.162, 'probe_no_multiply': 2.734}
+model.layers.10 {'runtime': 5.298, 'probe_all': 5.537, 'probe_tables_only': 0.803, 'probe_no_decode': 3.426, 'probe_no_multiply': 2.968}
+model.layers.11 {'runtime': 5.703, 'probe_all': 5.962, 'probe_tables_only': 0.869, 'probe_no_decode': 3.688, 'probe_no_multiply': 3.199}
+model.layers.12 {'runtime': 6.117, 'probe_all': 6.391, 'probe_tables_only': 0.935, 'probe_no_decode': 3.951, 'probe_no_multiply': 3.437}
+model.layers.13 {'runtime': 6.521, 'probe_all': 6.815, 'probe_tables_only': 1.002, 'probe_no_decode': 4.214, 'probe_no_multiply': 3.668}
+model.layers.14 {'runtime': 6.923, 'probe_all': 7.235, 'probe_tables_only': 1.069, 'probe_no_decode': 4.478, 'probe_no_multiply': 3.895}
+model.layers.15 {'runtime': 7.33, 'probe_all': 7.662, 'probe_tables_only': 1.136, 'probe_no_decode': 4.741, 'probe_no_multiply': 4.129}
+model.layers.16 {'runtime': 7.739, 'probe_all': 8.091, 'probe_tables_only': 1.204, 'probe_no_decode': 5.006, 'probe_no_multiply': 4.365}
+model.layers.17 {'runtime': 8.144, 'probe_all': 8.515, 'probe_tables_only': 1.271, 'probe_no_decode': 5.269, 'probe_no_multiply': 4.597}
+model.layers.18 {'runtime': 8.545, 'probe_all': 8.931, 'probe_tables_only': 1.338, 'probe_no_decode': 5.533, 'probe_no_multiply': 4.821}
+model.layers.19 {'runtime': 8.945, 'probe_all': 9.351, 'probe_tables_only': 1.405, 'probe_no_decode': 5.796, 'probe_no_multiply': 5.048}
+model.layers.20 {'runtime': 9.348, 'probe_all': 9.774, 'probe_tables_only': 1.472, 'probe_no_decode': 6.059, 'probe_no_multiply': 5.279}
+model.layers.21 {'runtime': 9.746, 'probe_all': 10.193, 'probe_tables_only': 1.539, 'probe_no_decode': 6.322, 'probe_no_multiply': 5.504}
+model.layers.22 {'runtime': 10.147, 'probe_all': 10.614, 'probe_tables_only': 1.605, 'probe_no_decode': 6.584, 'probe_no_multiply': 5.732}
+model.layers.23 {'runtime': 10.546, 'probe_all': 11.031, 'probe_tables_only': 1.672, 'probe_no_decode': 6.847, 'probe_no_multiply': 5.957}
+model.layers.24 {'runtime': 10.943, 'probe_all': 11.448, 'probe_tables_only': 1.739, 'probe_no_decode': 7.111, 'probe_no_multiply': 6.182}
+model.layers.25 {'runtime': 11.344, 'probe_all': 11.866, 'probe_tables_only': 1.806, 'probe_no_decode': 7.375, 'probe_no_multiply': 6.408}
+model.layers.26 {'runtime': 11.749, 'probe_all': 12.289, 'probe_tables_only': 1.873, 'probe_no_decode': 7.638, 'probe_no_multiply': 6.637}
+model.layers.27 {'runtime': 12.156, 'probe_all': 12.713, 'probe_tables_only': 1.94, 'probe_no_decode': 7.902, 'probe_no_multiply': 6.869}
+model.layers.28 {'runtime': 12.559, 'probe_all': 13.137, 'probe_tables_only': 2.007, 'probe_no_decode': 8.165, 'probe_no_multiply': 7.1}
+model.layers.29 {'runtime': 12.964, 'probe_all': 13.56, 'probe_tables_only': 2.075, 'probe_no_decode': 8.429, 'probe_no_multiply': 7.33}
+model.layers.30 {'runtime': 13.366, 'probe_all': 13.982, 'probe_tables_only': 2.142, 'probe_no_decode': 8.692, 'probe_no_multiply': 7.56}
+model.layers.31 {'runtime': 13.78, 'probe_all': 14.416, 'probe_tables_only': 2.21, 'probe_no_decode': 8.956, 'probe_no_multiply': 7.805}
+{
+ "gpu": "NVIDIA H200",
+ "date": "2026-10-18",
+ "units": 33,
+ "cuda_blocks": 237216,
+ "total_ms": {
+  "runtime": 13.780031993985176,
+  "probe_all": 14.41566401720047,
+  "probe_tables_only": 2.2095679752528667,
+  "probe_no_decode": 8.95600001513958,
+  "probe_no_multiply": 7.805039972066879
+ },
+ "probe_over_runtime": 1.046127035372105,
+ "median_block_cycles": 47764.0,
+ "phases": {
+  "tables": {
+   "median_cycles": 4011.5,
+   "median_share_of_block": 0.10163658628855468
+  },
+  "index + prefix": {
+   "median_cycles": 1878.0,
+   "median_share_of_block": 0.040376314742426964
+  },
+  "decode": {
+   "median_cycles": 25142.0,
+   "median_share_of_block": 0.5379055779114053
+  },
+  "multiply + reduce": {
+   "median_cycles": 10528.0,
+   "median_share_of_block": 0.21163869526171716
+  },
+  "write rows": {
+   "median_cycles": 1186.0,
+   "median_share_of_block": 0.024742401954322254
+  }
+ }
+}

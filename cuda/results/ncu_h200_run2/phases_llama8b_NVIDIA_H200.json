@@ -1,0 +1,37 @@
+{
+ "gpu": "NVIDIA H200",
+ "date": "2026-10-18",
+ "units": 33,
+ "cuda_blocks": 237216,
+ "total_ms": {
+  "runtime": 13.780031993985176,
+  "probe_all": 14.41566401720047,
+  "probe_tables_only": 2.2095679752528667,
+  "probe_no_decode": 8.95600001513958,
+  "probe_no_multiply": 7.805039972066879
+ },
+ "probe_over_runtime": 1.046127035372105,
+ "median_block_cycles": 47764.0,
+ "phases": {
+  "tables": {
+   "median_cycles": 4011.5,
+   "median_share_of_block": 0.10163658628855468
+  },
+  "index + prefix": {
+   "median_cycles": 1878.0,
+   "median_share_of_block": 0.040376314742426964
+  },
+  "decode": {
+   "median_cycles": 25142.0,
+   "median_share_of_block": 0.5379055779114053
+  },
+  "multiply + reduce": {
+   "median_cycles": 10528.0,
+   "median_share_of_block": 0.21163869526171716
+  },
+  "write rows": {
+   "median_cycles": 1186.0,
+   "median_share_of_block": 0.024742401954322254
+  }
+ }
+}

@@ -1,0 +1,63 @@
+lm_head                      n=622,329,856  df11   2.381 ms  idx8   1.408 ms  x 1.69  ok=True
+model.embed_tokens           n=622,329,856  df11   2.287 ms  idx8   1.413 ms  x 1.62  ok=True
+model.layers.0               n=192,937,984  df11   0.746 ms  idx8   0.481 ms  x 1.55  ok=True
+model.layers.1               n=192,937,984  df11   0.714 ms  idx8   0.489 ms  x 1.46  ok=True
+model.layers.2               n=192,937,984  df11   0.741 ms  idx8   0.491 ms  x 1.51  ok=True
+model.layers.3               n=192,937,984  df11   0.748 ms  idx8   0.489 ms  x 1.53  ok=True
+model.layers.4               n=192,937,984  df11   0.734 ms  idx8   0.483 ms  x 1.52  ok=True
+model.layers.5               n=192,937,984  df11   0.752 ms  idx8   0.480 ms  x 1.57  ok=True
+model.layers.6               n=192,937,984  df11   0.748 ms  idx8   0.479 ms  x 1.56  ok=True
+model.layers.7               n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.8               n=192,937,984  df11   0.742 ms  idx8   0.480 ms  x 1.55  ok=True
+model.layers.9               n=192,937,984  df11   0.746 ms  idx8   0.483 ms  x 1.55  ok=True
+model.layers.10              n=192,937,984  df11   0.747 ms  idx8   0.481 ms  x 1.55  ok=True
+model.layers.11              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.12              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.13              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.14              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.15              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.16              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.17              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.18              n=192,937,984  df11   0.750 ms  idx8   0.483 ms  x 1.55  ok=True
+model.layers.19              n=192,937,984  df11   0.751 ms  idx8   0.481 ms  x 1.56  ok=True
+model.layers.20              n=192,937,984  df11   0.750 ms  idx8   0.480 ms  x 1.56  ok=True
+model.layers.21              n=192,937,984  df11   0.750 ms  idx8   0.481 ms  x 1.56  ok=True
+model.layers.22              n=192,937,984  df11   0.751 ms  idx8   0.481 ms  x 1.56  ok=True
+model.layers.23              n=192,937,984  df11   0.747 ms  idx8   0.479 ms  x 1.56  ok=True
+model.layers.24              n=192,937,984  df11   0.747 ms  idx8   0.480 ms  x 1.56  ok=True
+model.layers.25              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.26              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.27              n=192,937,984  df11   0.746 ms  idx8   0.481 ms  x 1.55  ok=True
+model.layers.28              n=192,937,984  df11   0.747 ms  idx8   0.483 ms  x 1.55  ok=True
+model.layers.29              n=192,937,984  df11   0.747 ms  idx8   0.481 ms  x 1.55  ok=True
+model.layers.30              n=192,937,984  df11   0.746 ms  idx8   0.481 ms  x 1.55  ok=True
+model.layers.31              n=192,937,984  df11   0.745 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.32              n=192,937,984  df11   0.746 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.33              n=192,937,984  df11   0.747 ms  idx8   0.481 ms  x 1.55  ok=True
+model.layers.34              n=192,937,984  df11   0.747 ms  idx8   0.482 ms  x 1.55  ok=True
+model.layers.35              n=192,937,984  df11   0.747 ms  idx8   0.483 ms  x 1.55  ok=True
+{
+ "gpu": "NVIDIA H200",
+ "cuda_runtime": 13020,
+ "is_hip": false,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-10-18",
+ "idx8_kernel_version": 3,
+ "idx8_threads": 256,
+ "idx8_tiles": 4,
+ "idx8_syms": null,
+ "baseline": "df11",
+ "units": 38,
+ "weights": 8190427136,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 31.517503947019577,
+  "idx8": 20.1791680008173
+ },
+ "speedup_idx8_over_df11": 1.5618832226255837,
+ "GBps_out": {
+  "df11": 519.738311115498,
+  "idx8": 811.7705482870523
+ }
+}

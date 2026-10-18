@@ -1,0 +1,63 @@
+[21:46:37] extras start 2026-10-18T21:46:37Z, commit e633e6817ab750ff2d083cc5141de9685ab19003
+[21:46:37] 1. fused kernel phases (probe), Llama-8B
+[21:46:48] exit 0
+[21:46:48] 2. tokens per second, Qwen3-8B, 4096-token prompt, 128 new
+[21:47:45] exit 0
+[21:47:45] 3. logits_gap over 8 prompts
+[21:50:29] exit 1 (1 can mean the prediction was refuted; the json says which)
+[21:50:29] 4. ncu on the plain idx8 decode kernel (v4, 3 symbols)
+[21:50:58] exit 0
+total 111744
+drwxr-xr-x 2 root root     4096 Oct 18 21:50 .
+drwxr-xr-x 3 root root     4096 Oct 18 21:36 ..
+-rw-r--r-- 1 root root      805 Oct 18 21:42 cublas_bf16_timing.json
+-rw-r--r-- 1 root root      213 Oct 18 21:42 cublas_bf16_timing.log
+-rw-r--r-- 1 root root      799 Oct 18 21:41 cublas_bf16_under_ncu.json
+-rw-r--r-- 1 root root     1742 Oct 18 21:45 e2e.log
+-rw-r--r-- 1 root root     7930 Oct 18 21:45 e2e_Qwen3-8B_NVIDIA_H200.json
+-rw-r--r-- 1 root root     4835 Oct 18 21:47 e2e_Qwen3-8B_NVIDIA_H200_ctx4096.json
+-rw-r--r-- 1 root root      970 Oct 18 21:47 e2e_ctx4096.log
+-rw-r--r-- 1 root root      455 Oct 18 21:50 extras.log
+-rw-r--r-- 1 root root      498 Oct 18 21:43 fetch_src8.log
+-rw-r--r-- 1 root root      572 Oct 18 21:38 fetch_src_llama8b.log
+-rw-r--r-- 1 root root    18772 Oct 18 21:46 gpu_monitor.csv
+-rw-r--r-- 1 root root     8532 Oct 18 21:50 gpu_monitor_extras.csv
+-rw-r--r-- 1 root root     2519 Oct 18 21:46 logits_gap.json
+-rw-r--r-- 1 root root      518 Oct 18 21:46 logits_gap.log
+-rw-r--r-- 1 root root    25279 Oct 18 21:50 logits_gap_8prompts.json
+-rw-r--r-- 1 root root     4540 Oct 18 21:50 logits_gap_8prompts.log
+-rw-r--r-- 1 root root   857913 Oct 18 21:42 ncu_cublas_bf16.csv
+-rw-r--r-- 1 root root        0 Oct 18 21:42 ncu_cublas_bf16.csv.err
+-rw-r--r-- 1 root root     2730 Oct 18 21:41 ncu_cublas_bf16.log
+-rw-r--r-- 1 root root 31439557 Oct 18 21:41 ncu_cublas_bf16.ncu-rep
+-rw-r--r-- 1 root root   579291 Oct 18 21:42 ncu_cublas_bf16.raw.csv
+-rw-r--r-- 1 root root        0 Oct 18 21:42 ncu_cublas_bf16.raw.csv.err
+-rw-r--r-- 1 root root   466203 Oct 18 21:42 ncu_cublas_bf16_clocknone.csv
+-rw-r--r-- 1 root root        0 Oct 18 21:42 ncu_cublas_bf16_clocknone.csv.err
+-rw-r--r-- 1 root root     2545 Oct 18 21:42 ncu_cublas_bf16_clocknone.log
+-rw-r--r-- 1 root root  5868128 Oct 18 21:42 ncu_cublas_bf16_clocknone.ncu-rep
+-rw-r--r-- 1 root root   150662 Oct 18 21:42 ncu_cublas_bf16_clocknone.raw.csv
+-rw-r--r-- 1 root root        0 Oct 18 21:42 ncu_cublas_bf16_clocknone.raw.csv.err
+-rw-r--r-- 1 root root   128414 Oct 18 21:51 ncu_decode_v4.csv
+-rw-r--r-- 1 root root     1591 Oct 18 21:50 ncu_decode_v4.log
+-rw-r--r-- 1 root root 12289599 Oct 18 21:50 ncu_decode_v4.ncu-rep
+-rw-r--r-- 1 root root   251800 Oct 18 21:50 ncu_decode_v4.raw.csv
+-rw-r--r-- 1 root root   970441 Oct 18 21:42 ncu_fused4.csv
+-rw-r--r-- 1 root root        0 Oct 18 21:42 ncu_fused4.csv.err
+-rw-r--r-- 1 root root     6709 Oct 18 21:41 ncu_fused4.log
+-rw-r--r-- 1 root root 58905764 Oct 18 21:40 ncu_fused4.ncu-rep
+-rw-r--r-- 1 root root   837900 Oct 18 21:42 ncu_fused4.raw.csv
+-rw-r--r-- 1 root root        0 Oct 18 21:42 ncu_fused4.raw.csv.err
+-rw-r--r-- 1 root root   170485 Oct 18 21:42 ncu_fused4_clocknone.csv
+-rw-r--r-- 1 root root        0 Oct 18 21:42 ncu_fused4_clocknone.csv.err
+-rw-r--r-- 1 root root     4757 Oct 18 21:42 ncu_fused4_clocknone.log
+-rw-r--r-- 1 root root  1156616 Oct 18 21:42 ncu_fused4_clocknone.ncu-rep
+-rw-r--r-- 1 root root   107332 Oct 18 21:42 ncu_fused4_clocknone.raw.csv
+-rw-r--r-- 1 root root        0 Oct 18 21:42 ncu_fused4_clocknone.raw.csv.err
+-rw-r--r-- 1 root root     6375 Oct 18 21:37 ncu_p1_tiny.log
+-rw-r--r-- 1 root root    14127 Oct 18 21:36 nvidia_smi_q.txt
+-rw-r--r-- 1 root root     5398 Oct 18 21:46 phases.log
+-rw-r--r-- 1 root root      887 Oct 18 21:46 phases_llama8b_NVIDIA_H200.json
+-rw-r--r-- 1 root root     3310 Oct 18 21:37 pip_freeze.txt
+-rw-r--r-- 1 root root     4259 Oct 18 21:46 run.log
+[21:51:00] EXTRAS DONE

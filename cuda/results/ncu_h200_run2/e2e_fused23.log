@@ -1,0 +1,27 @@
+bf16 {"prefill_ms": 29.768557000352303, "ms_per_token": 27.60920301575317, "gpu_peak_GB": 16.545358848, "weights_GB": 16.38147072, "same_tokens": true}
+bf16+graph {"prefill_ms": 30.24479800296831, "ms_per_token": 9.436020771647422, "graph": true, "gpu_peak_GB": 16.742623232, "same_tokens": false, "first_divergence": 81}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+fused2+graph {"prefill_ms": 38.30314800143242, "ms_per_token": 18.610094370088756, "graph": true, "gpu_peak_GB": 2.874000384, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.957193216, "same_tokens": true, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+idx8+v4+fused3+graph {"prefill_ms": 38.34385799927986, "ms_per_token": 17.557135803159095, "graph": true, "gpu_peak_GB": 2.907554816, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.990747648, "same_tokens": true, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": null}
+{
+ "bf16 (control)": {
+  "ms_per_token": 27.61,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 9.44,
+  "x": 0.34,
+  "same": false
+ },
+ "idx8+v4+fused2+graph": {
+  "ms_per_token": 18.61,
+  "x": 0.67,
+  "same": true
+ },
+ "idx8+v4+fused3+graph": {
+  "ms_per_token": 17.56,
+  "x": 0.64,
+  "same": true
+ }
+}

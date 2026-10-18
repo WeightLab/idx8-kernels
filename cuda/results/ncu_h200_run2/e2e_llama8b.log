@@ -1,0 +1,21 @@
+bf16 {"prefill_ms": 20.817125998291885, "ms_per_token": 18.75054769291415, "gpu_peak_GB": 16.222294528, "weights_GB": 16.060522496, "same_tokens": true}
+bf16+graph {"prefill_ms": 21.446326998557197, "ms_per_token": 7.8490475275680724, "graph": true, "gpu_peak_GB": 16.391114752, "same_tokens": false, "first_divergence": 18}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+fused+graph {"prefill_ms": 32.97379099967657, "ms_per_token": 16.209016873999214, "graph": true, "gpu_peak_GB": 2.89700352, "compressed_GB": 10.822977536, "cached_units": 0, "total_GB": 13.719981056, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "experts_impl": null, "first_divergence": 10}
+{
+ "bf16 (control)": {
+  "ms_per_token": 18.75,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 7.85,
+  "x": 0.42,
+  "same": false
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 16.21,
+  "x": 0.86,
+  "same": false
+ }
+}
