@@ -251,3 +251,17 @@ Data: `results/hd500_20261004T084835Z/`.
 
 The DF11 kernel (predictions 25-31 above, unchanged) moved to df11-kernels/intel on
 2026-10-04; its predictions from then on are there.
+
+## Session with PAIR (one refill check per two lookups), 2026-10-19
+
+Written 2026-10-19 before any GPU run of the PAIR variants (commit b057d8b; on pocl CPU the 10 tests pass and both pair
+mutants are caught, `results/tests_pocl_cpu_20261019.txt`, `results/mutants_pair_pocl_cpu_20261019.txt`). Background:
+on an H200 the refill block of the CUDA v4 loop ran in 93% of loop iterations because a warp runs it when any lane needs
+it (idx8-kernels/cuda `results/hopper_v5/ANALYSIS.md`); the HD 500 runs work-items in SIMD subgroups the same way.
+
+1. v4s3p and v4s3gp decode all 28 units bit for bit with Intel's driver and with rusticl; the 10 tests pass on the GPU
+   and all 25 mutants are caught (the two new ones by the v4s3p/v4s3gp tests).
+2. Speed, Intel's driver, 96 work-items, same session: v4s3gp / v4s3g time ratio between 0.85 and 0.97 (faster by 3-15%).
+   Refuted if at least 1.00. At 64, 192 and 224 work-items the ratio is below 1.00 too.
+3. Decode only (`_nw`): v4s3gp_nw / v4s3g_nw at 96 work-items between 0.80 and 0.95 (the write-out is unchanged, so the
+   relative gain on the decode alone is larger).
