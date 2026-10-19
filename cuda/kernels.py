@@ -790,7 +790,8 @@ extern "C" __global__ void fused_matvec4_idx8_v4(
         out[r] = (unsigned short)((f + 0x7FFFu + ((f >> 16) & 1u)) >> 16);
     }
 }
-#if !(defined(__HIP__) || defined(__HIPCC_RTC__))   // not built for AMD (untested there); the other kernels are unaffected
+// (Built for AMD too since 2026-10-19, for a bit-identity check on an AMD GPU; there the L1 prefetch is left out and
+// the launch bounds give only the block size, since HIP's second argument means something else.)
 // Variant 5 (2026-10-18; written for Hopper, valid on any GPU with 512-thread blocks): fused_matvec4_idx8_v4's
 // decode and multiply, copied unchanged (same sums, same order, same bits), in a persistent loop over tiles.
 // What changes, from the Nsight Compute samples of variant 4 on an H200 (results/ncu_h200_run2):
@@ -815,7 +816,12 @@ extern "C" __global__ void fused_matvec4_idx8_v4(
 #ifndef H5_PAIR
 #define H5_PAIR 0
 #endif
-extern "C" __global__ void __launch_bounds__(512, H5_MINB) fused_matvec5_idx8_v4(
+#if defined(__HIP__) || defined(__HIPCC_RTC__)
+#define H5_BOUNDS __launch_bounds__(512)
+#else
+#define H5_BOUNDS __launch_bounds__(512, H5_MINB)
+#endif
+extern "C" __global__ void H5_BOUNDS fused_matvec5_idx8_v4(
     const u8*  __restrict__ luts, int n_luts,
     const u32* __restrict__ words,
     const u8*  __restrict__ sign_mantissa,
@@ -978,7 +984,6 @@ extern "C" __global__ void __launch_bounds__(512, H5_MINB) fused_matvec5_idx8_v4
         valid = valid2; lb = lb2; code = code2; sbv = sbv2;
     }
 }
-#endif
 // Probe (timing only, not used by the runtime): fused_matvec2_idx8_v4 with phases that can
 // be switched off, and clock64() stamps taken by thread 0 of each CUDA block at the phase
 // boundaries (stamps[6 * block + k]: 0 start, 1 tables loaded, 2 index and prefix done,

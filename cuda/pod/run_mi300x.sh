@@ -9,7 +9,7 @@
 #   B speed (Qwen3-8B; 0.6B units are too small to time): decode kernels against a BF16 copy,
 #     fused kernels against torch's matvec (rocBLAS/hipBLASLt), a short sweep.
 #   C end to end (Qwen3-0.6B, then Qwen3-1.7B): BF16 graph, idx8 v4 graph, idx8 fused graph.
-# PART=a|ab|abc (default abc). Ends with "ALL DONE" in every case, so a watcher can stop.
+# PART=a|ab|abc (default abc), or PART=h: only the variant 5 identity check (section H). Ends with "ALL DONE" in every case, so a watcher can stop.
 # Elsewhere (e.g. PART=a on another AMD GPU): RES=<results folder>, ROCM_FAMILY=<repo.amd.com/rocm/whl
 # family, default gfx94X> and ROCM_WHL=<version> pick the fallback ROCm wheels.
 set -uo pipefail
@@ -79,6 +79,28 @@ pack() {    # source arch out [--index idx8]
 field() {   # file.json python-expression-on-d: prints the value, or MISSING
     $PY -c "import json; d = json.load(open('$1')); print($2)" 2>/dev/null || echo MISSING
 }
+
+# ---------------------------------------------------------------- H: variant 5 bit identity (PART=h only)
+# Added 2026-10-19: fused_matvec5 (H5_PAIR 0 and 1, driver's carveout) against fused_matvec4, without torch, on
+# Qwen3-1.7B (in_features 2,048 and 6,144: whole superblocks per row, which kernels 5 and 6 need). Correctness only.
+if [[ $PART == h ]]; then
+    s17=$W/src17; i17=$W/idx8_17
+    fetch Qwen/Qwen3-1.7B 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e $s17
+    pack $s17 qwen3-4b $i17 --index idx8
+    OK=1
+    for q in 0 1; do
+        for g in persistent tiles; do
+            F=$R/fused5_qwen3-1.7b_${G}_pair${q}_$g.json
+            run "H: variant 5 pair $q grid $g against variant 4, Qwen3-1.7B, 8 units" $PY bench_fused.py --idx8 $i17 --source $s17 \
+                --kernel 6 --no-torch --units 8 --repeat 3 --decode-threads 512 --h5-pair $q --h5-carveout default --h5-grid $g --out $F
+            for c in all_ok all_identical_to_variant4 identity_mutant_caught mutant_caught; do
+                v=$(field $F "d['summary']['$c']"); log "CHECK pair $q $g $c: $v"; [ "$v" = "True" ] || OK=0
+            done
+        done
+    done
+    log "H: all checks True: $OK"
+    finish
+fi
 
 # ---------------------------------------------------------------- A: correctness
 s06=$W/src06; i06=$W/idx8_06; d06=$W/df11_06
