@@ -1,0 +1,22 @@
+== v 4 1016 instr 93710 samples; executed 425323451
+ stalls: barrier 14.7%, branch_resolving 2.9%, long_sb 30.0%, math 4.0%, mio 5.5%, not_selected 7.7%, selected 4.8%, short_sb 19.0%, wait 9.5%, barrier (Not Issued) 6.5%, long_sb (Not Issued) 15.8%, mio (Not Issued) 4.0%, short_sb (Not Issued) 9.7%, wait (Not Issued) 3.4%
+ top ops (exec share, sample share): [('IMAD', 16.9, 9.7), ('SHF', 14.7, 34.2), ('LOP3', 14.1, 2.5), ('ISETP', 6.5, 6.3), ('BRA', 5.2, 4.3), ('IADD3', 5.2, 1.8), ('STS', 5.0, 8.4), ('BSYNC', 4.8, 2.2), ('FFMA', 3.9, 0.6), ('BSSY', 3.4, 2.6), ('LEA', 3.3, 2.2), ('LDG', 3.2, 4.8), ('VIADD', 2.9, 1.2), ('LDS', 2.5, 1.4)]
+    14.3%  exec    5646459        SHF.L.U32 R10, R8, R31, RZ
+    12.3%  exec     256512  @P0   EXIT
+     8.4%  exec    6071121        SHF.R.U32.HI R9, RZ, 0x1c, R35
+     4.8%  exec     256512        SHF.L.U64.HI R14, R26, R23, R14
+     3.3%  exec     641280        STS.U8 [R9], R4
+     2.6%  exec    6071121  @P0   BRA 0x76427f7bbb40
+     2.5%  exec     256512        BSSY B1, 0x76427f7bd6a0
+     2.2%  exec     513024        STS [R17], R8
+== v 5 1112 instr 101794 samples; executed 419366100
+ stalls: barrier 5.1%, branch_resolving 1.5%, long_sb 31.2%, math 5.2%, mio 6.1%, not_selected 7.7%, selected 5.1%, short_sb 25.7%, wait 10.2%, barrier (Not Issued) 2.8%, long_sb (Not Issued) 16.7%, math (Not Issued) 2.2%, mio (Not Issued) 5.5%, short_sb (Not Issued) 15.1%, wait (Not Issued) 4.1%
+ top ops (exec share, sample share): [('IMAD', 19.3, 10.8), ('SHF', 14.9, 41.7), ('LOP3', 14.2, 5.1), ('IADD3', 6.5, 7.0), ('ISETP', 5.6, 2.7), ('LEA', 5.1, 4.8), ('BRA', 4.9, 7.6), ('STS', 4.5, 2.6), ('FFMA', 3.9, 0.7), ('LDG', 2.7, 4.8), ('LDS', 2.5, 2.3), ('BSYNC', 2.1, 1.1), ('PRMT', 2.0, 0.4), ('LDC', 2.0, 1.5)]
+    22.3%  exec    6071121  @!P0  SHF.L.U32 R21, R10, R11, RZ
+     6.3%  exec    6071121        SHF.R.U32.HI R11, RZ, 0x1c, R20
+     5.2%  exec     256512  @P0   BRA 0x708feb7be7f0
+     3.8%  exec    6071121  @!P0  IADD3 R11, -R13, 0x20, RZ
+     3.3%  exec    6070913        SHF.R.U32.HI R21, RZ, 0x10, R20
+     3.2%  exec    6070913        LOP3.LUT R10, R20, 0xf, RZ, 0xc0, !PT
+     2.1%  exec    6071121  @!P0  LEA R10, P2, R18, R10, 0x2
+     1.8%  exec    6071121  @!P0  LDG.E R10, desc[UR8][R10.64]
