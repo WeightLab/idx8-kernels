@@ -55,12 +55,21 @@ Numbers are estimates from the instruction counts above, not measurements.
 | C0 | v5 with the driver's default carveout, no L1 prefetch (knob `H5_CARVEOUT`, `H5_PREFETCH=0`); also drop the 4-byte spill | yes | about 0 | L1 hit rate back to about 84%; tests whether persistence alone helps |
 | C1 | refill check once per two lookups (second lookup only after a fast first one; safe because 32 bits are available at the check and a fast lookup uses at most 12); 32-bit word index instead of 64-bit pointer | yes | -150 to -250 (refill blocks 22.3 -> 11.3 per warp in the model, plus the 64-bit increments) | half the load-use waits on the loop's critical path |
 | C2 | bitstream of the warp staged into shared memory with `cp.async.bulk` (the 32 blocks of a warp are contiguous: from `superblocks[sb]` to the next one), decode reads from shared memory | yes | about -100 (no LDG address work) | removes the L1 sector re-use problem and the long-scoreboard stalls; costs shared memory (about 0.8 KB average per warp, 2 KB+ worst case) and may drop to 2 blocks per SM |
-| C3 | multiply with tensor cores: `mma.m16n8k16` BF16 with FP32 accumulate; the 8 groups of 4 threads (4 consecutive blocks of one row each) are rows of A, and the diagonal of D holds each group's partial dot product (B is each group's own x, off-diagonals ignored) | no (tensor-core accumulation order and rounding differ from `fmaf`) | -300 to -350 (multiply 560 -> about 200: no per-element unpacking of weights and x, 1 mma per 4 weights per thread) | needs a new correctness bar: against the float64 reference (now 99.98% of values equal after rounding) and the BF16 token comparison; cuBLAS (nvjet) itself uses tensor cores |
+| C3 | multiply with tensor cores: `mma.m16n8k16` BF16 with FP32 accumulate; the 8 groups of 4 threads (4 consecutive blocks of one row each) are rows of A, and the diagonal of D holds each group's partial dot product (B is each group's own x, off-diagonals ignored) | no (tensor-core accumulation order and rounding differ from `fmaf`) | ~~-300 to -350~~ about -180 (corrected 2026-10-19, see below) | needs a new correctness bar: against the float64 reference (now 99.98% of values equal after rounding) and the BF16 token comparison; cuBLAS (nvjet) itself uses tensor cores |
 | C4 | 4 symbols per table entry | yes | fewer iterations | tried on the A100 and slower (`results/v4/PREDICTIONS.md`, README Result 7); not repeated |
 
-Expected, if C1 to C3 each deliver what the counts say and the issue rate stays at 55% (estimate): instructions
+**Correction (2026-10-19, same day, before any run of C3):** the C3 estimate above counted the whole multiply as
+removable. Counted per 8 weights from the kernel source: now 2 x (3 + 3 operations to build the bytes, 2 `__byte_perm`,
+8 shifts/masks to unpack weights and x, 4 FMA) = 40; with `mma` 2 x (3 + 3 + 2 + 1 mma) = 18. That saves 22 per 8 weights,
+176 per thread block of 64, so about -180 warp instructions of 1,658 (about 11%), not -300 to -350. Building the BF16 bytes
+and loading x and the exponents stay. The `mma` also needs all 32 lanes converged (invalid lanes multiply zeros), and
+16 chained `mma` per thread want two accumulators.
+
+~~Expected, if C1 to C3 each deliver what the counts say and the issue rate stays at 55% (estimate): instructions
 1,658 -> about 1,000 to 1,150, lm_head about 450 to 520 us (v4: 749 us unlocked), i.e. 1.9 to 2.2x cuBLAS. The end-to-end rate on Qwen3-8B
-would move from 56.7 tokens/s to about 70 to 80 (BF16 with graph: 104.6) (hypothesis). **Matching BF16 on this H200 is not within
+would move from 56.7 tokens/s to about 70 to 80 (BF16 with graph: 104.6) (hypothesis).~~ Corrected with the C3 count above
+(2026-10-19): instructions 1,658 -> about 1,230 to 1,330, lm_head about 0.75 to 0.80 of variant 4 at the same issue
+rate (about 560 to 600 us unlocked), 2.3 to 2.5x cuBLAS; Qwen3-8B about 65 to 72 tokens/s (hypothesis). **Matching BF16 on this H200 is not within
 reach of these changes** (it would need about 2.3x fewer instructions at 75% issue); the aim is the smallest loss.
 
 ## 4. The smallest-loss option that needs no new kernel
