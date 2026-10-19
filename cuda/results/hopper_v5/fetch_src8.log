@@ -1,0 +1,15 @@
+fetch 5.88 of 16.40 GB
+fetch 10.94 of 16.40 GB
+fetch 16.11 of 16.40 GB
+ok config.json
+ok generation_config.json
+ok model-00001-of-00005.safetensors
+ok model-00002-of-00005.safetensors
+ok model-00003-of-00005.safetensors
+ok model-00004-of-00005.safetensors
+ok model-00005-of-00005.safetensors
+ok model.safetensors.index.json
+ok tokenizer.json
+ok tokenizer_config.json
+ok vocab.json
+fetched 11 files, 16.40 GB, every file checked

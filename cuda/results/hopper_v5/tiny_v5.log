@@ -1,0 +1,36 @@
+lm_head: variant 5 identical to variant 4: True
+identity check on a wrong decode: caught=True
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 0.516 ms  cuBLAS 0.17343999445438385 ms  v4 decode 0.550 ms  err 2.01e-03 (cuBLAS 0.0020111591053756693) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.999927601095198, 'frac_equal_to_cublas': 0.9988416175231677, 'frac_cublas_equal_to_rounded_ref': 0.9988745261162595}
+{
+ "gpu": "NVIDIA H200",
+ "date": "2026-10-19",
+ "torch": "2.12.0+cu130",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "reference": "torch float64 on the GPU",
+ "is_hip": false,
+ "decode_threads": 768,
+ "kernel": 6,
+ "threads": "per matrix",
+ "units": 1,
+ "weights": 311164928,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 0.5161600112915039,
+ "cublas_matvec_ms": 0.17343999445438385,
+ "v4_decode_ms": 0.5496960282325745,
+ "all_identical_to_variant4": true,
+ "identity_mutant_caught": true,
+ "h5": {
+  "prefetch": 1,
+  "minb": 3,
+  "grid": "persistent"
+ },
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.999927601095198,
+ "min_frac_equal_to_cublas": 0.9988416175231677,
+ "min_frac_cublas_equal_to_rounded_ref": 0.9988745261162595,
+ "fused_over_cublas": 2.9760149204067132,
+ "decode_plus_matvec_over_fused": 1.4009919537888489
+}

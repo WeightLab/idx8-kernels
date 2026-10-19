@@ -1,0 +1,95 @@
+[04:27:39] start 2026-10-19T04:27:39Z, commit a33687083aa707fbe73a978ca47a6ad89a4b6bc0
+[04:27:39] gpu: NVIDIA H200, 143771 MiB, 580.173.02, disk 370G free
+[04:27:39] no ncu in the image; installing cuda-nsight-compute-13-0
+Setting up cuda-nsight-compute-13-0 (13.0.3-1) ...
+[04:27:52] ncu: Version 2025.3.1.0 (build 36398880) (public-release)
+[04:27:55] CUDA major (driver): 13, using cupy-cuda13x
+torch 2.12.0+cu130 cupy 14.2.0
+[04:28:11] df11pack: df11pack 0.1.0
+[04:28:11] P1: tiny model
+  wrote 5 -> /workspace/tiny_idx8
+[04:28:39] P1 OK
+[04:28:39] variant 5 on the tiny model (bit identity against variant 4)
+[04:28:45] variant 5 tiny: identical to variant 4, identity check can fail
+[04:28:45] download deepseek-ai/DeepSeek-R1-Distill-Llama-8B@6a6f4aa4197940add57724a7707d069478df56b1
+  wrote 35 -> /workspace/idx8_llama8b
+[04:30:17] download Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218
+  wrote 39 -> /workspace/idx8_8b
+[04:31:42] A0. variant 4 (bench_fused --kernel 5), Llama-8B, 8 units
+[04:31:55] exit 0
+[04:31:55] A. variant 5 (--kernel 6) prefetch 1 minb 3 grid persistent, Llama-8B, 8 units
+[04:32:08] exit 0
+[04:32:08] A. variant 5 (--kernel 6) prefetch 0 minb 3 grid persistent, Llama-8B, 8 units
+[04:32:23] exit 0
+[04:32:23] A. variant 5 (--kernel 6) prefetch 1 minb 3 grid tiles, Llama-8B, 8 units
+[04:32:35] exit 0
+[04:32:35] A. variant 5 (--kernel 6) prefetch 1 minb 4 grid persistent, Llama-8B, 8 units
+[04:32:50] exit 0
+[04:32:50] A. variant 5 (--kernel 6) prefetch 1 minb 2 grid persistent, Llama-8B, 8 units
+[04:33:04] exit 0
+[04:33:04] A. variant 5 (--kernel 6) prefetch 0 minb 3 grid tiles, Llama-8B, 8 units
+[04:33:17] exit 0
+[04:33:17] B. variant 5 defaults on Qwen3-8B (bit identity against variant 4), 8 units
+[04:33:29] exit 0
+[04:33:29] C. ncu variant 5 (defaults), --set full, 40 launches
+[04:35:23] exit 0
+[04:35:23] C. ncu variant 5 and variant 4, unlocked clocks, --set basic, 16 launches each
+[04:35:51] exit 0
+[04:36:19] exit 0
+[04:38:12] exit 0
+[04:38:21] D. tokens per second, Qwen3-8B, 512 prompt tokens, 128 new, 3 repeats
+[04:39:32] exit 0
+total 122856
+drwxr-xr-x 2 root root     4096 Oct 19 04:38 .
+drwxr-xr-x 3 root root     4096 Oct 19 04:27 ..
+-rw-r--r-- 1 root root     6423 Oct 19 04:31 bench_v4.json
+-rw-r--r-- 1 root root     3273 Oct 19 04:31 bench_v4.log
+-rw-r--r-- 1 root root     6836 Oct 19 04:32 bench_v5_p0_m3_persistent.json
+-rw-r--r-- 1 root root     4133 Oct 19 04:32 bench_v5_p0_m3_persistent.log
+-rw-r--r-- 1 root root     6836 Oct 19 04:33 bench_v5_p0_m3_tiles.json
+-rw-r--r-- 1 root root     4133 Oct 19 04:33 bench_v5_p0_m3_tiles.log
+-rw-r--r-- 1 root root     6840 Oct 19 04:33 bench_v5_p1_m2_persistent.json
+-rw-r--r-- 1 root root     4135 Oct 19 04:33 bench_v5_p1_m2_persistent.log
+-rw-r--r-- 1 root root     6838 Oct 19 04:32 bench_v5_p1_m3_persistent.json
+-rw-r--r-- 1 root root     4136 Oct 19 04:32 bench_v5_p1_m3_persistent.log
+-rw-r--r-- 1 root root     6834 Oct 19 04:32 bench_v5_p1_m3_tiles.json
+-rw-r--r-- 1 root root     4134 Oct 19 04:32 bench_v5_p1_m3_tiles.log
+-rw-r--r-- 1 root root     6842 Oct 19 04:32 bench_v5_p1_m4_persistent.json
+-rw-r--r-- 1 root root     4136 Oct 19 04:32 bench_v5_p1_m4_persistent.log
+-rw-r--r-- 1 root root     6857 Oct 19 04:33 bench_v5_qwen3-8b.json
+-rw-r--r-- 1 root root     4154 Oct 19 04:33 bench_v5_qwen3-8b.log
+-rw-r--r-- 1 root root     1384 Oct 19 04:39 e2e.log
+-rw-r--r-- 1 root root     6480 Oct 19 04:39 e2e_Qwen3-8B_NVIDIA_H200.json
+-rw-r--r-- 1 root root      428 Oct 19 04:30 fetch_src8.log
+-rw-r--r-- 1 root root      502 Oct 19 04:29 fetch_src_llama8b.log
+-rw-r--r-- 1 root root    22349 Oct 19 04:39 gpu_monitor.csv
+-rw-r--r-- 1 root root     6374 Oct 19 04:28 ncu_p1_tiny.log
+-rw-r--r-- 1 root root   979832 Oct 19 04:38 ncu_v4.csv
+-rw-r--r-- 1 root root        0 Oct 19 04:38 ncu_v4.csv.err
+-rw-r--r-- 1 root root     6703 Oct 19 04:38 ncu_v4.log
+-rw-r--r-- 1 root root 57931382 Oct 19 04:38 ncu_v4.ncu-rep
+-rw-r--r-- 1 root root   839030 Oct 19 04:38 ncu_v4.raw.csv
+-rw-r--r-- 1 root root        0 Oct 19 04:38 ncu_v4.raw.csv.err
+-rw-r--r-- 1 root root   172214 Oct 19 04:38 ncu_v4_clocknone.csv
+-rw-r--r-- 1 root root        0 Oct 19 04:38 ncu_v4_clocknone.csv.err
+-rw-r--r-- 1 root root     4746 Oct 19 04:36 ncu_v4_clocknone.log
+-rw-r--r-- 1 root root  1178617 Oct 19 04:36 ncu_v4_clocknone.ncu-rep
+-rw-r--r-- 1 root root   107285 Oct 19 04:38 ncu_v4_clocknone.raw.csv
+-rw-r--r-- 1 root root        0 Oct 19 04:38 ncu_v4_clocknone.raw.csv.err
+-rw-r--r-- 1 root root   985699 Oct 19 04:38 ncu_v5.csv
+-rw-r--r-- 1 root root        0 Oct 19 04:38 ncu_v5.csv.err
+-rw-r--r-- 1 root root     7565 Oct 19 04:35 ncu_v5.log
+-rw-r--r-- 1 root root 61037726 Oct 19 04:35 ncu_v5.ncu-rep
+-rw-r--r-- 1 root root   846872 Oct 19 04:38 ncu_v5.raw.csv
+-rw-r--r-- 1 root root        0 Oct 19 04:38 ncu_v5.raw.csv.err
+-rw-r--r-- 1 root root   161502 Oct 19 04:38 ncu_v5_clocknone.csv
+-rw-r--r-- 1 root root        0 Oct 19 04:38 ncu_v5_clocknone.csv.err
+-rw-r--r-- 1 root root     5607 Oct 19 04:35 ncu_v5_clocknone.log
+-rw-r--r-- 1 root root  1168752 Oct 19 04:35 ncu_v5_clocknone.ncu-rep
+-rw-r--r-- 1 root root   107473 Oct 19 04:38 ncu_v5_clocknone.raw.csv
+-rw-r--r-- 1 root root        0 Oct 19 04:38 ncu_v5_clocknone.raw.csv.err
+-rw-r--r-- 1 root root    14116 Oct 19 04:27 nvidia_smi_q.txt
+-rw-r--r-- 1 root root     3310 Oct 19 04:28 pip_freeze.txt
+-rw-r--r-- 1 root root     2093 Oct 19 04:39 run.log
+-rw-r--r-- 1 root root     1336 Oct 19 04:28 tiny_v5.log
+[04:39:32] ALL DONE

@@ -1,0 +1,54 @@
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 7037 (/usr/bin/python3.12)
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+mutant (signs flipped): error 2, caught=True
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+lm_head                  fused 810.241 ms  cuBLAS 0.43881601095199585 ms  v4 decode 0.966 ms  err 2.69e-03 (cuBLAS 0.0026897304919117223) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998830464071856, 'frac_equal_to_cublas': 0.9977077095808383, 'frac_cublas_equal_to_rounded_ref': 0.9976921157684631}
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+==PROF== Profiling "fused_matvec4_idx8_v4": 0%....50%....100% - 10 passes
+model.layers.0           fused 0.783 ms  cuBLAS 1.250815987586975 ms  v4 decode 0.463 ms  err 1.55e-03 (cuBLAS 0.0015503374515473895) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999534970238095, 'frac_equal_to_cublas': 0.9980701264880952, 'frac_cublas_equal_to_rounded_ref': 0.998046875}
+model.layers.1           fused 0.820 ms  cuBLAS 1.2904640436172485 ms  v4 decode 0.464 ms  err 2.08e-03 (cuBLAS 0.0020834770028333367) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998837425595238, 'frac_equal_to_cublas': 0.9979538690476191, 'frac_cublas_equal_to_rounded_ref': 0.9980003720238095}
+model.layers.2           fused 0.842 ms  cuBLAS 1.2831679582595825 ms  v4 decode 0.456 ms  err 3.17e-03 (cuBLAS 0.003165134587932969) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302455357143, 'frac_equal_to_cublas': 0.9978608630952381, 'frac_cublas_equal_to_rounded_ref': 0.9978841145833334}
+model.layers.3           fused 0.807 ms  cuBLAS 0.9858239889144897 ms  v4 decode 0.453 ms  err 2.08e-03 (cuBLAS 0.002077612148686184) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9997907366071429, 'frac_equal_to_cublas': 0.9979306175595238, 'frac_cublas_equal_to_rounded_ref': 0.9979771205357143}
+model.layers.4           fused 0.638 ms  cuBLAS 0.9421120285987854 ms  v4 decode 0.447 ms  err 2.33e-03 (cuBLAS 0.0023314291048589985) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302455357143, 'frac_equal_to_cublas': 0.9978841145833334, 'frac_cublas_equal_to_rounded_ref': 0.9979073660714286}
+model.layers.5           fused 0.687 ms  cuBLAS 0.9458240270614624 ms  v4 decode 0.455 ms  err 3.12e-03 (cuBLAS 0.003123086897388156) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999767485119048, 'frac_equal_to_cublas': 0.998046875, 'frac_cublas_equal_to_rounded_ref': 0.9980236235119048}
+model.layers.6           fused 0.656 ms  cuBLAS 0.9350720047950745 ms  v4 decode 0.450 ms  err 1.97e-03 (cuBLAS 0.0019696804112294187) ok=True {'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998139880952381, 'frac_equal_to_cublas': 0.9981166294642857, 'frac_cublas_equal_to_rounded_ref': 0.9981631324404762}
+{
+ "gpu": "NVIDIA H200",
+ "date": "2026-10-19",
+ "torch": "2.12.0+cu130",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "reference": "torch float64 on the GPU",
+ "is_hip": false,
+ "decode_threads": 768,
+ "kernel": 5,
+ "threads": "per matrix",
+ "units": 8,
+ "weights": 2052063232,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 815.4746627211571,
+ "cublas_matvec_ms": 8.072096049785614,
+ "v4_decode_ms": 4.15407994389534,
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9997907366071429,
+ "min_frac_equal_to_cublas": 0.9977077095808383,
+ "min_frac_cublas_equal_to_rounded_ref": 0.9976921157684631,
+ "fused_over_cublas": 101.02390478156107,
+ "decode_plus_matvec_over_fused": 0.014992711058469227
+}
+==PROF== Disconnected from process 7037
+==PROF== Report: /workspace/results/hopper_v5/ncu_v4_clocknone.ncu-rep

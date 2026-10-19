@@ -1,0 +1,162 @@
+== hopper_v5/ncu_v4
+[0] fused_matvec4_idx8_v4                            grid=  16032 dur=980.8us dram=15.0% (723 GB/s, read 706 MB) sm=55.0% issue=55.4% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=46.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 31%, short_scoreboard 20%, barrier 15%, wait 10%
+[1] fused_matvec4_idx8_v4                            grid=  16032 dur=979.4us dram=15.1% (724 GB/s, read 706 MB) sm=54.9% issue=55.5% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=46.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 31%, short_scoreboard 20%, barrier 15%, wait 10%
+[2] fused_matvec4_idx8_v4                            grid=  16032 dur=979.1us dram=15.1% (725 GB/s, read 706 MB) sm=54.9% issue=55.5% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=46.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 15%, wait 10%
+[3] fused_matvec4_idx8_v4                            grid=  16032 dur=979.9us dram=15.0% (724 GB/s, read 706 MB) sm=54.9% issue=55.5% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=46.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 15%, wait 10%
+[4] fused_matvec4_idx8_v4                            grid=  16032 dur=979.7us dram=15.0% (724 GB/s, read 706 MB) sm=54.9% issue=55.5% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=46.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 15%, wait 10%
+[5] fused_matvec4_idx8_v4                            grid=  16032 dur=979.2us dram=15.1% (724 GB/s, read 706 MB) sm=54.9% issue=55.5% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=46.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 15%, wait 10%
+[6] fused_matvec4_idx8_v4                            grid=  16032 dur=978.3us dram=15.1% (725 GB/s, read 706 MB) sm=54.9% issue=55.5% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=46.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 15%, wait 10%
+[7] fused_matvec4_idx8_v4                            grid=    512 dur=57.2us dram=9.2% (441 GB/s, read 25 MB) sm=37.7% issue=52.0% warps_active=65.3% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=50.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 27%, short_scoreboard 20%, barrier 13%, wait 11%
+[8] fused_matvec4_idx8_v4                            grid=    128 dur=22.8us dram=5.8% (276 GB/s, read 6 MB) sm=23.1% issue=33.9% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=48.3%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 29%, wait 20%, barrier 16%, short_scoreboard 15%
+[9] fused_matvec4_idx8_v4                            grid=    128 dur=17.0us dram=7.3% (350 GB/s, read 6 MB) sm=26.8% issue=33.2% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=47.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 35%, short_scoreboard 20%, wait 19%, barrier 7%
+[10] fused_matvec4_idx8_v4                            grid=    512 dur=44.2us dram=10.7% (515 GB/s, read 23 MB) sm=40.5% issue=48.3% warps_active=62.5% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 31%, short_scoreboard 19%, wait 10%, not_selected 10%
+[11] fused_matvec4_idx8_v4                            grid=   1792 dur=119.6us dram=14.3% (686 GB/s, read 79 MB) sm=49.7% issue=52.7% warps_active=71.0% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.6%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 12%, wait 10%
+[12] fused_matvec4_idx8_v4                            grid=   1792 dur=119.5us dram=14.3% (686 GB/s, read 79 MB) sm=49.3% issue=53.3% warps_active=70.9% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 33%, short_scoreboard 19%, barrier 12%, wait 10%
+[13] fused_matvec4_idx8_v4                            grid=   2048 dur=125.3us dram=13.6% (654 GB/s, read 79 MB) sm=49.4% issue=52.5% warps_active=61.9% regs=38 smem/blk=49.5KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 35%, short_scoreboard 18%, barrier 15%, wait 11%
+[14] fused_matvec4_idx8_v4                            grid=    512 dur=56.5us dram=9.3% (447 GB/s, read 25 MB) sm=37.9% issue=51.5% warps_active=65.5% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=50.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 26%, short_scoreboard 20%, barrier 14%, wait 11%
+[15] fused_matvec4_idx8_v4                            grid=    128 dur=22.8us dram=5.7% (276 GB/s, read 6 MB) sm=23.9% issue=35.2% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=48.3%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, wait 20%, barrier 17%, short_scoreboard 15%
+[16] fused_matvec4_idx8_v4                            grid=    128 dur=16.9us dram=7.3% (352 GB/s, read 6 MB) sm=27.4% issue=35.1% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=47.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 35%, short_scoreboard 20%, wait 19%, branch_resolving 6%
+[17] fused_matvec4_idx8_v4                            grid=    512 dur=44.5us dram=10.6% (511 GB/s, read 23 MB) sm=38.5% issue=47.9% warps_active=62.4% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, short_scoreboard 19%, wait 10%, not_selected 10%
+[18] fused_matvec4_idx8_v4                            grid=   1792 dur=119.8us dram=14.3% (686 GB/s, read 79 MB) sm=49.7% issue=53.0% warps_active=71.0% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.7%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 33%, short_scoreboard 20%, barrier 12%, wait 10%
+[19] fused_matvec4_idx8_v4                            grid=   1792 dur=119.8us dram=14.2% (683 GB/s, read 79 MB) sm=50.0% issue=53.3% warps_active=70.8% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 33%, short_scoreboard 19%, barrier 12%, wait 10%
+[20] fused_matvec4_idx8_v4                            grid=   2048 dur=121.7us dram=14.0% (672 GB/s, read 79 MB) sm=49.1% issue=52.5% warps_active=61.9% regs=38 smem/blk=49.5KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 35%, short_scoreboard 18%, barrier 15%, wait 11%
+[21] fused_matvec4_idx8_v4                            grid=    512 dur=55.5us dram=9.5% (455 GB/s, read 25 MB) sm=38.5% issue=52.2% warps_active=65.4% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=50.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 27%, short_scoreboard 20%, barrier 13%, wait 11%
+[22] fused_matvec4_idx8_v4                            grid=    128 dur=24.5us dram=5.4% (257 GB/s, read 6 MB) sm=24.2% issue=34.6% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=48.3%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 31%, wait 20%, barrier 15%, short_scoreboard 15%
+[23] fused_matvec4_idx8_v4                            grid=    128 dur=16.9us dram=7.3% (352 GB/s, read 6 MB) sm=26.9% issue=34.9% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=47.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 35%, short_scoreboard 20%, wait 19%, branch_resolving 6%
+[24] fused_matvec4_idx8_v4                            grid=    512 dur=43.8us dram=10.8% (519 GB/s, read 23 MB) sm=40.6% issue=48.7% warps_active=62.3% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, short_scoreboard 19%, wait 10%, not_selected 10%
+[25] fused_matvec4_idx8_v4                            grid=   1792 dur=120.2us dram=14.2% (683 GB/s, read 79 MB) sm=50.0% issue=52.9% warps_active=70.9% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.6%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 12%, wait 10%
+[26] fused_matvec4_idx8_v4                            grid=   1792 dur=118.8us dram=14.3% (689 GB/s, read 79 MB) sm=50.3% issue=53.0% warps_active=70.9% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 12%, wait 10%
+[27] fused_matvec4_idx8_v4                            grid=   2048 dur=122.2us dram=13.9% (669 GB/s, read 79 MB) sm=49.3% issue=52.6% warps_active=61.9% regs=38 smem/blk=49.5KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 35%, short_scoreboard 18%, barrier 15%, wait 11%
+[28] fused_matvec4_idx8_v4                            grid=    512 dur=55.3us dram=9.5% (457 GB/s, read 25 MB) sm=39.1% issue=51.7% warps_active=65.9% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=50.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 26%, short_scoreboard 20%, barrier 14%, wait 11%
+[29] fused_matvec4_idx8_v4                            grid=    128 dur=23.3us dram=5.6% (271 GB/s, read 6 MB) sm=24.2% issue=34.7% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=48.3%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, wait 21%, barrier 15%, short_scoreboard 15%
+[30] fused_matvec4_idx8_v4                            grid=    128 dur=16.7us dram=7.4% (356 GB/s, read 6 MB) sm=27.1% issue=33.8% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=47.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 37%, short_scoreboard 20%, wait 19%, branch_resolving 6%
+[31] fused_matvec4_idx8_v4                            grid=    512 dur=42.6us dram=11.1% (534 GB/s, read 23 MB) sm=39.2% issue=47.7% warps_active=62.4% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 31%, short_scoreboard 19%, wait 10%, not_selected 10%
+[32] fused_matvec4_idx8_v4                            grid=   1792 dur=119.7us dram=14.2% (685 GB/s, read 79 MB) sm=49.9% issue=53.0% warps_active=70.9% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.6%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 12%, wait 10%
+[33] fused_matvec4_idx8_v4                            grid=   1792 dur=119.6us dram=14.3% (686 GB/s, read 79 MB) sm=50.1% issue=53.1% warps_active=70.9% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 33%, short_scoreboard 19%, barrier 12%, wait 10%
+[34] fused_matvec4_idx8_v4                            grid=   2048 dur=123.2us dram=13.8% (666 GB/s, read 79 MB) sm=49.0% issue=52.5% warps_active=61.9% regs=38 smem/blk=49.5KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 35%, short_scoreboard 18%, barrier 15%, wait 11%
+[35] fused_matvec4_idx8_v4                            grid=    512 dur=56.2us dram=9.4% (450 GB/s, read 25 MB) sm=37.3% issue=52.0% warps_active=65.5% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=50.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 26%, short_scoreboard 20%, barrier 13%, wait 11%
+[36] fused_matvec4_idx8_v4                            grid=    128 dur=22.6us dram=5.8% (278 GB/s, read 6 MB) sm=23.5% issue=34.6% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=48.3%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, wait 20%, barrier 16%, short_scoreboard 15%
+[37] fused_matvec4_idx8_v4                            grid=    128 dur=16.6us dram=7.5% (359 GB/s, read 6 MB) sm=27.7% issue=33.4% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=47.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 36%, short_scoreboard 20%, wait 19%, branch_resolving 6%
+[38] fused_matvec4_idx8_v4                            grid=    512 dur=46.1us dram=10.3% (494 GB/s, read 23 MB) sm=40.5% issue=48.2% warps_active=62.3% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, short_scoreboard 19%, wait 10%, not_selected 10%
+[39] fused_matvec4_idx8_v4                            grid=   1792 dur=120.0us dram=14.2% (684 GB/s, read 79 MB) sm=49.8% issue=53.0% warps_active=70.8% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=44.7%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 20%, barrier 12%, wait 10%
+== hopper_v5/ncu_v5
+[0] fused_matvec5_idx8_v4                            grid=    396 dur=1073.1us dram=13.8% (662 GB/s, read 707 MB) sm=49.4% issue=50.3% warps_active=68.4% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[1] fused_matvec5_idx8_v4                            grid=    396 dur=1072.9us dram=13.8% (662 GB/s, read 707 MB) sm=49.6% issue=50.3% warps_active=68.4% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 33%, short_scoreboard 27%, wait 10%, not_selected 9%
+[2] fused_matvec5_idx8_v4                            grid=    396 dur=1074.7us dram=13.7% (661 GB/s, read 707 MB) sm=49.5% issue=50.3% warps_active=68.4% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[3] fused_matvec5_idx8_v4                            grid=    396 dur=1073.7us dram=13.8% (662 GB/s, read 707 MB) sm=49.4% issue=50.3% warps_active=68.4% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[4] fused_matvec5_idx8_v4                            grid=    396 dur=1072.8us dram=13.8% (662 GB/s, read 707 MB) sm=49.5% issue=50.3% warps_active=68.3% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 33%, short_scoreboard 27%, wait 10%, not_selected 9%
+[5] fused_matvec5_idx8_v4                            grid=    396 dur=1073.8us dram=13.8% (662 GB/s, read 707 MB) sm=49.5% issue=50.3% warps_active=68.3% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[6] fused_matvec5_idx8_v4                            grid=    396 dur=1073.3us dram=13.8% (662 GB/s, read 707 MB) sm=49.5% issue=50.3% warps_active=68.4% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 33%, short_scoreboard 27%, wait 10%, not_selected 9%
+[7] fused_matvec5_idx8_v4                            grid=    396 dur=1073.7us dram=13.8% (662 GB/s, read 707 MB) sm=49.4% issue=50.3% warps_active=68.3% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[8] fused_matvec5_idx8_v4                            grid=    396 dur=1073.8us dram=13.8% (662 GB/s, read 707 MB) sm=49.4% issue=50.3% warps_active=68.4% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=49.0%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[9] fused_matvec5_idx8_v4                            grid=    396 dur=69.0us dram=7.6% (367 GB/s, read 25 MB) sm=39.9% issue=50.9% warps_active=63.5% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=51.6%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 29%, short_scoreboard 21%, wait 12%, barrier 11%
+[10] fused_matvec5_idx8_v4                            grid=    128 dur=26.4us dram=5.0% (238 GB/s, read 6 MB) sm=22.9% issue=33.5% warps_active=24.8% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=48.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 27%, wait 20%, short_scoreboard 18%, barrier 16%
+[11] fused_matvec5_idx8_v4                            grid=    128 dur=18.9us dram=6.6% (315 GB/s, read 6 MB) sm=26.3% issue=35.0% warps_active=24.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 31%, short_scoreboard 24%, wait 20%, lg_throttle 6%
+[12] fused_matvec5_idx8_v4                            grid=    396 dur=63.4us dram=7.5% (361 GB/s, read 23 MB) sm=35.5% issue=49.0% warps_active=63.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=45.4%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, short_scoreboard 25%, wait 10%, not_selected 9%
+[13] fused_matvec5_idx8_v4                            grid=    396 dur=136.4us dram=12.6% (605 GB/s, read 79 MB) sm=44.1% issue=50.3% warps_active=71.0% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.3%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 8%
+[14] fused_matvec5_idx8_v4                            grid=    396 dur=135.8us dram=12.6% (607 GB/s, read 79 MB) sm=44.2% issue=50.4% warps_active=70.9% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=46.9%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[15] fused_matvec5_idx8_v4                            grid=    396 dur=149.8us dram=11.4% (549 GB/s, read 79 MB) sm=42.1% issue=45.1% warps_active=62.8% regs=40 smem/blk=49.5KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 42%, short_scoreboard 22%, wait 10%, barrier 8%
+[16] fused_matvec5_idx8_v4                            grid=    396 dur=69.8us dram=7.5% (363 GB/s, read 25 MB) sm=39.3% issue=51.4% warps_active=63.6% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=51.6%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 29%, short_scoreboard 21%, wait 12%, barrier 11%
+[17] fused_matvec5_idx8_v4                            grid=    128 dur=26.6us dram=4.9% (237 GB/s, read 6 MB) sm=22.5% issue=33.7% warps_active=24.8% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=48.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 28%, wait 20%, short_scoreboard 18%, barrier 16%
+[18] fused_matvec5_idx8_v4                            grid=    128 dur=19.1us dram=6.5% (312 GB/s, read 6 MB) sm=27.1% issue=34.0% warps_active=24.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 24%, wait 20%, lg_throttle 6%
+[19] fused_matvec5_idx8_v4                            grid=    396 dur=63.6us dram=7.4% (358 GB/s, read 23 MB) sm=36.1% issue=48.6% warps_active=63.6% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=45.4%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 31%, short_scoreboard 25%, wait 10%, not_selected 9%
+[20] fused_matvec5_idx8_v4                            grid=    396 dur=136.7us dram=12.5% (603 GB/s, read 79 MB) sm=43.7% issue=50.4% warps_active=71.0% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.4%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 26%, wait 10%, not_selected 8%
+[21] fused_matvec5_idx8_v4                            grid=    396 dur=137.3us dram=12.5% (601 GB/s, read 79 MB) sm=44.2% issue=50.4% warps_active=71.0% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=46.9%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[22] fused_matvec5_idx8_v4                            grid=    396 dur=147.8us dram=11.6% (557 GB/s, read 79 MB) sm=42.3% issue=45.0% warps_active=62.8% regs=40 smem/blk=49.5KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 42%, short_scoreboard 22%, wait 10%, barrier 8%
+[23] fused_matvec5_idx8_v4                            grid=    396 dur=69.2us dram=7.6% (366 GB/s, read 25 MB) sm=40.0% issue=51.3% warps_active=63.6% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=51.6%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 29%, short_scoreboard 21%, wait 12%, barrier 11%
+[24] fused_matvec5_idx8_v4                            grid=    128 dur=26.6us dram=4.9% (237 GB/s, read 6 MB) sm=22.9% issue=33.5% warps_active=24.8% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=48.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 28%, wait 20%, short_scoreboard 18%, barrier 16%
+[25] fused_matvec5_idx8_v4                            grid=    128 dur=18.7us dram=6.6% (319 GB/s, read 6 MB) sm=26.7% issue=34.7% warps_active=24.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 32%, short_scoreboard 25%, wait 21%, not_selected 5%
+[26] fused_matvec5_idx8_v4                            grid=    396 dur=63.9us dram=7.4% (357 GB/s, read 23 MB) sm=35.3% issue=48.8% warps_active=63.8% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=45.4%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, short_scoreboard 25%, wait 10%, not_selected 9%
+[27] fused_matvec5_idx8_v4                            grid=    396 dur=136.6us dram=12.5% (604 GB/s, read 79 MB) sm=44.1% issue=50.4% warps_active=71.0% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.4%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 26%, wait 10%, not_selected 8%
+[28] fused_matvec5_idx8_v4                            grid=    396 dur=135.6us dram=12.6% (608 GB/s, read 79 MB) sm=43.9% issue=50.6% warps_active=70.9% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=46.8%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[29] fused_matvec5_idx8_v4                            grid=    396 dur=147.5us dram=11.6% (559 GB/s, read 79 MB) sm=42.1% issue=45.1% warps_active=62.7% regs=40 smem/blk=49.5KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 42%, short_scoreboard 22%, wait 10%, barrier 8%
+[30] fused_matvec5_idx8_v4                            grid=    396 dur=68.5us dram=7.7% (370 GB/s, read 25 MB) sm=39.1% issue=51.0% warps_active=63.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=51.6%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, short_scoreboard 21%, wait 12%, barrier 11%
+[31] fused_matvec5_idx8_v4                            grid=    128 dur=26.9us dram=4.9% (234 GB/s, read 6 MB) sm=23.0% issue=33.3% warps_active=24.8% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=48.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 29%, wait 20%, short_scoreboard 18%, barrier 15%
+[32] fused_matvec5_idx8_v4                            grid=    128 dur=19.0us dram=6.5% (313 GB/s, read 6 MB) sm=26.1% issue=34.2% warps_active=24.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 33%, short_scoreboard 23%, wait 20%, lg_throttle 6%
+[33] fused_matvec5_idx8_v4                            grid=    396 dur=63.1us dram=7.5% (361 GB/s, read 23 MB) sm=35.7% issue=48.6% warps_active=63.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=45.4%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 30%, short_scoreboard 25%, wait 10%, not_selected 9%
+[34] fused_matvec5_idx8_v4                            grid=    396 dur=137.0us dram=12.5% (603 GB/s, read 79 MB) sm=44.1% issue=50.3% warps_active=71.0% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.4%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 26%, wait 10%, not_selected 8%
+[35] fused_matvec5_idx8_v4                            grid=    396 dur=136.9us dram=12.5% (601 GB/s, read 79 MB) sm=44.0% issue=50.5% warps_active=71.0% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=46.8%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 34%, short_scoreboard 27%, wait 10%, not_selected 9%
+[36] fused_matvec5_idx8_v4                            grid=    396 dur=147.9us dram=11.6% (556 GB/s, read 79 MB) sm=42.0% issue=44.9% warps_active=62.7% regs=40 smem/blk=49.5KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.2%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 42%, short_scoreboard 22%, wait 10%, barrier 8%
+[37] fused_matvec5_idx8_v4                            grid=    396 dur=68.6us dram=7.7% (369 GB/s, read 25 MB) sm=39.6% issue=51.5% warps_active=63.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=51.6%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 29%, short_scoreboard 21%, wait 12%, barrier 11%
+[38] fused_matvec5_idx8_v4                            grid=    128 dur=27.4us dram=4.8% (230 GB/s, read 6 MB) sm=22.8% issue=33.2% warps_active=24.8% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=48.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 28%, wait 20%, short_scoreboard 19%, barrier 16%
+[39] fused_matvec5_idx8_v4                            grid=    128 dur=18.3us dram=6.8% (326 GB/s, read 6 MB) sm=27.0% issue=34.1% warps_active=24.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=47.1%
+      stalls (share of non-'selected' stall ratio): long_scoreboard 31%, short_scoreboard 24%, wait 20%, lg_throttle 6%

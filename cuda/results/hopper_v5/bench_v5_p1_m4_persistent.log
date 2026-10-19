@@ -1,0 +1,50 @@
+lm_head: variant 5 identical to variant 4: True
+identity check on a wrong decode: caught=True
+mutant (signs flipped): error 2, caught=True
+lm_head                  fused 0.879 ms  cuBLAS 0.2601439952850342 ms  v4 decode 0.912 ms  err 2.69e-03 (cuBLAS 0.0026897304919117223) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998830464071856, 'frac_equal_to_cublas': 0.9977077095808383, 'frac_cublas_equal_to_rounded_ref': 0.9976921157684631}
+model.layers.0: variant 5 identical to variant 4: True
+model.layers.0           fused 0.469 ms  cuBLAS 0.1759200021624565 ms  v4 decode 0.395 ms  err 1.55e-03 (cuBLAS 0.0015503374515473895) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999534970238095, 'frac_equal_to_cublas': 0.9980701264880952, 'frac_cublas_equal_to_rounded_ref': 0.998046875}
+model.layers.1: variant 5 identical to variant 4: True
+model.layers.1           fused 0.468 ms  cuBLAS 0.17052800208330154 ms  v4 decode 0.392 ms  err 2.08e-03 (cuBLAS 0.0020834770028333367) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998837425595238, 'frac_equal_to_cublas': 0.9979538690476191, 'frac_cublas_equal_to_rounded_ref': 0.9980003720238095}
+model.layers.2: variant 5 identical to variant 4: True
+model.layers.2           fused 0.464 ms  cuBLAS 0.1688000038266182 ms  v4 decode 0.392 ms  err 3.17e-03 (cuBLAS 0.003165134587932969) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302455357143, 'frac_equal_to_cublas': 0.9978608630952381, 'frac_cublas_equal_to_rounded_ref': 0.9978841145833334}
+model.layers.3: variant 5 identical to variant 4: True
+model.layers.3           fused 0.469 ms  cuBLAS 0.17447999864816666 ms  v4 decode 0.391 ms  err 2.08e-03 (cuBLAS 0.002077612148686184) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9997907366071429, 'frac_equal_to_cublas': 0.9979306175595238, 'frac_cublas_equal_to_rounded_ref': 0.9979771205357143}
+model.layers.4: variant 5 identical to variant 4: True
+model.layers.4           fused 0.464 ms  cuBLAS 0.17422400414943695 ms  v4 decode 0.392 ms  err 2.33e-03 (cuBLAS 0.0023314291048589985) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999302455357143, 'frac_equal_to_cublas': 0.9978841145833334, 'frac_cublas_equal_to_rounded_ref': 0.9979073660714286}
+model.layers.5: variant 5 identical to variant 4: True
+model.layers.5           fused 0.460 ms  cuBLAS 0.1716959998011589 ms  v4 decode 0.390 ms  err 3.12e-03 (cuBLAS 0.003123086897388156) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9999767485119048, 'frac_equal_to_cublas': 0.998046875, 'frac_cublas_equal_to_rounded_ref': 0.9980236235119048}
+model.layers.6: variant 5 identical to variant 4: True
+model.layers.6           fused 0.467 ms  cuBLAS 0.17185600101947784 ms  v4 decode 0.393 ms  err 1.97e-03 (cuBLAS 0.0019696804112294187) ok=True {'identical_to_variant4': True, 'same_on_rerun': True, 'frac_equal_to_rounded_ref': 0.9998139880952381, 'frac_equal_to_cublas': 0.9981166294642857, 'frac_cublas_equal_to_rounded_ref': 0.9981631324404762}
+{
+ "gpu": "NVIDIA H200",
+ "date": "2026-10-19",
+ "torch": "2.12.0+cu130",
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "reference": "torch float64 on the GPU",
+ "is_hip": false,
+ "decode_threads": 768,
+ "kernel": 6,
+ "threads": "per matrix",
+ "units": 8,
+ "weights": 2052063232,
+ "all_ok": true,
+ "mutant_caught": true,
+ "fused_ms": 4.1398560255765915,
+ "cublas_matvec_ms": 1.4676480069756508,
+ "v4_decode_ms": 3.659024029970169,
+ "all_identical_to_variant4": true,
+ "identity_mutant_caught": true,
+ "h5": {
+  "prefetch": 1,
+  "minb": 4,
+  "grid": "persistent"
+ },
+ "all_same_on_rerun": true,
+ "min_frac_equal_to_rounded_ref": 0.9997907366071429,
+ "min_frac_equal_to_cublas": 0.9977077095808383,
+ "min_frac_cublas_equal_to_rounded_ref": 0.9976921157684631,
+ "fused_over_cublas": 2.820741762261852,
+ "decode_plus_matvec_over_fused": 1.2383696450486552
+}

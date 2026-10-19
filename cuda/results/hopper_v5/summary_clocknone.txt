@@ -1,0 +1,66 @@
+== hopper_v5/ncu_v4_clocknone
+[0] fused_matvec4_idx8_v4                            grid=  16032 dur=748.6us dram=19.7% (n/a GB/s, read n/a MB) sm=54.5% issue=n/a% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[1] fused_matvec4_idx8_v4                            grid=  16032 dur=748.9us dram=19.7% (n/a GB/s, read n/a MB) sm=54.4% issue=n/a% warps_active=73.2% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[2] fused_matvec4_idx8_v4                            grid=  16032 dur=748.4us dram=19.7% (n/a GB/s, read n/a MB) sm=54.5% issue=n/a% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[3] fused_matvec4_idx8_v4                            grid=  16032 dur=750.2us dram=19.6% (n/a GB/s, read n/a MB) sm=54.3% issue=n/a% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[4] fused_matvec4_idx8_v4                            grid=  16032 dur=749.3us dram=19.7% (n/a GB/s, read n/a MB) sm=54.4% issue=n/a% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[5] fused_matvec4_idx8_v4                            grid=  16032 dur=749.1us dram=19.7% (n/a GB/s, read n/a MB) sm=54.4% issue=n/a% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[6] fused_matvec4_idx8_v4                            grid=  16032 dur=749.6us dram=19.7% (n/a GB/s, read n/a MB) sm=54.4% issue=n/a% warps_active=73.3% regs=38 smem/blk=53.6KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[7] fused_matvec4_idx8_v4                            grid=    512 dur=45.6us dram=11.5% (n/a GB/s, read n/a MB) sm=35.7% issue=n/a% warps_active=65.8% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[8] fused_matvec4_idx8_v4                            grid=    128 dur=20.1us dram=6.5% (n/a GB/s, read n/a MB) sm=21.0% issue=n/a% warps_active=24.8% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[9] fused_matvec4_idx8_v4                            grid=    128 dur=14.9us dram=8.3% (n/a GB/s, read n/a MB) sm=23.2% issue=n/a% warps_active=24.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[10] fused_matvec4_idx8_v4                            grid=    512 dur=41.3us dram=11.5% (n/a GB/s, read n/a MB) sm=31.7% issue=n/a% warps_active=62.3% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[11] fused_matvec4_idx8_v4                            grid=   1792 dur=94.4us dram=18.1% (n/a GB/s, read n/a MB) sm=47.9% issue=n/a% warps_active=70.9% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[12] fused_matvec4_idx8_v4                            grid=   1792 dur=93.6us dram=18.2% (n/a GB/s, read n/a MB) sm=48.2% issue=n/a% warps_active=70.9% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[13] fused_matvec4_idx8_v4                            grid=   2048 dur=98.6us dram=17.3% (n/a GB/s, read n/a MB) sm=46.3% issue=n/a% warps_active=62.0% regs=38 smem/blk=49.5KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[14] fused_matvec4_idx8_v4                            grid=    512 dur=45.3us dram=11.6% (n/a GB/s, read n/a MB) sm=35.9% issue=n/a% warps_active=65.7% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[15] fused_matvec4_idx8_v4                            grid=    128 dur=19.4us dram=6.8% (n/a GB/s, read n/a MB) sm=21.8% issue=n/a% warps_active=24.8% regs=38 smem/blk=53.9KB limits(regs/smem/warps)=3/3/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+== hopper_v5/ncu_v5_clocknone
+[0] fused_matvec5_idx8_v4                            grid=    396 dur=828.4us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[1] fused_matvec5_idx8_v4                            grid=    396 dur=829.5us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[2] fused_matvec5_idx8_v4                            grid=    396 dur=828.7us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[3] fused_matvec5_idx8_v4                            grid=    396 dur=829.1us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[4] fused_matvec5_idx8_v4                            grid=    396 dur=829.9us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[5] fused_matvec5_idx8_v4                            grid=    396 dur=828.1us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[6] fused_matvec5_idx8_v4                            grid=    396 dur=827.5us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[7] fused_matvec5_idx8_v4                            grid=    396 dur=829.5us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[8] fused_matvec5_idx8_v4                            grid=    396 dur=829.2us dram=17.8% (n/a GB/s, read n/a MB) sm=48.7% issue=n/a% warps_active=69.1% regs=40 smem/blk=53.6KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[9] fused_matvec5_idx8_v4                            grid=    396 dur=56.3us dram=9.4% (n/a GB/s, read n/a MB) sm=31.4% issue=n/a% warps_active=63.6% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[10] fused_matvec5_idx8_v4                            grid=    128 dur=23.6us dram=5.6% (n/a GB/s, read n/a MB) sm=19.7% issue=n/a% warps_active=24.8% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[11] fused_matvec5_idx8_v4                            grid=    128 dur=17.8us dram=7.0% (n/a GB/s, read n/a MB) sm=21.6% issue=n/a% warps_active=24.7% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[12] fused_matvec5_idx8_v4                            grid=    396 dur=51.0us dram=9.3% (n/a GB/s, read n/a MB) sm=27.6% issue=n/a% warps_active=63.8% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[13] fused_matvec5_idx8_v4                            grid=    396 dur=107.8us dram=16.0% (n/a GB/s, read n/a MB) sm=42.3% issue=n/a% warps_active=71.6% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[14] fused_matvec5_idx8_v4                            grid=    396 dur=106.4us dram=16.1% (n/a GB/s, read n/a MB) sm=42.8% issue=n/a% warps_active=71.6% regs=40 smem/blk=53.9KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
+[15] fused_matvec5_idx8_v4                            grid=    396 dur=130.3us dram=13.1% (n/a GB/s, read n/a MB) sm=34.9% issue=n/a% warps_active=63.1% regs=40 smem/blk=49.5KB limits(regs/smem/warps)=3/4/4 bank_conf/wavefronts=n/a%
+      stalls (share of non-'selected' stall ratio): 
