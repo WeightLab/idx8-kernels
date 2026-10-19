@@ -13,7 +13,9 @@ Hardware: an Intel Celeron J3455 with HD Graphics 500 (Gen9, 12 execution units)
 author's machine reached over the network. Intel's OpenCL driver (NEO 24.35) and Mesa's
 (rusticl) both run on it.
 
-Status (2026-10-19): fastest kernel v4s3gp (PAIR, section 11), 867 M weights per second at 96 work-items, 1.65 times the time of a BF16 copy, bit for bit with both drivers. Status (2026-10-04): bit for bit on the HD Graphics 500 with Intel's and Mesa's drivers on
+Status (2026-10-19): fastest kernel v4s3gp (PAIR, section 11), 867 M weights per second at 96 work-items, 1.65 times the time of a BF16 copy, bit for bit with both drivers (`RESULTS.md` section 11).
+
+Status (2026-10-04): bit for bit on the HD Graphics 500 with Intel's and Mesa's drivers on
 all 28 units of Qwen3-0.6B. The fastest kernel (v4, 3 symbols per lookup, tables in global
 memory, 96 work-items) runs at 670-699 M weights per second, 1.8-1.9 times the time of
 copying the BF16 weights (`RESULTS.md`). On the way, a bug in the fast table shared with
