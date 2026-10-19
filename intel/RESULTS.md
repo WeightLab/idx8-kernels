@@ -262,3 +262,27 @@ checked: pocl's local memory still holds the tables left by an earlier, unmutate
 run in the same process, so skipping the copy changes nothing there. It is now skipped on
 CPU devices, with a SKIP line (`GPU_ONLY` in `mutants.py`), and still run on GPUs. That the
 skip does not trigger on a GPU follows from the device-type check; it was not run on a GPU.
+
+## 11. One refill check per two lookups (PAIR), 2026-10-19
+
+Data: `results/hd500_20261019T074742Z/` (commit d7fe772; Intel driver 24.35.030872; host and user names replaced in the
+files, as in earlier sessions). Predictions: `PREDICTIONS.md`, "Session with PAIR".
+
+Correctness (measured): the 10 tests pass on the GPU; all 25 kernel mutants are caught, the two new pair mutants included
+(`mutants_intel.txt`); v4s3p and v4s3gp decode all 28 units of Qwen3-0.6B bit for bit with Intel's driver and with rusticl
+(`check_*_v4s3p.json`, `check_*_v4s3gp.json`).
+
+Speed (measured, Intel's driver, 28 units, 440,401,920 weights, median of 20 per unit summed; BF16 copy 0.307 s in this session):
+
+| work-items | v4s3g | v4s3gp | v4s3gp / v4s3g |
+|---|---|---|---|
+| 64 | 0.724 s | 0.670 s | 0.926 |
+| 96 | 0.546 s | **0.508 s** (867 M weights/s, 1.65x the copy) | 0.930 |
+| 192 | 0.564 s | 0.531 s | 0.942 |
+| 224 | 0.538 s | 0.512 s | 0.953 |
+| 96, decode only (`_nw`) | 0.348 s | 0.309 s | 0.889 |
+
+Check of the predictions: 1 (bit for bit, tests, 25 mutants) right; 2 (ratio 0.85-0.97 at 96, below 1.00 at 64, 192, 224)
+right, 0.930; 3 (decode-only ratio 0.80-0.95) right, 0.889. The PAIR kernel is the fastest so far on this GPU, 0.508 s. Note:
+v4s3g at 96 took 0.546 s here against 0.657 s in section 7 (same code path; the machine is shared and its load differed),
+so compare only within a session.
