@@ -123,6 +123,9 @@ typedef uint ME;
 #else
 #define TQ __global
 #endif
+#ifndef PAIR
+#define PAIR 0                              // 1 (MS only): after a fast lookup, a second one without a refill check
+#endif
 #ifndef NOWRITE
 #define NOWRITE 0                           // 1: decode only; out[b] = sum of block b's exponent symbols (mod 2^16)
 #endif
@@ -207,6 +210,26 @@ __kernel void decode_idx8_fast(
                     buf <<= l;
                     nb -= l;
                     i += k;
+#if PAIR
+                    // nb >= 32 - 12 = 20 here and a fast lookup reads 12 bits; a slow entry waits for the
+                    // next iteration, which refills first (idx8-kernels/cuda H5_PAIR, results/hopper_v5/ANALYSIS.md)
+                    if (i < cnt) {
+                        const ME m2 = TABP[(uint)(buf >> 52)];
+                        const int k2 = (int)(m2 >> (8 * MS + 4));
+                        if (k2) {
+#if NOWRITE
+                            for (int j = 0; j < MS; ++j)
+                                if (j < k2 && i + j < cnt) acc += (uint)(m2 >> (8 * j)) & 0xFF;
+#else
+                            for (int j = 0; j < MS; ++j) s_exp[tid * STRIDE + i + j] = (uchar)(m2 >> (8 * j));
+#endif
+                            const int l2 = (int)(m2 >> (8 * MS)) & 15;
+                            buf <<= l2;
+                            nb -= l2;
+                            i += k2;
+                        }
+                    }
+#endif
                     continue;
                 }
                 e = 0;
@@ -292,7 +315,12 @@ VARIANTS = {
     "v4s3c": (3, 2, 0),
     "v3g_nw": (0, 1, 1),
     "v4s3g_nw": (3, 1, 1),
+    # PAIR=1 (2026-10-19): the same kernels with one refill check per two lookups
+    "v4s3p": (3, 0, 0),
+    "v4s3gp": (3, 1, 0),
+    "v4s3gp_nw": (3, 1, 1),
 }
+PAIR = {"v4s3p", "v4s3gp", "v4s3gp_nw"}
 
 
 def device(platform_substring=None):
@@ -329,7 +357,8 @@ class Decoder:
             self.k_decode = cl.Kernel(prg, "decode_idx8")
         else:
             prg = cl.Program(self.ctx, source or FAST_SRC).build(
-                options=[f"-DMS={self.ms}", f"-DTSPACE={self.tspace}", f"-DNOWRITE={self.nowrite}"]
+                options=[f"-DMS={self.ms}", f"-DTSPACE={self.tspace}", f"-DNOWRITE={self.nowrite}",
+                         f"-DPAIR={int(variant in PAIR)}"]
             )
             self.k_decode = cl.Kernel(prg, "decode_idx8_fast")
         self.k_copy = cl.Kernel(cl.Program(self.ctx, COPY_SRC).build(), "copy_u16")

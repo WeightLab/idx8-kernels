@@ -1,0 +1,6 @@
+device: pthread-Intel(R) Core(TM) i3-2365M CPU @ 1.40GHz
+unmodified kernel: tests pass
+mutant [fast: pair: second lookup's count from the wrong field]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source
+device: pthread-Intel(R) Core(TM) i3-2365M CPU @ 1.40GHz
+unmodified kernel: tests pass
+mutant [fast: pair: second lookup's length field 3 bits wide]: caught by test_dominant_one_bit_code, test_escape_path, test_large_exponents, test_nowrite_exponent_sums, test_other_work_group_size, test_partial_last_block, test_unit_equals_source

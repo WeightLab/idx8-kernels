@@ -53,6 +53,9 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
         "const ME m = TABP[(uint)(buf >> 53)];",
     ),
     ("fast", "multi-symbol count read from the wrong field", "(int)(m >> (8 * MS + 4))", "(int)(m >> (8 * MS + 5))"),
+    # PAIR (2026-10-19): only the v4s3p / v4s3gp kernels contain these lines
+    ("fast", "pair: second lookup's count from the wrong field", "(int)(m2 >> (8 * MS + 4))", "(int)(m2 >> (8 * MS + 5))"),
+    ("fast", "pair: second lookup's length field 3 bits wide", "(int)(m2 >> (8 * MS)) & 15", "(int)(m2 >> (8 * MS)) & 7"),
     ("fast", "multi-symbol length field 3 bits wide", "(int)(m >> (8 * MS)) & 15", "(int)(m >> (8 * MS)) & 7"),
     (
         "fast",
