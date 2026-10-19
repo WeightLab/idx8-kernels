@@ -799,7 +799,10 @@ extern "C" __global__ void fused_matvec4_idx8_v4(
 //    bitstream lines are prefetched into L1 before the multiply, so the dependent global loads that start a
 //    tile in variant 4 (lengths -> prefix -> words, the largest stall in the samples) are no longer exposed;
 //  - launch bounds (H5_MINB) allow 4 resident blocks per SM when the registers fit.
-// Compile-time knobs (-D): H5_PREFETCH (0 or 1), H5_MINB (resident blocks per SM the compiler must allow).
+// Compile-time knobs (-D): H5_PREFETCH (0 or 1), H5_MINB (resident blocks per SM the compiler must allow),
+// H5_PAIR (2026-10-19, 0 or 1): 1 = after a fast lookup, a second one without a refill check, and the refill through a
+// word pointer (results/hopper_v5/ANALYSIS.md: the refill block ran in 93% of loop iterations of variant 4, because
+// a warp runs it when any lane needs it). The decoded symbols, and so the outputs, are the same for every knob.
 // n_tiles = ceil(out_features / rows); the host chooses the grid: n_tiles (one tile per CUDA block, as variant 4)
 // or fewer blocks (persistent). The shared-memory array s_part is double-buffered by tile parity so one barrier
 // per tile is enough.
@@ -808,6 +811,9 @@ extern "C" __global__ void fused_matvec4_idx8_v4(
 #endif
 #ifndef H5_MINB
 #define H5_MINB 3
+#endif
+#ifndef H5_PAIR
+#define H5_PAIR 0
 #endif
 extern "C" __global__ void __launch_bounds__(512, H5_MINB) fused_matvec5_idx8_v4(
     const u8*  __restrict__ luts, int n_luts,
@@ -885,8 +891,15 @@ extern "C" __global__ void __launch_bounds__(512, H5_MINB) fused_matvec5_idx8_v4
         int nb = 64 - sh;
         wi += 2;
         u8* row = s_exp + tid * stride;
+#if H5_PAIR
+        const u32* wp = words + wi;                    // next word to load: a pointer increment per refill
+#endif
         for (int i = 0; i < 64; ) {
+#if H5_PAIR
+            if (nb < 32) { buf |= (unsigned long long)(*wp++) << (32 - nb); nb += 32; }
+#else
             if (nb < 32) { buf |= (unsigned long long)words[wi++] << (32 - nb); nb += 32; }
+#endif
             const u32 m = s_mlut[(u32)(buf >> 52)];
             const int k = (int)(m >> (8 * MS + 4));
             if (k) {
@@ -894,6 +907,20 @@ extern "C" __global__ void __launch_bounds__(512, H5_MINB) fused_matvec5_idx8_v4
                 for (int j = 0; j < MS; ++j) row[i + j] = (u8)(m >> (8 * j));
                 const int l = (int)(m >> (8 * MS)) & 15;
                 buf <<= l; nb -= l; i += k;
+#if H5_PAIR
+                // second lookup without a refill check: nb >= 32 - 12 = 20 here and a fast lookup reads 12 bits;
+                // a slow (k == 0) entry is left for the next iteration, which refills first
+                if (i < 64) {
+                    const u32 m2 = s_mlut[(u32)(buf >> 52)];
+                    const int k2 = (int)(m2 >> (8 * MS + 4));
+                    if (k2) {
+                        #pragma unroll
+                        for (int j = 0; j < MS; ++j) row[i + j] = (u8)(m2 >> (8 * j));
+                        const int l2 = (int)(m2 >> (8 * MS)) & 15;
+                        buf <<= l2; nb -= l2; i += k2;
+                    }
+                }
+#endif
                 continue;
             }
             const u32 w = (u32)(buf >> 32);
@@ -1441,15 +1468,19 @@ def idx8_kernel(name="decode_idx8"):
     return _kernels[name]
 
 
-def idx8_kernel5(prefetch=1, minb=3):
-    """fused_matvec5_idx8_v4 compiled with its knobs (-DH5_PREFETCH, -DH5_MINB); one module per combination."""
-    key = ("fused_matvec5_idx8_v4", int(prefetch), int(minb))
+def idx8_kernel5(prefetch=1, minb=3, pair=0, carveout=100):
+    """fused_matvec5_idx8_v4 compiled with its knobs (-DH5_PREFETCH, -DH5_MINB, -DH5_PAIR); one module per combination.
+    carveout: the preferred shared-memory split in percent (100: as in the hopper_v5 run), or None for the driver's
+    default (results/hopper_v5/ANALYSIS.md: 100 left less L1 for the bitstream and bought no occupancy)."""
+    key = ("fused_matvec5_idx8_v4", int(prefetch), int(minb), int(pair), carveout)
     if key not in _kernels:
-        k = cp.RawKernel(IDX8_SRC, key[0], backend="nvrtc", options=(f"-DH5_PREFETCH={int(prefetch)}", f"-DH5_MINB={int(minb)}"))
-        try:
-            k.preferred_shared_memory_carveout = 100    # up to 4 resident blocks of ~55 KB need the largest shared-memory split
-        except Exception:                               # an older CuPy without the attribute: the driver's default split
-            pass
+        k = cp.RawKernel(IDX8_SRC, key[0], backend="nvrtc",
+                         options=(f"-DH5_PREFETCH={int(prefetch)}", f"-DH5_MINB={int(minb)}", f"-DH5_PAIR={int(pair)}"))
+        if carveout is not None:
+            try:
+                k.preferred_shared_memory_carveout = int(carveout)
+            except Exception:                           # an older CuPy without the attribute: the driver's default split
+                pass
         _kernels[key] = k
     return _kernels[key]
 
@@ -1644,9 +1675,11 @@ class FusedMatvec2:
     matvec (fused_matvec2_idx8_v4); BF16 out, the same on every run.
     first_block: the matrix's first idx8 block in the unit.
     variant 5 (2026-10-18): the variant 4 arithmetic in a persistent loop with prefetch (see the kernel's comment);
-    persistent=False gives one tile per CUDA block; prefetch and minb are its compile-time knobs."""
+    persistent=False gives one tile per CUDA block; prefetch, minb and pair are its compile-time knobs, carveout the
+    preferred shared-memory split (None: the driver's default); see idx8_kernel5."""
 
-    def __init__(self, unit, first_block, out_features, in_features, variant=2, persistent=True, prefetch=1, minb=3):
+    def __init__(self, unit, first_block, out_features, in_features, variant=2, persistent=True, prefetch=1, minb=3,
+                 pair=0, carveout=100):
         assert unit.version == 4 and unit.syms == 3 and variant in (2, 3, 4, 5)
         stage = 20 if variant == 3 else 68
         assert in_features % 2048 == 0 and first_block % 32 == 0
@@ -1659,7 +1692,7 @@ class FusedMatvec2:
         if variant == 5 and self.T > 512:
             variant = 4                             # variant 5 is built for blocks of at most 512 threads
         rows = (self.T // 32) // spr
-        self.variant, self.knobs = variant, (prefetch, minb)
+        self.variant, self.knobs = variant, (prefetch, minb, pair, carveout)
         self.name = f"fused_matvec{variant}_idx8_v4"
         self.n_tiles = math.ceil(out_features / rows)
         self.grid = (self.n_tiles,)

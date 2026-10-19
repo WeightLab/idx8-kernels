@@ -132,7 +132,8 @@ def main():
     ap.add_argument("--configs", nargs="*", help='e.g. idx8 idx8+pipelined idx8+pipelined+cache0.25 '
                     'idx8+fullembed (decode the whole embedding) idx8+loop (MoE: eager expert loop) '
                     'idx8+v2 (kernel v2 instead of v3) idx8+v4+fused+graph (fused decode + matvec, variant 4; '
-                    '+fused2: variant 2, the default before 2026-09-29; +fused5: variant 5, persistent with prefetch, opt-in)')
+                    '+fused2: variant 2, the default before 2026-09-29; +fused5: variant 5, persistent with prefetch, opt-in; its knobs: '
+                    '+h5np +h5m2/+h5m3/+h5m4 +h5pair +h5cdef (the driver\'s carveout) +h5tiles)')
     ap.add_argument("--only", nargs="*", help="run only configs whose name contains one of these")
     ap.add_argument("--control", type=Path,
                     help="reuse a control saved by an earlier run (its row and tokens), if it exists")
@@ -207,6 +208,16 @@ def main():
         kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts,
               "kernel": kernel, "syms": 4 if "v4s4" in opts else 3, "graph": graph,
               "fused": 5 if "fused5" in opts else 3 if "fused3" in opts else 2 if "fused2" in opts else 4 if "fused" in opts else 0}
+        h5 = {}                                 # variant 5 knobs: h5np (no prefetch), h5m2/h5m3/h5m4, h5pair, h5cdef, h5tiles
+        for o5 in opts:
+            if o5 == "h5np": h5["prefetch"] = 0
+            elif o5 in ("h5m2", "h5m3", "h5m4"): h5["minb"] = int(o5[3])
+            elif o5 == "h5pair": h5["pair"] = 1
+            elif o5 == "h5cdef": h5["carveout"] = None
+            elif o5 == "h5tiles": h5["persistent"] = False
+            elif o5.startswith("h5"): raise SystemExit(f"unknown variant 5 knob {o5}")
+        if h5:
+            kw["h5"] = h5
         if a.only and not any(o in name for o in a.only) or (fmt == "df11" and not a.df11):
             continue
         torch.cuda.reset_peak_memory_stats()
@@ -265,7 +276,7 @@ def main():
         rows[name] = {**r, "gpu_peak_GB": torch.cuda.max_memory_allocated() / 1e9,
                       "compressed_GB": cm.compressed_bytes() / 1e9, "cached_units": len(cm.cached),
                       "total_GB": torch.cuda.max_memory_allocated() / 1e9 + cm.compressed_bytes() / 1e9,
-                      "same_tokens": toks == want, "compared_with": compared_with, "cache_GB": cache, "kernel": kernel if fmt == "idx8" else None,
+                      "same_tokens": toks == want, "compared_with": compared_with, "cache_GB": cache, "kernel": kernel if fmt == "idx8" else None, "fused": kw["fused"], "h5": kw.get("h5"),
                       "experts_impl": cm.model.config._experts_implementation if cm.moe else None,
                       **({"experts": dict(cm.expert_stats)} if cm.moe else {}),
                       "first_divergence": next((i for i, (x, y) in enumerate(zip(toks, want)) if x != y), None)}

@@ -1,0 +1,2 @@
+2800 blocks: v4 0 wrong, pair 0 wrong, triple 5 wrong, quad 466 wrong
+PASS (v4 and pair must decode every block exactly; each mutant must fail on at least one block)

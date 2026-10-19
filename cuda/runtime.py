@@ -68,9 +68,11 @@ def _cupy_u16(t):
 
 class CompressedModel:
     def __init__(self, source, packed, fmt, pipeline=False, cache_gb=0.0, device="cuda", experts="grouped",
-                 embed_rows=True, kernel=3, syms=3, graph=False, fused=False):
+                 embed_rows=True, kernel=3, syms=3, graph=False, fused=False, h5=None):
         self.fmt, self.pipeline, self.experts_mode, self.graph = fmt, pipeline, experts, graph
         self.fused = fused
+        self.h5 = dict(h5 or {})       # variant 5 knobs (FusedMatvec2: persistent, prefetch, minb, pair, carveout)
+        assert not self.h5 or fused == 5, "h5 knobs are for fused=5"
         assert fused in (0, 2, 3, 4, 5), "fused is 0 (off) or the kernel variant, 2, 3, 4 or 5"
         assert not fused or (fmt == "idx8" and kernel == 4 and syms == 3 and not pipeline and cache_gb == 0), \
             "fused needs idx8, kernel v4 with 3 symbols, no pipelining and no cache"
@@ -192,7 +194,7 @@ class CompressedModel:
                 first = 0
                 for m, (o, k) in mods:
                     assert m.bias is None
-                    fm = FusedMatvec2(dec, first, o, k, variant=int(fused)) if k % 2048 == 0 \
+                    fm = FusedMatvec2(dec, first, o, k, variant=int(fused), **self.h5) if k % 2048 == 0 \
                         else FusedMatvecAny(dec, first, o, k)         # widths not whole superblocks
                     self._fuse(m, fm, o, k)
                     first += o * k // 64

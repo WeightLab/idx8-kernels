@@ -52,6 +52,9 @@ def main():
                          "6: FusedMatvec2 variant 5 (persistent, prefetch), also checked bit for bit against variant 4")
     ap.add_argument("--h5-prefetch", type=int, default=1, choices=(0, 1), help="kernel 6: H5_PREFETCH")
     ap.add_argument("--h5-minb", type=int, default=3, choices=(2, 3, 4), help="kernel 6: H5_MINB (resident blocks per SM)")
+    ap.add_argument("--h5-pair", type=int, default=0, choices=(0, 1), help="kernel 6: H5_PAIR (one refill check per two lookups)")
+    ap.add_argument("--h5-carveout", default="100", choices=("100", "default"),
+                    help="kernel 6: preferred shared-memory split (100 as in the hopper_v5 run, or the driver's default)")
     ap.add_argument("--h5-grid", choices=("persistent", "tiles"), default="persistent",
                     help="kernel 6: a grid of SMs x minb blocks looping over tiles, or one block per tile")
     ap.add_argument("--decode-threads", type=int, default=768,
@@ -121,7 +124,9 @@ def main():
                             else FusedMatvec2(g, first, w.shape[0], w.shape[1],
                                               variant=4 if a.kernel == 5 else 5 if a.kernel == 6 else a.kernel,
                                               **({"persistent": a.h5_grid == "persistent", "prefetch": a.h5_prefetch,
-                                                  "minb": a.h5_minb} if a.kernel == 6 else {})))
+                                                  "minb": a.h5_minb, "pair": a.h5_pair,
+                                                  "carveout": None if a.h5_carveout == "default" else int(a.h5_carveout)}
+                                               if a.kernel == 6 else {})))
                 first += w.shape[0] * w.shape[1] // 64
             yb = torch.empty(ref.size, dtype=torch.bfloat16, device="cuda") if use_torch else cp.empty(ref.size, cp.uint16)
             offs = [0]
@@ -201,7 +206,7 @@ def main():
     if a.kernel == 6:
         summary["all_identical_to_variant4"] = all(r["identical_to_variant4"] for r in rows)
         summary["identity_mutant_caught"] = ident_mutant_caught     # the comparison with variant 4 does fail on a wrong decode
-        summary["h5"] = {"prefetch": a.h5_prefetch, "minb": a.h5_minb, "grid": a.h5_grid}
+        summary["h5"] = {"prefetch": a.h5_prefetch, "minb": a.h5_minb, "grid": a.h5_grid, "pair": a.h5_pair, "carveout": a.h5_carveout}
     if a.kernel >= 2:
         summary["all_same_on_rerun"] = all(r["same_on_rerun"] for r in rows)
         for k in ("frac_equal_to_rounded_ref", "frac_equal_to_cublas", "frac_cublas_equal_to_rounded_ref"):
