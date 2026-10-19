@@ -82,7 +82,8 @@ field() {   # file.json python-expression-on-d: prints the value, or MISSING
 
 # ---------------------------------------------------------------- H: variant 5 bit identity (PART=h only)
 # Added 2026-10-19: fused_matvec5 (H5_PAIR 0 and 1, driver's carveout) against fused_matvec4, without torch, on
-# Qwen3-1.7B (in_features 2,048 and 6,144: whole superblocks per row, which kernels 5 and 6 need). Correctness only.
+# Qwen3-1.7B (in_features 2,048 and 6,144: whole superblocks per row, which kernels 5 and 6 need), and DF11 fused
+# variant 4 against variant 3 on Qwen3-0.6B. Correctness only.
 if [[ $PART == h ]]; then
     s17=$W/src17; i17=$W/idx8_17
     fetch Qwen/Qwen3-1.7B 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e $s17
@@ -97,6 +98,17 @@ if [[ $PART == h ]]; then
                 v=$(field $F "d['summary']['$c']"); log "CHECK pair $q $g $c: $v"; [ "$v" = "True" ] || OK=0
             done
         done
+    done
+    # DF11 fused variant 4 (one decode pass, 2026-10-19) against variant 3, Qwen3-0.6B (df11-kernels results/fused4)
+    s06=$W/src06; d06=$W/df11_06
+    fetch Qwen/Qwen3-0.6B c1899de289a04d12100db370d81485cdf75e47ca $s06
+    pack $s06 qwen3-4b $d06
+    F=$RD/fused4_qwen3-0.6b_${G}.json
+    (cd $DF11 || exit
+     run "H: DF11 fused variant 4 against variant 3, Qwen3-0.6B" $PY bench_fused.py --df11 $d06 --source $s06 --variant 4 \
+         --no-torch --repeat 3 --out $F)
+    for c in all_ok all_identical_to_variant3 identity_mutant_caught mutant_caught; do
+        v=$(field $F "d['summary']['$c']"); log "CHECK DF11 fused v4 $c: $v"; [ "$v" = "True" ] || OK=0
     done
     log "H: all checks True: $OK"
     finish
