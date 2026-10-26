@@ -21,7 +21,7 @@ sign/mantissa bytes; only the index differs:
 On Qwen3-8B idx8 files are 0.66% smaller. We found no measurement of which
 decodes faster on the same data; this repo measures it.
 
-## Tested on (2026-09-29)
+## Tested on (2026-09-29; GTX 1050 Ti and ComfyUI added 2026-10-26)
 
 Only these combinations were tested; each result below names its files.
 
@@ -30,9 +30,11 @@ Only these combinations were tested; each result below names its files.
 | idx8 decode, bit for bit against the source | Qwen3-0.6B, 8B, 14B; DeepSeek-R1-Distill-Llama-8B; Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus | A100 SXM, H100 PCIe, L40S |
 | fused decode + matvec (kernel 2; variant 4, the default since 2026-09-29) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B (variant 4: Llama only) | A100 SXM, A40, L40S, RTX A6000 |
 | fused, any width a multiple of 64 (FusedMatvecAny) | Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus; DeepSeek-R1-Distill-Llama-8B | A40, RTX A6000 |
+| idx8 decode (v4 at 256 threads, v3), bit for bit (`results/gtx1050ti/SESSION.md`, 2026-10-26) | Qwen3-0.6B | GTX 1050 Ti (compute capability 6.1) |
+| decode_idx8_v4s3 inside the WeightLab/dfloat11 clone (branch idx8) in ComfyUI: image equal to the BF16 reference pixel for pixel (`../../df11-kernels/cuda/results/gtx1050ti_comfyui/SESSION.md`, 2026-10-26) | Lumina-Image-2.0, Anima Turbo v1.1 | GTX 1050 Ti |
 | runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first on the L40S, fused on the A40), Phi-4-reasoning-plus (RTX A6000) | A100 SXM, A40, L40S, RTX A6000 |
 
-All with batch size 1, one GPU, torch 2.9.1 and transformers 5.17.0 (the versions the pod
+All with batch size 1, one GPU, torch 2.9.1 and transformers 5.17.0 (the GTX 1050 Ti rows: torch 2.14.1; the versions the pod
 scripts pin; each session's `pip_freeze_*.txt` has the rest). What we expect beyond this, not tested: the decode is exact on any model
 df11pack compresses, since the format does not depend on the architecture, on NVIDIA
 GPUs of compute capability 8.0 or newer. The fused runtime also needs input widths
