@@ -1,0 +1,30 @@
+[2026-10-26T14:43:32Z] start; idx8-kernels 7ead5a4
+[2026-10-26T14:43:40Z] bench idx8 v4, 256 threads, 3 syms
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 71.05889582633972,
+  "idx8": 48.26928001642227
+ },
+ "speedup_idx8_over_df11": 1.472134985277674,
+ "GBps_out": {
+  "df11": 12.395405666766758,
+  "idx8": 18.247710338756477
+ }
+}
+[2026-10-26T14:44:23Z] exit 0
+[2026-10-26T14:44:23Z] bench idx8 v3, 256 threads, 3 syms
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 55.07859170436859,
+  "idx8": 44.71865564584732
+ },
+ "speedup_idx8_over_df11": 1.2316692196779695,
+ "GBps_out": {
+  "df11": 15.991764000206608,
+  "idx8": 19.696563487408717
+ }
+}
+[2026-10-26T14:44:31Z] exit 0
+[2026-10-26T14:44:31Z] ALL DONE

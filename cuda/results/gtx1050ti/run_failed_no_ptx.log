@@ -1,0 +1,27 @@
+[2026-10-26T14:41:47Z] start; idx8-kernels 30ef94d
+  wrote 29 -> ~/compression/runs/df11_gtx1050ti/work/idx8_06
+[2026-10-26T14:42:34Z] bench idx8 v4, 256 threads, 3 syms
+Traceback (most recent call last):
+  File "~/compression/runs/idx8_gtx1050ti/code/cuda/bench.py", line 126, in <module>
+    main()
+  File "~/compression/runs/idx8_gtx1050ti/code/cuda/bench.py", line 61, in main
+    g11 = Df11Unit(t11)
+          ^^^^^^^^^^^^^
+  File "~/compression/runs/idx8_gtx1050ti/code/cuda/kernels.py", line 1812, in __init__
+    ptx = os.path.join(os.path.dirname(spec.origin), "decode.ptx")
+                                       ^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'origin'
+[2026-10-26T14:42:46Z] exit 1
+[2026-10-26T14:42:46Z] bench idx8 v3, 256 threads, 3 syms
+Traceback (most recent call last):
+  File "~/compression/runs/idx8_gtx1050ti/code/cuda/bench.py", line 126, in <module>
+    main()
+  File "~/compression/runs/idx8_gtx1050ti/code/cuda/bench.py", line 61, in main
+    g11 = Df11Unit(t11)
+          ^^^^^^^^^^^^^
+  File "~/compression/runs/idx8_gtx1050ti/code/cuda/kernels.py", line 1812, in __init__
+    ptx = os.path.join(os.path.dirname(spec.origin), "decode.ptx")
+                                       ^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'origin'
+[2026-10-26T14:42:47Z] exit 1
+[2026-10-26T14:42:47Z] ALL DONE

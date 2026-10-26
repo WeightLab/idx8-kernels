@@ -1,0 +1,53 @@
+model.layers.0               n= 15,728,640  df11   2.515 ms  idx8   1.736 ms  x 1.45  ok=True
+model.layers.1               n= 15,728,640  df11   2.614 ms  idx8   1.747 ms  x 1.50  ok=True
+model.layers.2               n= 15,728,640  df11   2.543 ms  idx8   1.737 ms  x 1.46  ok=True
+model.layers.3               n= 15,728,640  df11   2.470 ms  idx8   1.702 ms  x 1.45  ok=True
+model.layers.4               n= 15,728,640  df11   2.463 ms  idx8   1.695 ms  x 1.45  ok=True
+model.layers.5               n= 15,728,640  df11   2.452 ms  idx8   1.711 ms  x 1.43  ok=True
+model.layers.6               n= 15,728,640  df11   2.460 ms  idx8   1.697 ms  x 1.45  ok=True
+model.layers.7               n= 15,728,640  df11   2.447 ms  idx8   1.706 ms  x 1.43  ok=True
+model.layers.8               n= 15,728,640  df11   2.462 ms  idx8   1.705 ms  x 1.44  ok=True
+model.layers.9               n= 15,728,640  df11   2.472 ms  idx8   1.694 ms  x 1.46  ok=True
+model.layers.10              n= 15,728,640  df11   2.476 ms  idx8   1.717 ms  x 1.44  ok=True
+model.layers.11              n= 15,728,640  df11   2.490 ms  idx8   1.702 ms  x 1.46  ok=True
+model.layers.12              n= 15,728,640  df11   2.464 ms  idx8   1.712 ms  x 1.44  ok=True
+model.layers.13              n= 15,728,640  df11   2.476 ms  idx8   1.708 ms  x 1.45  ok=True
+model.layers.14              n= 15,728,640  df11   2.357 ms  idx8   1.667 ms  x 1.41  ok=True
+model.layers.15              n= 15,728,640  df11   2.482 ms  idx8   1.713 ms  x 1.45  ok=True
+model.layers.16              n= 15,728,640  df11   3.125 ms  idx8   1.690 ms  x 1.85  ok=True
+model.layers.17              n= 15,728,640  df11   3.198 ms  idx8   2.104 ms  x 1.52  ok=True
+model.layers.18              n= 15,728,640  df11   2.924 ms  idx8   1.937 ms  x 1.51  ok=True
+model.layers.19              n= 15,728,640  df11   2.559 ms  idx8   1.746 ms  x 1.47  ok=True
+model.layers.20              n= 15,728,640  df11   2.462 ms  idx8   1.704 ms  x 1.44  ok=True
+model.layers.21              n= 15,728,640  df11   2.456 ms  idx8   1.676 ms  x 1.47  ok=True
+model.layers.22              n= 15,728,640  df11   2.446 ms  idx8   1.674 ms  x 1.46  ok=True
+model.layers.23              n= 15,728,640  df11   2.429 ms  idx8   1.680 ms  x 1.45  ok=True
+model.layers.24              n= 15,728,640  df11   2.437 ms  idx8   1.676 ms  x 1.45  ok=True
+model.layers.25              n= 15,728,640  df11   2.446 ms  idx8   1.673 ms  x 1.46  ok=True
+model.layers.26              n= 15,728,640  df11   2.519 ms  idx8   1.696 ms  x 1.49  ok=True
+model.layers.27              n= 15,728,640  df11   2.413 ms  idx8   1.665 ms  x 1.45  ok=True
+{
+ "gpu": "NVIDIA GeForce GTX 1050 Ti",
+ "cuda_runtime": 12090,
+ "is_hip": false,
+ "cupy": "14.2.0",
+ "python": "3.12.3",
+ "date": "2026-10-26",
+ "idx8_kernel_version": 4,
+ "idx8_threads": 256,
+ "idx8_tiles": 1,
+ "idx8_syms": 3,
+ "baseline": "df11",
+ "units": 28,
+ "weights": 440401920,
+ "all_bit_identical": true,
+ "total_ms": {
+  "df11": 71.05889582633972,
+  "idx8": 48.26928001642227
+ },
+ "speedup_idx8_over_df11": 1.472134985277674,
+ "GBps_out": {
+  "df11": 12.395405666766758,
+  "idx8": 18.247710338756477
+ }
+}
