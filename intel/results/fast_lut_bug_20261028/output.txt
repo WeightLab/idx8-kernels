@@ -1,0 +1,10 @@
+# 2026-10-28T06:55:03Z commit 2b8cc6a dev-box python 3.14.4 numpy 2.3.5
+# python results/fast_lut_bug_20261028/repro_fast_lut.py results/fast_lut_bug_20261028/idx8_format_before_fix.py
+synthetic unit, old fast_lut: v3 CPU reference wrong 821 of 131072, first wrong weight 9361
+synthetic unit, new fast_lut: v3 CPU reference wrong 0 of 131072, first wrong weight None
+property check, synthetic, old fast_lut: 131072 positions (whole stream: True), wrong 35
+property check, synthetic, new fast_lut: 131072 positions (whole stream: True), wrong 0
+property check, qwen3-0.6b first unit, old fast_lut: 200000 positions (whole stream: False), wrong 0
+property check, qwen3-0.6b first unit, new fast_lut: 200000 positions (whole stream: False), wrong 0
+qwen3-0.6b: 28 units, entries differing between old and new fast_lut (of 4,096 each): max 0
+# exit 0
