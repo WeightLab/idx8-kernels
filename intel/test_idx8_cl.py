@@ -1,8 +1,9 @@
 """Tests of the OpenCL decoder on whatever OpenCL device is available (pocl on the CPU, or
 the Intel GPU): python -m unittest test_idx8_cl. Needs work/qwen3-0.6b-idx8 (made by the
 df11pack command in results/compress_qwen3-0.6b.log) and the source model; a missing input
-is a failure, not a skip. Every test runs each kernel variant that writes weights; the
+is a failure, not a skip. The decoding tests run each kernel variant that writes weights; the
 NOWRITE variants (decode only) are checked against per-block exponent sums of the source.
+TestFastTable and the work-group-size check test the tables and the host code, not each variant.
 IDX8_KERNEL_SRC / IDX8_FAST_SRC can point at another v1 / v3-v4 source (mutants)."""
 
 import os
@@ -38,7 +39,8 @@ def unit0():
 
 
 class TestFastTable(unittest.TestCase):
-    """fast_lut against a full walk of DF11's tables, at every position of real streams."""
+    """fast_lut against a full walk of DF11's tables: every code position of the synthetic unit, and the first
+    200,000 positions (about 1.3%) of 2 of the 28 real units."""
 
     def check(self, idx8_dir, max_units):
         d = fmt.Dir(idx8_dir)

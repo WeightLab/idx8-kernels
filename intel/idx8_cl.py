@@ -13,6 +13,7 @@ array, so the kernels do not depend on the device's subgroup size.
   (idx8_format.fast_lut), v4 up to MS symbols per lookup (multi_lut); both walk DF11's
   tables only for codes longer than 12 bits. Each work-group loads the tables once and
   decodes several tiles of blocks in turn; output written four weights per store.
+- PAIR=1 (v4s3p, v4s3gp): one refill check per two lookups instead of one per lookup (RESULTS.md section 11).
 """
 
 import numpy as np

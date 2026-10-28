@@ -74,6 +74,7 @@ def main():
         "pyopencl": cl.VERSION_TEXT,
         "host": platform.node(),
         "threads": a.threads,
+        "variant": a.variant,
         "units": len(rows),
         "units_equal": len(rows) - bad,
         "weights": sum(x["weights"] for x in rows),

@@ -1,6 +1,6 @@
 """Shows that the tests can fail (NORMS 5.1): runs test_idx8_cl on copies of the OpenCL kernels
 (idx8 v1, idx8 v3/v4), each with one deliberate bug. (The DF11 kernel and its 10 mutants
-moved to df11-kernels/intel on 2026-10-04.) Every mutant must make a test fail. The unmodified
+moved to df11-kernels/intel: decided 2026-10-04, committed 2026-10-06.) Every mutant must make a test fail. The unmodified
 tests are run first and must pass, so that a failure, or a crash, under a mutant comes
 from the mutant.
 
@@ -98,8 +98,8 @@ MUTANTS = [  # (source, name, old, new); "v1" = KERNEL_SRC, "fast" = FAST_SRC (v
     ),
 ]
 TIMEOUT_S = 600  # unmodified tests take under 2 minutes on the GPU; a mutant can make a kernel loop forever
-# Mutants skipped on CPU devices. "local LUT copy skipped" is caught on the Intel HD 500 (5 sessions,
-# 2026-10-04) but not on pocl CPU (2026-10-06, results/mutants_pocl_cpu_20261006.txt). Hypothesis, not
+# Mutants skipped on CPU devices. "local LUT copy skipped" is caught on the Intel HD 500 (6 sessions,
+# 2026-10-04 to 2026-10-19) but not on pocl CPU (2026-10-06, results/mutants_pocl_cpu_20261006.txt). Hypothesis, not
 # checked: pocl's local memory still holds the tables left by an earlier, unmutated kernel run.
 GPU_ONLY = {"local LUT copy skipped (TSPACE 0)"}
 
@@ -108,6 +108,19 @@ SOURCES = {
     "v1": (idx8_cl.KERNEL_SRC, "IDX8_KERNEL_SRC", "test_idx8_cl"),
     "fast": (idx8_cl.FAST_SRC, "IDX8_FAST_SRC", "test_idx8_cl"),
 }
+
+
+def classify(returncode, failed):
+    """Verdict for one mutant from the test run's exit code and its FAIL/ERROR test names. A kill by signal 9
+    (exit -9: the OOM killer, or a user) says nothing about the mutant, so it is inconclusive, not caught."""
+    if returncode == 0:
+        return "NOT CAUGHT"
+    if failed:
+        return "caught by " + ", ".join(failed)
+    if returncode == -9:
+        return "INCONCLUSIVE: the tests were killed (exit -9, e.g. out of memory); rerun"
+    # the process died otherwise (e.g. a memory fault from the mutant's out-of-range reads)
+    return f"caught: the tests crashed (exit {returncode})"
 
 
 def main():
@@ -158,13 +171,9 @@ def main():
             continue
         os.unlink(f.name)
         failed = sorted({ln.split()[1] for ln in r.stderr.splitlines() if ln.startswith(("FAIL:", "ERROR:"))})
-        if r.returncode == 0:
-            verdict = "NOT CAUGHT"
+        verdict = classify(r.returncode, failed)
+        if not verdict.startswith("caught"):
             missed += 1
-        elif failed:
-            verdict = "caught by " + ", ".join(failed)
-        else:  # the process died (e.g. a memory fault from the mutant's out-of-range reads)
-            verdict = f"caught: the tests crashed (exit {r.returncode})"
         print(f"mutant [{which}: {name}]: {verdict}", flush=True)
     raise SystemExit(1 if missed else 0)
 

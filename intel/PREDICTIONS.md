@@ -265,3 +265,16 @@ it (idx8-kernels/cuda `results/hopper_v5/ANALYSIS.md`); the HD 500 runs work-ite
    Refuted if at least 1.00. At 64, 192 and 224 work-items the ratio is below 1.00 too.
 3. Decode only (`_nw`): v4s3gp_nw / v4s3g_nw at 96 work-items between 0.80 and 0.95 (the write-out is unchanged, so the
    relative gain on the decode alone is larger).
+
+Numbering note (2026-10-28): the predictions of this session restart at 1; below, "PAIR 1-3" names them.
+
+Outcomes (added 2026-10-28 from `RESULTS.md` section 11, data `results/hd500_20261019T074742Z/`): PAIR 1 right (bit for
+bit with both drivers, 10 tests pass, 25 of 25 mutants caught); PAIR 2 right (0.930 at 96; 0.926, 0.942, 0.953 at 64,
+192, 224); PAIR 3 right (0.889).
+
+## Note, 2026-10-28: paths
+
+"idx8-decode README Results 6-7" and "idx8-decode Result 7" above now mean `../cuda/README.md` (idx8-decode became
+idx8-kernels/cuda on 2026-10-04). The DF11 kernel's move noted on 2026-10-04 was committed on 2026-10-06 (c5dfda8).
+In the check of prediction 17, "96 is 32% faster" is the time reduction (0.630 s against 0.932 s); as a speed ratio
+it is 1.48 times. The predictions above are unchanged (NORMS 3.2).

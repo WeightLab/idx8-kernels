@@ -96,7 +96,7 @@ def fast_lut(luts):
     tables (official encoder, df11pack --luts compat) hold leftover bytes at positions a
     real stream never reaches; the zero padding can reach them, after a code longer than
     FAST_BITS, and return a short code's symbol that is wrong (a synthetic unit,
-    testdata/, showed it; real models never did). Now an entry is kept only if all 16
+    testdata/, showed it; the two real models checked, Qwen3-0.6B and Qwen3-8B, did not). Now an entry is kept only if all 16
     values of the 4 bits after x decode, within the first two tables (16 real bits), to
     the same symbol of length <= FAST_BITS; one of those values is the real stream's, so
     the symbol is the one a full walk finds."""
