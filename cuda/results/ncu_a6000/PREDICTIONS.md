@@ -44,3 +44,6 @@ hold for one A6000 unit, one driver and one model at most.
 - The fused kernel is captured on 40 launches so that layer matrices appear as well as lm_head
   (the H200 capture saw lm_head repeated plus one small launch).
 - Budget: 0.42 USD/h; a limit of 2 h (0.84 USD) is written in `SESSION.md` before the pod is used.
+
+*Status 2026-10-28 (added below the predictions, which are unchanged): never run. The pod rented
+for it was an RTX 6000 Ada, and its predictions and results are in `../ncu_rtx6000ada/`.*

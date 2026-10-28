@@ -4,7 +4,5 @@ __pycache__/
 work/
 results/*.tmp
 
-# graphify: local interpreter/root paths and the regenerable extraction cache
-graphify-out/cache/
-graphify-out/.graphify_python
-graphify-out/.graphify_root
+# graphify output: a local tool artifact, not research output (untracked 2026-10-28, review B5)
+graphify-out/

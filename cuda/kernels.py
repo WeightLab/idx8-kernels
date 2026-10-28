@@ -1,6 +1,7 @@
-"""GPU decoders for df11pack units: the idx8 kernel written here, and the official
-DF11 kernel (`decode.ptx` from the `dfloat11` package) launched as its own hook
-launches it. Both write BF16 weights to global memory."""
+"""GPU kernels for df11pack units: the idx8 decoders written here (v1-v4) and the official
+DF11 kernel (`decode.ptx` from the `dfloat11` package) launched as its own hook launches it,
+which write BF16 weights to global memory; and the fused decode + matvec kernels
+(FusedMatvec2 variants 2-5, FusedMatvecAny, FusedMoE), which never write the weights."""
 import math
 
 import cupy as cp

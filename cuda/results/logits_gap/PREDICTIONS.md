@@ -5,7 +5,7 @@ check goes in `SESSION.md`, dated, one line per prediction, misses kept.
 
 Question. `e2e.py` on Qwen3-8B (512 prompt tokens, 128 new, greedy) gave, for `idx8+v4+fused+graph`, tokens
 different from `bf16+graph` with the first difference at index 81 (0-based) on an A100 SXM4 and on an RTX 6000 Ada
-(`../ncu_rtx6000ada/e2e_Qwen3-8B_NVIDIA_RTX_6000_Ada_Generation.json`, `../e2e_Qwen3-8B_A100-SXM4.json`), and on the A100
+(`../ncu_rtx6000ada/e2e_Qwen3-8B_NVIDIA_RTX_6000_Ada_Generation.json`, `../next/e2e_Qwen3-8B_A100-SXM4.json`; path corrected 2026-10-28), and on the A100
 also for `idx8+v4+fused`; on an A40 the same configurations gave identical tokens. The weights decode bit-exactly
 (a separate check); what differs is the order of the float32 sums in the matvec. Script: `logits_gap.py`,
 analysis `logits_gap_analysis.py` (tests in `test_logits_gap.py`). The model's logits are BF16, so ties and

@@ -13,7 +13,7 @@ Code: idx8-kernels be44246, df11-kernels af6e38e (fused rows: 31d7aeb and 188dae
 | DF11 v2 11, v1 12, v2 12, v2 10 bits | bit for bit, 28/28 units | `../../../../df11-kernels/cuda/results/ryzen5500u_gfx90c/bench_qwen3-0.6b_Radeon_Graphics.json` |
 | wave64 mutant (lane = tid & 63, shuffles 64 wide), idx8 v4 | caught (not bit identical), 3 units | `mutant_wave64_idx8_Radeon_Graphics.json` |
 | same mutant, DF11 v2 11 bits | caught, 3 units | `../../../../df11-kernels/cuda/results/ryzen5500u_gfx90c/mutant_wave64_df11_Radeon_Graphics.json` |
-| idx8 fused k4, without torch (added later the same day) | 28/28 units within 2^-8 (largest 3.20e-3), same bits on rerun, sign-flip mutant caught; at least 99.95% of outputs equal the float64 result rounded to BF16 | `fused_qwen3-0.6b_Radeon_Graphics_k4.json` |
+| idx8 FusedMatvecAny (`bench_fused.py --kernel 4`; not fused variant 4, which is `--kernel 5` and was not tested here), without torch (added later the same day) | 28/28 units within 2^-8 (largest 3.20e-3), same bits on rerun, sign-flip mutant caught; at least 99.95% of outputs equal the float64 result rounded to BF16 | `fused_qwen3-0.6b_Radeon_Graphics_k4.json` |
 | DF11 fused v1, v2, v3, without torch (same) | 28/28 units within 2^-8 (largest 2.86e-3), same bits on rerun, mutant caught; at least 99.96% equal to the rounded result | `../../../../df11-kernels/cuda/results/ryzen5500u_gfx90c/fused_qwen3-0.6b_Radeon_Graphics_v*.json` |
 | idx8 fused kernels 1, 2, 3, 5 | not tested: they need in_features % 2048 == 0, and Qwen3-0.6B's are 1024 and 3072 | |
 

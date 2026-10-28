@@ -2,6 +2,13 @@
 
 Status 2026-09-27 (updated after Result 8): draft, not published, not yet reviewed by
 fresh eyes (NORMS 6.1).
+
+*Status note 2026-10-28 (review `REVIEW_2026-10-28.md`, B3): this text describes Results 1-8 and
+was not rewritten after them. Superseded statements are struck below with their resolution. Since
+then: v4 was compared with DF11 on an L40S (0.98x, three models), an H200 (2.04x by output rate,
+Qwen3-8B) and a GTX 1050 Ti (1.45-1.47x, Qwen3-0.6B); the fused runtime ran on Llama, Mistral and
+Phi-4; the fused kernel was profiled on one H200 (README Results 10-18). The title's 2x holds only
+for its scope (Qwen3-8B, A100).*
 The numbers are copied from the README results named in each table, which remain
 the place they live; every one traces to a file in `results/`.
 
@@ -37,7 +44,8 @@ with its 2026-09-27 correction, and 7):
 | v4, 768 threads | a 12-bit window gives up to three symbols per lookup (2.89 on average, `results/lookups.txt`) | **1.98×** |
 
 On the A40 (README Result 1) v2 was 1.03×, and on an H100 PCIe (Result 2, Qwen3-14B)
-1.15×. v3 and v4 were compared with DF11 only on the A100.
+1.15×. ~~v3 and v4 were compared with DF11 only on the A100.~~ (Superseded 2026-10-28: also
+on an L40S, an H200 and a GTX 1050 Ti, README Results 10, 13, 18; on the L40S v4 is 0.98×.)
 
 What idx8 itself contributes is the start-finding: one pass and a warp prefix sum,
 where DF11's kernel makes two passes with a block-wide prefix sum. That alone is
@@ -75,15 +83,20 @@ about 0.9× cuBLAS's speed on an A100.
 Our prototype (`fused_matvec_idx8_v4`, one optimisation round) reads the DF11
 bitstream unchanged. On the 36 layers and the LM head: 29.2 ms, against 11.9 ms for
 the cuBLAS BF16 matvec and 43.2 ms for decode-then-matvec: 1.48× faster than
-decode-then-matvec and 2.46× slower than the BF16 matvec.
+decode-then-matvec and 2.46× slower than the BF16 matvec. *Corrected 2026-10-28, from
+README Result 7's correction of 2026-09-27: the timed call also zeroed, exported and
+converted the output, so 29.2 ms overstates the kernel by an amount not measured; the
+ratios and the 0.35 TB/s below inherit that.*
 
 Where its time goes, estimated from the decode-only figure measured in another run
 on the same pod (the same kernel's total varied 12% between those runs, single units
-up to 17%): about half
+up to 17%; the files behind these two figures are not named and were not rechecked on
+2026-10-28): about half
 decoding, half rebuilding each BF16 weight and multiplying. Neither is limited by
 memory (29 ms to read 10.2 GB of compressed data is 0.35 TB/s, against 1.76 TB/s of
 measured copy bandwidth); that they are limited by instruction issue is a hypothesis,
-not profiled.
+~~not profiled~~ (2026-10-28: profiled since on one H200, for the runtime's variant 4 on
+lm_head: issue slots 55.4%, DRAM 15%, no unit saturated, README Result 13; not settled).
 
 **In the runtime (README Result 8, A40).** The prototype made deterministic (one
 launch per matrix, rows summed in a fixed order, BF16 out) runs every linear layer of
@@ -94,11 +107,15 @@ and its outputs are closer to the exact result than cuBLAS' (99.98% against 78.5
 correctly rounded on the worst unit). A variant with less shared memory per thread
 was 1.67× slower. It also changes the loop's structure, so this does not show what
 limits the kernel; occupancy was not measured (Nsight Compute was denied on RunPod).
+(2026-10-28: measured since on one H200, Lium: 3 blocks per SM, 75% theoretical and 73.3%
+achieved, README Result 13.)
 
 ## Threats to validity
 
-- The comparison with DF11 for v3 and v4 is on one GPU model (A100 SXM); the fused
-  kernel was measured on the A100 and the A40; one model family (Qwen3).
+- ~~The comparison with DF11 for v3 and v4 is on one GPU model (A100 SXM); the fused
+  kernel was measured on the A100 and the A40; one model family (Qwen3).~~ (Superseded
+  2026-10-28: see the status note at the top; for this text's numbers the scope is still
+  the A100, the A40 and Qwen3.)
 - Sessions differ: DF11 took 60.5 ms in one A100 SXM session and 63.1 ms in another
   (the second logged its clocks: 1410 MHz whenever utilisation was above 50%, down
   to 1155 MHz at lower load; the first did not log clocks). Ratios within a run
@@ -119,8 +136,8 @@ limits the kernel; occupancy was not measured (Nsight Compute was denied on RunP
    (README Result 10): a probe copy of the kernel with phases switched off, on an L40S
    with Llama-8B, puts the multiply (reading every weight's sign/mantissa byte) first
    and the decode second; the table load is about 16%. The variant that loads those
-   bytes before decoding gives the same outputs and is 3.2% faster on an A40 (README
-   Result 11, 2026-09-28); it is the runtime's default since 2026-09-29 (Result 12).
+   bytes before decoding gives the same outputs and takes 3.4% less time on an A40 (32.04 / 30.96 ms;
+   README Result 11, 2026-09-28; first written 3.2%, corrected 2026-10-28); it is the runtime's default since 2026-09-29 (Result 12).
 4. MoE: ~~a fused expert kernel would also remove the synchronising `grouped_mm`
    that stops CUDA graphs there.~~ Written and checked on a tiny random MoE
    2026-09-27 (README, "Mixture of experts"); ~~Qwen3-30B-A3B not yet measured.~~

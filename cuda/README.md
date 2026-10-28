@@ -3,7 +3,7 @@
 > AI-built, human-directed: Claude Code (Anthropic) did most of the coding, debugging and
 > test runs; the author chose what to build and measure, and decides what is published.
 
-**Moved 2026-10-04:** until then this was the repository `idx8-decode`; it is now the CUDA folder of idx8-kernels, next to `../intel`. Its history came along, so the commit hashes cited here are in this repository's log. The scripts in `pod/` are kept as they ran: they expect the old layout on the pod (`idx8-decode/`, `df11-new-decoders/`, `mantissa_compression/`, `df11pack/` side by side), so to rerun one, upload this folder under its old name.
+**Moved 2026-10-04:** until then this was the repository `idx8-decode`; it is now the CUDA folder of idx8-kernels, next to `../intel`. Its history came along, so the commit hashes cited here are in this repository's log. The scripts in `pod/` are kept as they ran. The 8 written before the move (`run.sh`, `run14b.sh`, `run_families.sh`, `run_families_fix.sh`, `run_night.sh`, `run_night_fix.sh`, `run_phi4.sh`, `run_phi4_fix.sh`) expect the old layout on the pod (`idx8-decode/`, `df11-new-decoders/`, `mantissa_compression/`, `df11pack/` side by side), so to rerun one, upload this folder under its old name; the later ones use `idx8-kernels/`.
 
 Does the idx8 index decode faster than DFloat11's? A GPU kernel that decodes
 [df11pack](https://github.com/WeightLab/df11pack)'s `--index idx8` files, and a
@@ -21,27 +21,36 @@ sign/mantissa bytes; only the index differs:
 On Qwen3-8B idx8 files are 0.66% smaller. We found no measurement of which
 decodes faster on the same data; this repo measures it.
 
-## Tested on (2026-09-29; GTX 1050 Ti and ComfyUI added 2026-10-26)
+## Tested on (updated 2026-10-28)
 
 Only these combinations were tested; each result below names its files.
 
 | what | models | GPUs |
 |---|---|---|
-| idx8 decode, bit for bit against the source | Qwen3-0.6B, 8B, 14B; DeepSeek-R1-Distill-Llama-8B; Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus | A100 SXM, H100 PCIe, L40S |
-| fused decode + matvec (kernel 2; variant 4, the default since 2026-09-29) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B (variant 4: Llama only) | A100 SXM, A40, L40S, RTX A6000 |
+| idx8 decode, bit for bit against the source | Qwen3-0.6B, 8B, 14B; DeepSeek-R1-Distill-Llama-8B; Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus | A40 (Result 1), A100 SXM, H100 PCIe, L40S |
+| idx8 decode v3 and v4, bit for bit (Result 13) | Qwen3-8B | H200 |
+| fused decode + matvec (kernel 2; variant 4, the default since 2026-09-29) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B (variant 4: Llama on the A40 and RTX A6000; Qwen3-8B and Llama on the H200; Qwen3-8B on the RTX 6000 Ada) | A100 SXM, A40, L40S, RTX A6000, H200, RTX 6000 Ada |
+| fused variant 5, bit-identical to variant 4 (Result 15) | DeepSeek-R1-Distill-Llama-8B, Qwen3-8B | H200 |
+| idx8 decoders v1-v4 (HIP), bit for bit, and FusedMatvecAny within 2^-8 (Result 17) | Qwen3-0.6B | AMD Radeon Vega iGPU (gfx90c, Ryzen 5 5500U) |
 | fused, any width a multiple of 64 (FusedMatvecAny) | Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus; DeepSeek-R1-Distill-Llama-8B | A40, RTX A6000 |
 | idx8 decode (v4 at 256 threads, v3), bit for bit (`results/gtx1050ti/SESSION.md`, 2026-10-26) | Qwen3-0.6B | GTX 1050 Ti (compute capability 6.1) |
 | decode_idx8_v4s3 inside the WeightLab/dfloat11 clone (branch idx8) in ComfyUI: image equal to the BF16 reference pixel for pixel (`../../df11-kernels/cuda/results/gtx1050ti_comfyui/SESSION.md`, 2026-10-26) | Lumina-Image-2.0, Anima Turbo v1.1 | GTX 1050 Ti |
-| runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first on the L40S, fused on the A40), Phi-4-reasoning-plus (RTX A6000) | A100 SXM, A40, L40S, RTX A6000 |
+| runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first on the L40S, fused on the A40), Phi-4-reasoning-plus (RTX A6000); Qwen3-8B and Llama-8B on the H200, Qwen3-8B on the RTX 6000 Ada (Result 14) | A100 SXM, A40, L40S, RTX A6000, H200, RTX 6000 Ada |
 
-All with batch size 1, one GPU, torch 2.9.1 and transformers 5.17.0 (the GTX 1050 Ti rows: torch 2.14.1; the versions the pod
-scripts pin; each session's `pip_freeze_*.txt` has the rest). What we expect beyond this, not tested: the decode is exact on any model
-df11pack compresses, since the format does not depend on the architecture, on NVIDIA
-GPUs of compute capability 8.0 or newer. The fused runtime also needs input widths
+All with batch size 1, one GPU, transformers 5.17.0, and torch 2.9.1 up to 2026-09-29, 2.12.0 in the H200 and RTX 6000 Ada
+sessions, 2.14.1 on the GTX 1050 Ti, none on gfx90c (the versions the pod scripts pin; each session's `pip_freeze_*.txt` or
+SESSION.md has the rest). What we expect beyond this, not tested: the decode is exact on any model df11pack compresses, since
+the format does not depend on the architecture, and on other GPUs the kernels compile for (it was exact on every GPU above,
+compute capability 6.1 to 9.0 and one AMD wave64 iGPU). The fused runtime also needs input widths
 that are multiples of 64, and a model whose linear layers have no bias; the runtime
 takes module names from the compressed model's pattern_dict, and was run on the Qwen3,
-Llama, Mistral and Phi-3 (Phi-4) layouts. Speed depends on the GPU: the
-same idx8 decode is 2x DF11's speed on the A100 and 0.98x on the L40S. Measure on yours.
+Llama, Mistral and Phi-3 (Phi-4) layouts. Speed depends on the GPU (measured, idx8 v4 decode with 3 symbols per lookup;
+DF11 kernel time / idx8 time, or output rate where noted): 1.98x on an A100 (Qwen3-8B, 768 threads, Result 7), 2.04x by
+output rate on an H200 (Qwen3-8B, 256 threads, Result 13), 1.45-1.47x on a GTX 1050 Ti (Qwen3-0.6B, 256 threads, Result
+18), 0.98x on an L40S (Llama-8B, Mistral-Nemo, Phi-4, 768 threads, Result 10). Per token, the fused runtime with a CUDA graph
+took 0.88x the time of BF16 with a graph on the L40S (Llama-8B, Result 10) and 0.94x on the RTX 6000 Ada (Qwen3-8B, Result
+14), and more on the A40 (1.12x, Qwen3-8B, Result 8), the A100 (1.92x, Qwen3-8B, Result 9) and the H200 (1.69-2.06x,
+Qwen3-8B and Llama-8B, Result 14). Measure on yours.
 
 Found a problem, or a number that does not match? Please tell us: `../REPORTING.md` says
 what helps.
@@ -50,9 +59,10 @@ what helps.
 
 - `units.py`: reads df11pack units, plus a CPU reference of the idx8 kernel;
   `test_units.py` checks it against real units.
-- `kernels.py`: the idx8 CUDA kernels (v1, v2, v3; one unit, several units in one
-  launch, or chosen rows), and the official `decode.ptx` launched as `dfloat11`
-  0.5.0 launches it.
+- `kernels.py`: the idx8 decode kernels (v1-v4; one unit, several units in one
+  launch, or chosen rows), the official `decode.ptx` launched as `dfloat11`
+  0.5.0 launches it, and the fused decode + matvec kernels (FusedMatvec2 variants 2-5,
+  FusedMatvecAny, FusedMoE).
 - `bench.py`: decodes every unit with both kernels, checks both against the source
   bit for bit, and times them (CUDA events, median of 20 runs).
 - `pod/run.sh`: the whole run on a rented GPU, compression included.
@@ -78,6 +88,17 @@ what helps.
 - Result 10: `pod/run_families.sh` and `pod/run_families_fix.sh` (three more families),
   `time_fused_phases.py` with `kernels.py` `fused_matvec2_probe_idx8_v4` (where the fused
   kernel's time goes, without GPU counters), `make_prompt_text.py` (the prompt text).
+- From 2026-10-16 (Results 13-18): `port_check.py` (compiles the kernels for NVIDIA and AMD
+  without a GPU), `hostref.py` (host BF16 reference when torch cannot run; `test_hostref.py`),
+  `logits_gap.py` and `logits_gap_analysis.py` (teacher-forced logit comparison;
+  `test_logits_gap.py`), `warp_loop_model.py` (CPU model of the fused kernel's decode loop),
+  `test_h5_schedule.py` and `test_h5_pair.py` (variant 5's tile schedule and paired lookups,
+  re-written in Python), `pod/run_ncu.sh`, `pod/ncu_check.sh`, `pod/watch_pod.sh`,
+  `pod/hf_fetch.py`, `pod/cublas_bf16.py`, `pod/run_extras*.sh`, `pod/run_hopper.sh`,
+  `pod/run_c0c1.sh`, `pod/run_mi300x.sh`, `pod/run_gtx1050ti*.sh`.
+- `AMD.md`: what running on AMD takes, and the gfx90c status. `WRITEUP.md`: a short account
+  of Results 1-12 (2026-09-27, not updated since; see its status note).
+- `results/df11_fused/`: the fused DF11 kernel tried on standard DFloat11 files (2026-09-28).
 - `results/`: the measurements. `results/SESSION_OUTPUTS.md` is a transcription
   of terminal output that was printed on the pods but not saved as files.
 
@@ -504,8 +525,10 @@ check `results/night/PREDICTIONS.md` (4 right, 1 half, 1 right with a changed mu
   mutant caught; 51.61 ms against 42.70 ms for the cuBLAS BF16 matvec (1.21x).
 - Variant 4 of kernel 2 (`fused_matvec4_idx8_v4`, `bench_fused --kernel 5`) reads each
   weight's sign/mantissa bytes before decoding the exponents. On DeepSeek-R1-Distill-Llama-8B
-  it gives exactly kernel 2's outputs (0 of 1,504,512 differ) and is 3.2% faster
-  (30.96 against 32.04 ms; cuBLAS 28.28 ms, `results/night/fused_llama8b_A40_fix_k*.json`).
+  it gives exactly kernel 2's outputs (0 of 1,504,512 differ) and takes 3.4% less time
+  (30.96 against 32.04 ms, 32.04 / 30.96 = 1.035; cuBLAS 28.28 ms;
+  `results/night/fused_llama8b_A40_fix_k*.json`). *Corrected 2026-10-28: first written
+  "3.2% faster", the ratio of an earlier run (31.99 / 31.00).*
   ~~The runtime still uses kernel 2.~~ Since 2026-09-29 it is the runtime's default
   (Result 12). On the same matrices FusedMatvecAny takes 34.10 ms
   (6% more than kernel 2), and 234 outputs differ from kernel 2's (another summation
@@ -549,6 +572,64 @@ fix, kept there with the failure).
   (`results/phi4/e2e_llama8b_RTX_A6000.json`). On that model, idx8 decoded first gives
   all 128 of eager BF16's tokens; BF16's own graph run differs from them from token 10,
   and the fused runs from token 6.
+
+## Results 13-18 (2026-10-16 to 2026-10-26)
+
+Added 2026-10-28 (review `REVIEW_2026-10-28.md`, B1). Each session's folder holds its predictions (committed before
+the run), its log, its data and the check of each prediction; the numbers below are copied from there (measured unless
+labelled).
+
+**Result 13: Nsight Compute on an H200** (`results/ncu_h200/`, `results/ncu_h200_run2/`, 2026-10-18). On lm_head of
+DeepSeek-R1-Distill-Llama-8B (128,256 x 4,096), clocks locked by ncu: `fused_matvec4_idx8_v4` 978.8-980.5 us, DRAM
+15.0-15.1% of peak (724 GB/s), issue slots 55.4%, 3 blocks per SM (75% theoretical occupancy, 73.3% achieved), bank
+conflicts 46.1% of shared-memory wavefronts; cuBLAS BF16 matvec 238.5-244.4 us at 89.6-91.8% of DRAM peak. Fused /
+cuBLAS duration 4.0-4.1x locked, 3.1-3.2x with `--clock-control none`. No unit of the GPU is saturated by the fused kernel
+(SM 54.9%); one matrix on one H200. Plain decode on Qwen3-8B (38 units, 8.19 G weights, every output bit identical):
+output 519.7 GB/s for the official DF11 kernel, 811.8 for v3 (256 threads, 4 tiles, 1.56x), 858.1 for v3 (512, 2;
+1.65x), 1,062.2 for v4 (3 symbols, 256 threads; 2.04x). Predictions P2, P4, P6 missed (`results/ncu_h200/SESSION.md`).
+
+**Result 14: tokens per second on an H200 and an RTX 6000 Ada** (`results/ncu_h200_run2/`, `results/ncu_rtx6000ada/`,
+2026-10-18; 512 prompt tokens, 128 new, 3 repeats, one unit each). Time per token, idx8+v4+fused+graph / bf16+graph:
+
+| GPU, model | bf16+graph ms | idx8 fused+graph ms | ratio | file |
+|---|---|---|---|---|
+| H200, Qwen3-8B | 9.43 | 17.73 | 1.88 | `ncu_h200_run2/e2e_Qwen3-8B_NVIDIA_H200.json` |
+| H200, Qwen3-8B, 4096-token prompt | 12.17 | 20.54 | 1.69 | same folder |
+| H200, DeepSeek-R1-Distill-Llama-8B | 7.85 | 16.21 | 2.06 | `ncu_h200_run2/e2e_Llama8B_NVIDIA_H200.json` |
+| RTX 6000 Ada, Qwen3-8B | 21.40 | 20.12 | 0.94 | `ncu_rtx6000ada/e2e_Qwen3-8B_NVIDIA_RTX_6000_Ada_Generation.json` |
+
+On the H200, the `fused2` and `fused3` configurations of `e2e.py` gave 1.97 and 1.86. One run of three repeats per configuration, not interleaved:
+differences of a few percent are not established. The RTX 6000 Ada was ordered as an RTX A6000; its counters were closed,
+so no profile (`ncu_a6000/` holds predictions for the A6000 that never ran).
+
+**Result 15: fused variant 5 is slower than variant 4** (`results/hopper_v5/`, H200, 2026-10-19). Variant 5 (persistent
+blocks, early loads, prefetch) gives bit-identical outputs to variant 4 in every setting, and takes more time: lm_head
+1.094x variant 4's duration (locked clocks), bench total 1.123x (Llama-8B, 8 units), every setting of the sweep 11-15%
+slower; per token 19.34 against 17.65 ms (Qwen3-8B). Predictions H2, H3, H5, H6, H7 refuted; the analysis of why is in
+`results/hopper_v5/ANALYSIS.md` (a smaller L1 from the shared-memory carveout is the leading hypothesis, not isolated).
+Variant 4 stays the default. A follow-up (C0: carveout, C1: one refill check per two lookups) has predictions and a CPU
+test in `results/hopper_c0c1/`; it has not run on a GPU.
+
+**Result 16: why the fused tokens diverge from BF16** (`results/logits_gap/PREDICTIONS.md`, check and data in
+`results/ncu_h200_run2/`, H200, 2026-10-18). Teacher-forced on BF16's tokens, Qwen3-8B, 8 prompts x 128 steps: the
+fused model's argmax differs from BF16's at 16 of 1,024 steps, and BF16 differs from its own rerun at 4 of 1,024; every
+fused mismatch has a BF16 top-2 margin of 0 or one BF16 step. On the `e2e.py` prompt the smallest top-2 margin of the
+sequence (0.125) is at step 81, where the free-running divergence appears. Reading: the divergence is a near-tie at
+BF16 resolution, flipped by a different order of the float32 sums; BF16 itself is not bit-repeatable on this GPU.
+Predictions: L1 and L5 missed, L2 held on 7 of 8 prompts, L3 held, L4 held in 2 of 3 runs.
+
+**Result 17: AMD, part A on a Radeon Vega iGPU (gfx90c)** (`results/ryzen5500u_gfx90c/README.md`, 2026-10-17;
+`AMD.md`). Through HIP (cupy for ROCm 7, hiprtc), Qwen3-0.6B: idx8 v1 (256 threads), v2/v3/v4 (512, 3 symbols), v4 (512,
+4 tiles) and v4 (256, 4 symbols) bit for bit on 28 of 28 units; v4 at 768 threads refused before launch (68,352 B of
+shared memory > 65,536 B); a wave64 mutant caught; FusedMatvecAny within 2^-8 of a float64 reference (largest error
+3.20e-3), no torch. Timings on this iGPU are not used. The MI300X session (`results/mi300x/PREDICTIONS.md`) has not run.
+
+**Result 18: GTX 1050 Ti** (`results/gtx1050ti/SESSION.md`, 2026-10-26). Qwen3-0.6B, 28 units, all bit for bit:
+official DF11 / idx8 time 1.47 and 1.45 for v4 (256 threads, 3 symbols; two runs) and 1.23 for v3 (256 threads). The SM
+clock moved between runs (about 1.34 GHz for v4, 1.71 GHz for v3), so times across runs are not comparable; ratios are
+within a run. The same kernel decodes inside the DFloat11 clone in ComfyUI (Tested on, above).
+
+Not run: `results/ncu_l40s/` (an L40S profiling plan, replaced by the H200 sessions) and `results/ncu_a6000/`.
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
 
@@ -652,6 +733,25 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
     `python bench_fused.py --idx8 ... --source ... --kernel 3` (commit d6c9846).
   - Fused experts, tiny models: `PART=tiny W=/root/w X=/root/x bash pod/run_next.sh`
     (commit 0ef70b3).
+  - Results 9-18: each session's `SESSION.md` (or `README.md`) names the script, the
+    environment variables and the commit shipped to the pod (added 2026-10-28):
+
+    | result | folder | script | commit |
+    |---|---|---|---|
+    | 9 | `results/next/` | `PART=full bash pod/run_next.sh` | ec8b504 |
+    | 10 | `results/families/` | `pod/run_families.sh`, then `pod/run_families_fix.sh` | 8c76d0e, 911b2f8 |
+    | 11 | `results/night/` | `pod/run_night.sh`, `pod/run_night_fix.sh` | 8a279cf |
+    | 12 | `results/phi4/` | `pod/run_phi4.sh`, `pod/run_phi4_fix.sh` | 89affc9, 50db579 |
+    | 13 | `results/ncu_h200/`, `results/ncu_h200_run2/` | `RUN=ncu_h200 bash pod/run_ncu.sh`; `pod/run_extras*.sh` | d6a5f89; dcc517f, e633e68 (the later `logits_gap.py` and extras2/3 were copied to the pod after these; see M2 below) |
+    | 14 | `results/ncu_h200_run2/`, `results/ncu_rtx6000ada/` | `pod/run_ncu.sh` (`SKIP_NCU=1` on the RTX 6000 Ada) | dcc517f; d18778b |
+    | 15 | `results/hopper_v5/` | `pod/run_hopper.sh` | a336870 |
+    | 16 | `results/ncu_h200_run2/` | `pod/run_extras2.sh`, `pod/run_extras3.sh` | not pinned: copied to the pod after e633e68 |
+    | 17 | `results/ryzen5500u_gfx90c/` | `PART=a bash pod/run_mi300x.sh` (variables in its README) | be44246; fused rows 31d7aeb |
+    | 18 | `results/gtx1050ti/` | `pod/run_gtx1050ti.sh`, `pod/run_gtx1050ti_v4_again.sh` | 7ead5a4 |
+
+    Not pinned (review M2): the exact code of `logits_gap_8prompts_v2.json`,
+    `logits_gap_cublas_ws.json` and the extras2/3 runs was copied to the pod after the recorded
+    commits; the repository history after e633e68 holds it, but no single commit is named.
   - m3: sizes, `python m3.py --model ../bf16-exponent-compression/real_model --idx8
     work/qwen3-0.6b-idx8 --df11 work/qwen3-0.6b-df11 --out results/m3/sizes_qwen3-0.6b.json`
     (commit d265f22); GPU, `W=/root/w X=/root/x bash pod/run_m3.sh` (commit 50956ea).

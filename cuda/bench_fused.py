@@ -50,7 +50,7 @@ def main():
                     help="2, 3: FusedMatvec2 variants; 4: FusedMatvecAny (any in_features a multiple of 64); "
                          "5: FusedMatvec2 variant 4 (sign/mantissa loaded before the decode); "
                          "6: FusedMatvec2 variant 5 (persistent, prefetch), also checked bit for bit against variant 4")
-    ap.add_argument("--h5-prefetch", type=int, default=1, choices=(0, 1), help="kernel 6: H5_PREFETCH")
+    ap.add_argument("--h5-prefetch", type=int, default=1, choices=(0, 1), help="kernel 6: H5_PREFETCH (L1 prefetch of the next tile; no effect on AMD, kernels.py)")
     ap.add_argument("--h5-minb", type=int, default=3, choices=(2, 3, 4), help="kernel 6: H5_MINB (resident blocks per SM)")
     ap.add_argument("--h5-pair", type=int, default=0, choices=(0, 1), help="kernel 6: H5_PAIR (one refill check per two lookups)")
     ap.add_argument("--h5-carveout", default="100", choices=("100", "default"),

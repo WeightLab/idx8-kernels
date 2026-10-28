@@ -13,10 +13,13 @@ Runs (UTC; `run.log`):
    `bench.py --version 4 --threads 256 --syms 3`, then `--version 3`.
 3. 14:45-14:46: v4 again (`pod/run_gtx1050ti_v4_again.sh`), because run 2's v4 ran at a lower SM clock.
 
-The SM clock was not stable: 1303-1354 MHz during both v4 runs, 1708 MHz during v3 (`gpu_monitor*.csv`). The GPU
+The SM clock was not stable: 1303-1354 MHz during both v4 runs except three samples of run 2's first v4 bench
+(1050, 1050 and 1139 MHz at 14:44:08-14:44:10Z), 1708 MHz during v3 (`gpu_monitor*.csv`; their timestamps are local
+time, UTC+1, while this file uses UTC; *corrected 2026-10-28*). The GPU
 utilization stayed at 21-40% during the v4 runs (bench.py prepares each unit on the host between timings), and the
-driver kept the lower clock. Both kernels of one run are timed unit by unit at the same clock, so the ratio within a
-run holds; times across runs are not comparable.
+driver kept the lower clock. Both kernels of one run are timed unit by unit, interleaved, so the ratio within a run
+holds where the clock was steady; in run 2's first v4 bench it was not for about 3 s of 43 s, so that ratio (1.47) is
+weaker than run 3's (1.45). Times across runs are not comparable.
 
 | run | SM clock | official DF11 ms | idx8 ms | official / idx8 | bit for bit (28 units) |
 |---|---|---|---|---|---|
@@ -25,7 +28,7 @@ run holds; times across runs are not comparable.
 | v3, 256 threads | 1708 MHz | 55.08 | 44.72 | 1.23 | all, both kernels |
 
 The official kernel's time follows the clock: 69.33-71.06 ms at about 1.34 GHz, 55.08 ms here and 56.63 ms in
-df11-kernels' run at 1.70 GHz; 1.27x the clock for 1.24-1.29x the time, as expected of a kernel limited by its own
+df11-kernels' run at 1.70 GHz; 1.27x the clock for 1.22-1.29x the time (69.33 / 56.63 = 1.22, 71.06 / 55.08 = 1.29), as expected of a kernel limited by its own
 work (estimate from two clocks).
 
 Against the predictions:

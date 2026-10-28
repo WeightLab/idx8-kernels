@@ -8,7 +8,9 @@ took 1.85x (`fused/README.md`). This is the data behind the note in df11-new-dec
 README; it sits here, with the idx8 kernels, because the idx8 index is what removes that
 decode cost.
 
-The code that produced it is in the df11-new-decoders repository, commit b55bbe5
+The code that produced it is in the df11-new-decoders repository (now `df11-kernels/cuda`, since
+2026-10-04), commit b55bbe5 (present there on 2026-10-28; older hashes of that repository may have
+been rewritten, `df11-kernels/REWRITTEN_HASHES.md`)
 (`df11_kernels.py` `df11_fused_matvec*`, `bench_fused.py`, `time_fused_floor.py`,
 `test_fused.py`, `reference.py` `fused_*`, `pod/run_fused.sh`). Moved here
 2026-09-28 from its `results/`; the subdirectories keep their names, so the links

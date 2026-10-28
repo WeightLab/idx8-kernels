@@ -6,11 +6,14 @@
 sources compile with hiprtc for gfx942 and gfx1100, and NVRTC's PTX is unchanged
 (`port_check.py`); `_launch` checks the shared-memory limit on AMD (item 2); the benches skip
 the official DF11 kernel there (item 4) and time a BF16 copy instead. Compilation is cupy
-for ROCm 7 (item 3). Not yet run on AMD hardware: first session `pod/run_mi300x.sh`,
-predictions in `results/mi300x/PREDICTIONS.md`.
+for ROCm 7 (item 3). ~~Not yet run on AMD hardware~~ (superseded 2026-10-17): part A
+(correctness) passed on a Radeon Vega iGPU, gfx90c, wave64: every idx8 decoder tested bit for
+bit, 28/28 units of Qwen3-0.6B, a wave64 mutant caught, FusedMatvecAny within 2^-8
+(`results/ryzen5500u_gfx90c/README.md`). The MI300X session (`pod/run_mi300x.sh`, predictions
+in `results/mi300x/PREDICTIONS.md`) has not run.
 
-Investigation, 2026-09-27. Nothing here has run on AMD hardware yet; each fact is from
-AMD's documentation (checked that day, links below) or from this repository's code.
+Investigation, 2026-09-27. When it was written nothing had run on AMD hardware; each fact is
+from AMD's documentation (checked that day, links below) or from this repository's code.
 
 ## What our code depends on
 
@@ -69,9 +72,14 @@ tests, the runtime's logic) is vendor-neutral.
 
 An APU shares system memory with the CPU: large (up to 128 GB on some Ryzen AI Max
 systems) but slow next to a discrete GPU's. Generating one token at a time is limited by
-how many bytes are read, and our fused decoder reads about two thirds of BF16's bytes.
-On the A40, with about a third of the A100's bandwidth (specifications), the fused path
-came to 1.12x BF16's time against 2.46x on the A100 (README Results 7 and 8). On a
+how many bytes are read, and our fused decoder reads about two thirds of BF16's bytes
+(measured on Qwen3-8B: 11.1 GB against 16.4 GB, README Result 3). Per token, the fused
+runtime took 1.12x the time of BF16 with a CUDA graph on the A40 (Result 8,
+`results/fused/e2e_Qwen3-8B_NVIDIA_A40.json`) and 1.92x on the A100 (Result 9, 32.40 / 16.88
+ms, `results/next/e2e_Qwen3-8B_A100-SXM4.json`); the A40 has about a third of the A100 SXM's
+bandwidth (0.7 against 2.0 TB/s, specifications). *Corrected 2026-10-28: this paragraph first set the A40's
+per-token 1.12x against the A100 prototype kernel's 2.46x, which is a kernel-only ratio and
+overstated (Result 7).* On a
 lower-bandwidth APU it might match or beat BF16, as NWC reports for its kernel on an
 NVIDIA A16. The large memory would also let a lossless compressed model reach sizes that
 BF16 cannot. Both need measuring on the hardware.

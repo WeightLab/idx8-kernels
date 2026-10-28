@@ -25,3 +25,6 @@ All items are hypotheses for one H200 unit, Llama-8B unless stated, ratios are (
   Refuted if at least 90.
 - P6 (decoded cache, no new kernel). `idx8+v4+cache1.0+graph` within 5% of bf16+graph in tokens per second; `cache0.5`
   between v4 fused and bf16+graph. (The cache path decodes with the separate decoder plus cuBLAS, not the fused kernel.)
+
+*Status 2026-10-28 (added below the predictions, which are unchanged): pending. The C1 code and
+its CPU test exist (`test_h5_pair.txt`); `pod/run_c0c1.sh` has not run on a GPU.*

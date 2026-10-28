@@ -11,7 +11,7 @@ e633e6817ab7 (extras); `logits_gap.py` was replaced on the pod by the corrected 
 `logits_gap_8prompts_v2.json` and `logits_gap_cublas_ws.json`, `run_extras2.sh` and `run_extras3.sh` were copied after those commits (repo history).
 
 ## Conditions
-- Lium, 1x NVIDIA H200, host 86.38.x (the same address as the first H200 session, another port), driver 580.178.04, CUDA 13.0, power limit 700 W,
+- Lium, 1x NVIDIA H200, the same host as the first H200 session (another port), driver 580.178.04, CUDA 13.0, power limit 700 W,
   167 GB RAM, 44 CPUs, 354 GB disk. `ncu` 2025.3.1.0 installed by the script. torch 2.12.0+cu130, cupy 14.2.0, transformers 5.17.0.
 - Price per hour: not read by the assistant (the first H200 listing was 4.22 USD/h; this one was not seen). Destroyed: reported by the author at about 22:19 UTC on 2026-10-18 (exact time and invoice not read). From 21:35 that is about 45 minutes of rental.
 - Models, all checked against the Hub's sha256 by `pod/hf_fetch.py`: DeepSeek-R1-Distill-Llama-8B at 6a6f4aa4197940add57724a7707d069478df56b1
@@ -70,9 +70,12 @@ the fused model fed the BF16 model's own tokens (teacher forcing), and the BF16 
   (Run 1 reported the opposite direction from `bench_fused.py` totals and labelled it weaker evidence; that direction is not supported by the kernel durations.)
 - ../ncu_h200 P2, P4, P5, P6, P8 were checked in run 1 and the same kernel gave the same figures here (15.0% DRAM, long scoreboard first, 3 blocks/SM, 46.1% bank conflicts); not new evidence.
 - logits_gap L1 (BF16 repeatable): MISSED. Not bit-repeatable on any prompt.
-- L2 (0 to 3 mismatches on the e2e prompt): HELD for prompt 0 (1 mismatch); other prompts 0 to 4 (one prompt with 4).
+- L2 (0 to 3 mismatches on a GPU where e2e showed a divergence): held on 7 of 8 prompts, MISSED on one (4 mismatches);
+  prompt 0 had 1. *Corrected 2026-10-28: first written "HELD", with the prediction narrowed to the e2e prompt, which
+  `../logits_gap/PREDICTIONS.md` L2 does not say.*
 - L3 (every mismatch within 2 BF16 steps): HELD, 16 of 16 at margin 0 or one step.
-- L4 (first mismatch at step 81 or within 1, on a GPU where e2e showed 81): HELD on prompt 0 in the corrected run (step 81) and in the earlier 8-prompt run; the very first single-prompt run gave 0 mismatches
+- L4 (first mismatch at step 81 or within 1, on a GPU where e2e showed 81): held in 2 of 3 runs, MISSED in one
+  (*corrected 2026-10-28, first written "HELD"*): held on prompt 0 in the corrected run (step 81) and in the earlier 8-prompt run; the very first single-prompt run gave 0 mismatches
   (and no free-running divergence), so the step-81 flip is not reproducible run to run, as expected from L1.
 - L5 (max abs logit difference over the vocabulary at most 4 BF16 steps at every step): MISSED. Per prompt the maximum was 0.45 to 15.0 for fused and 0.44 to 15.0 for BF16 against itself.
 

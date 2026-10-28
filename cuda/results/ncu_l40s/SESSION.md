@@ -1,3 +1,7 @@
+*Status 2026-10-28: this session never ran. No L40S with profiling was rented; the Nsight Compute
+session ran on an H200 instead (`../ncu_h200/`). The template below was left unfilled; kept as the
+record of the plan, not a result.*
+
 # Session log: Nsight Compute on the fused kernel (to fill during the session)
 
 Predictions: `PREDICTIONS.md` (commit 819e6bc, before this file and the scripts).

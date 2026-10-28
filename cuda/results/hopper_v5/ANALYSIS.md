@@ -9,7 +9,7 @@ lm_head of Llama-8B, one H200 unit, unless it says otherwise. Items are labelled
 | metric | v4 | v5 |
 |---|---|---|
 | duration | 980.8 us | 1073.1 us |
-| warp instructions executed | 425.3 M | 419.4 M (-1.4%) |
+| warp instructions executed | 425.3 M | 419.4 M (-1.4%) (SASS export, `sass_compare.txt`; the first launch in `ncu_v*.raw.csv` gives 425,436,352 and 419,495,618, another launch) |
 | issue slots active | 55.4% | 50.3% |
 | L1 hit rate, global loads (sector) | 84.0% | 67.5% |
 | L1 sector misses, global loads | 30.3 M | 58.7 M |
@@ -29,7 +29,7 @@ Reading:
   lines that compete for the same space, explain the slowdown. No run varied the carveout alone.
 - v5 also spills 4 bytes per thread (1.03 M local load sectors): small.
 - Conclusion for v5: the design assumptions (persistence, early loads) were not refuted by this run; they were confounded by a
-  setting that made the L1 smaller. This is a miss in my own prediction work (H2, H3, H5, H7 refuted as written).
+  setting that made the L1 smaller. This is a miss in our prediction work (H2, H3, H5, H7 refuted as written).
 
 ## 2. Where the time goes in both kernels (measured)
 - Time = warp instructions / (issue rate). 132 SMs x 4 schedulers = 528 warp instructions per cycle at 100% issue; 425 M
