@@ -87,6 +87,11 @@ class CompressedModel:
         with torch.device("meta"):
             model = AutoModelForCausalLM.from_config(cfg, dtype=torch.bfloat16)
         d = Dir(packed)
+        # df11pack leaves a tied embedding raw (one matrix for the embedding and the LM head,
+        # e.g. Qwen3-0.6B and 1.7B): such a unit is loaded as plain BF16, not decoded.
+        packed_units = set(d.units())
+        if "model.embed_tokens" not in packed_units:
+            self.embed_rows = self.embed_resident = False
 
         # Everything not compressed: norms, and whatever df11pack left raw.
         sd = {}
@@ -100,6 +105,9 @@ class CompressedModel:
                 .reshape(v["shape"]).to(device)
         missing, unexpected = model.load_state_dict(sd, strict=False, assign=True)
         assert not unexpected, unexpected[:5]
+        tied = getattr(cfg, "tie_word_embeddings", False) and "lm_head" not in packed_units
+        if tied:
+            model.lm_head.weight = model.model.embed_tokens.weight
 
         # Buffers created on the meta device (rotary tables) must be rebuilt.
         rot = model.model.rotary_emb
@@ -117,6 +125,7 @@ class CompressedModel:
         layer_unit = "model.layers.{}.self_attn" if self.moe else "model.layers.{}"
         order = ([] if self.embed_rows or self.embed_resident else ["model.embed_tokens"]) \
             + [layer_unit.format(i) for i in range(cfg.num_hidden_layers)] + ["lm_head"]
+        order = [u for u in order if u in packed_units]
         self.units = []                         # (name, [(module, shape)], decoder, n)
         for u in order:
             mods = self._modules(model, packed, u)
@@ -125,7 +134,7 @@ class CompressedModel:
                 del m.weight                    # it becomes a plain attribute, set per use
             dec = decoder(u)
             self.units.append((u, list(zip(mods, shapes)), dec, dec.n))
-        done = [u for u, *_ in self.units]
+        done = [u for u, *_ in self.units] + (["lm_head"] if tied else [])
         if self.embed_rows:
             self._init_embed_rows(model.model.embed_tokens, decoder("model.embed_tokens"), device)
             done.append("model.embed_tokens")

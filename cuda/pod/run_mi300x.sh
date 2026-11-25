@@ -35,9 +35,12 @@ MON=$!
 
 # Python: the image's torch (ROCm build) plus cupy for ROCm 7. If cupy cannot load the
 # system's ROCm, AMD's ROCm 7 wheels are tried (recorded in the log).
-[ -x $X/venv/bin/python ] || python3 -m venv --system-site-packages $X/venv
-PY=$X/venv/bin/python
-$X/venv/bin/pip install -q numpy cupy-rocm-7-0 huggingface_hub safetensors pyarrow accelerate 'transformers==5.17.0' tqdm 2>&1 | tail -1
+# VENV: a venv whose torch matches the system ROCm (2026-11-25: torch 2.13+rocm7.1 next to a ROCm 10.2 image loaded two
+# HIP runtimes in one process and hiprtc mixed 7.1 and 10.2 headers; a torch nightly for rocm10.2 fixed it). See SESSION.md.
+V=${VENV:-$X/venv}
+[ -x $V/bin/python ] || python3 -m venv --system-site-packages $V
+PY=$V/bin/python
+$V/bin/pip install -q numpy cupy-rocm-7-0 huggingface_hub safetensors pyarrow accelerate 'transformers==5.17.0' tqdm 2>&1 | tail -1
 probe() { $PY - <<'EOF'
 import cupy as cp, numpy as np
 k = cp.RawKernel(r'extern "C" __global__ void f(int* x) { x[threadIdx.x] = 2 * threadIdx.x; }', "f")
@@ -53,7 +56,7 @@ probed() { local out; out=$(probe 2>&1); echo "$out" >> "$LOG"; echo "$out" | ta
 if ! probed; then
     log "cupy probe failed with the system ROCm; trying AMD's ROCm 7 wheels"
     F=${ROCM_FAMILY:-gfx94X}; f=$(tr X x <<< $F)
-    $X/venv/bin/pip install -q --index-url https://repo.amd.com/rocm/whl/$F-dcgpu/ \
+    $V/bin/pip install -q --index-url https://repo.amd.com/rocm/whl/$F-dcgpu/ \
         "rocm-sdk-core==${ROCM_WHL:-7.13.0}" "rocm-sdk-libraries-$f-dcgpu==${ROCM_WHL:-7.13.0}" 2>&1 | tail -1
     SP=$($PY -c "import site; print(site.getsitepackages()[0])")
     export LD_LIBRARY_PATH=$SP/_rocm_sdk_core/lib:$SP/_rocm_sdk_libraries_${F}_dcgpu/lib:${LD_LIBRARY_PATH:-}
@@ -61,7 +64,7 @@ if ! probed; then
     probed || { log "FAILED: cupy cannot run here"; finish; }
 fi
 $PY -c "import torch; print('torch', torch.__version__, 'hip', torch.version.hip, torch.cuda.get_device_name())" 2>&1 | tee -a "$LOG"
-$X/venv/bin/pip freeze > $R/pip_freeze_$G.txt
+$V/bin/pip freeze > $R/pip_freeze_$G.txt
 
 BIN=$X/bin/df11pack
 [ -x $BIN ] || { mkdir -p $X/bin && tar -C $X/bin -xzf <(curl -sSfL https://github.com/WeightLab/df11pack/releases/download/v0.1.1/df11pack-v0.1.1-x86_64-unknown-linux-musl.tar.gz); }
@@ -88,6 +91,7 @@ if [[ $PART == h ]]; then
     s17=$W/src17; i17=$W/idx8_17
     fetch Qwen/Qwen3-1.7B 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e $s17
     pack $s17 qwen3-4b $i17 --index idx8
+    rm -f $R/fused5_qwen3-1.7b_${G}_*.json $RD/fused4_qwen3-0.6b_${G}.json   # a stale file from an earlier run must not pass a check
     OK=1
     for q in 0 1; do
         for g in persistent tiles; do
@@ -119,6 +123,8 @@ s06=$W/src06; i06=$W/idx8_06; d06=$W/df11_06
 fetch Qwen/Qwen3-0.6B c1899de289a04d12100db370d81485cdf75e47ca $s06
 pack $s06 qwen3-4b $i06 --index idx8
 pack $s06 qwen3-4b $d06
+rm -f $R/bench_qwen3-0.6b_${G}_*.json $R/fused_qwen3-0.6b_${G}_*.json $RD/bench_qwen3-0.6b_$G.json $RD/fused_qwen3-0.6b_${G}_*.json \
+      $W/mutant_idx8.json $W/mutant_df11.json   # a stale file from an earlier run must not pass a check (2026-11-25)
 OK=1
 check() {   # label value: a value other than True fails part A
     log "CHECK $1: $2"; [ "$2" = "True" ] || OK=0
