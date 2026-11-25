@@ -1,0 +1,1633 @@
+{
+ "summary": {
+  "gpu": "AMD Instinct MI300X VF",
+  "date": "2026-11-25",
+  "torch": "2.16.0.dev20261125+rocm10.2",
+  "cupy": "14.2.0",
+  "python": "3.12.3",
+  "reference": "torch float64 on the GPU",
+  "is_hip": true,
+  "decode_threads": 512,
+  "kernel": 5,
+  "threads": "per matrix",
+  "units": 37,
+  "weights": 7568097280,
+  "all_ok": true,
+  "mutant_caught": true,
+  "fused_ms": 13.063428923487663,
+  "cublas_matvec_ms": 6.9357064962387085,
+  "v4_decode_ms": 17.83140543103218,
+  "all_same_on_rerun": true,
+  "min_frac_equal_to_rounded_ref": 0.999743009868421,
+  "min_frac_equal_to_cublas": 0.99951171875,
+  "min_frac_cublas_equal_to_rounded_ref": 0.9996402138157895,
+  "fused_over_cublas": 1.8835037109156896,
+  "decode_plus_matvec_over_fused": 1.8959120206747822
+ },
+ "units": [
+  {
+   "unit": "lm_head",
+   "weights": 622329856,
+   "shapes": [
+    [
+     151936,
+     4096
+    ]
+   ],
+   "fused_ms": 0.8239924907684326,
+   "cublas_matvec_ms": 0.3716050088405609,
+   "v4_decode_ms": 1.3915824890136719,
+   "rel_err_fused": 0.0018508502615197425,
+   "rel_err_cublas_bf16_out": 0.0018508502615197425,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999210193765796,
+   "frac_equal_to_cublas": 0.9997893850042123,
+   "frac_cublas_equal_to_rounded_ref": 0.9998354570345409
+  },
+  {
+   "unit": "model.layers.0",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3440619856119156,
+   "cublas_matvec_ms": 0.17702200263738632,
+   "v4_decode_ms": 0.45184749364852905,
+   "rel_err_fused": 0.0017394024996399413,
+   "rel_err_cublas_bf16_out": 0.0017394024996399413,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998972039473685,
+   "frac_equal_to_cublas": 0.9998972039473685,
+   "frac_cublas_equal_to_rounded_ref": 0.9998972039473685
+  },
+  {
+   "unit": "model.layers.1",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3596165031194687,
+   "cublas_matvec_ms": 0.17577949911355972,
+   "v4_decode_ms": 0.4690854996442795,
+   "rel_err_fused": 0.0007443043109531116,
+   "rel_err_cublas_bf16_out": 0.0007443043109531116,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.999768708881579,
+   "frac_equal_to_cublas": 0.9996402138157895,
+   "frac_cublas_equal_to_rounded_ref": 0.9996659128289473
+  },
+  {
+   "unit": "model.layers.2",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3825889974832535,
+   "cublas_matvec_ms": 0.17684149742126465,
+   "v4_decode_ms": 0.47548049688339233,
+   "rel_err_fused": 0.0023089430988173345,
+   "rel_err_cublas_bf16_out": 0.0023089430988173345,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999486019736842,
+   "frac_equal_to_cublas": 0.999768708881579,
+   "frac_cublas_equal_to_rounded_ref": 0.999768708881579
+  },
+  {
+   "unit": "model.layers.3",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.36994048953056335,
+   "cublas_matvec_ms": 0.17676150053739548,
+   "v4_decode_ms": 0.4720524996519089,
+   "rel_err_fused": 0.0016380830551769783,
+   "rel_err_cublas_bf16_out": 0.0016380830551769783,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999486019736842,
+   "frac_equal_to_cublas": 0.9998458059210527,
+   "frac_cublas_equal_to_rounded_ref": 0.9998458059210527
+  },
+  {
+   "unit": "model.layers.4",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.34376101195812225,
+   "cublas_matvec_ms": 0.1851005032658577,
+   "v4_decode_ms": 0.4616889953613281,
+   "rel_err_fused": 0.0024828975112098648,
+   "rel_err_cublas_bf16_out": 0.0024828975112098648,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998715049342105,
+   "frac_equal_to_cublas": 0.9996402138157895,
+   "frac_cublas_equal_to_rounded_ref": 0.999768708881579
+  },
+  {
+   "unit": "model.layers.5",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.33073149621486664,
+   "cublas_matvec_ms": 0.17664150148630142,
+   "v4_decode_ms": 0.4540719985961914,
+   "rel_err_fused": 0.002739261304285705,
+   "rel_err_cublas_bf16_out": 0.002739261304285705,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999486019736842,
+   "frac_equal_to_cublas": 0.9998458059210527,
+   "frac_cublas_equal_to_rounded_ref": 0.9998972039473685
+  },
+  {
+   "unit": "model.layers.6",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.32772499322891235,
+   "cublas_matvec_ms": 0.18642400205135345,
+   "v4_decode_ms": 0.45154599845409393,
+   "rel_err_fused": 0.0027718856882322437,
+   "rel_err_cublas_bf16_out": 0.0027718856882322437,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999743009868421,
+   "frac_equal_to_cublas": 0.9998972039473685,
+   "frac_cublas_equal_to_rounded_ref": 0.9998972039473685
+  },
+  {
+   "unit": "model.layers.7",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3404735028743744,
+   "cublas_matvec_ms": 0.18798749893903732,
+   "v4_decode_ms": 0.45318999886512756,
+   "rel_err_fused": 0.0026144438502780196,
+   "rel_err_cublas_bf16_out": 0.0026144438502780196,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999229029605263,
+   "frac_equal_to_cublas": 0.9999229029605263,
+   "frac_cublas_equal_to_rounded_ref": 0.9998972039473685
+  },
+  {
+   "unit": "model.layers.8",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.33407899737358093,
+   "cublas_matvec_ms": 0.18263550102710724,
+   "v4_decode_ms": 0.45495349168777466,
+   "rel_err_fused": 0.001971011169916665,
+   "rel_err_cublas_bf16_out": 0.001971011169916665,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999486019736842,
+   "frac_equal_to_cublas": 0.9996402138157895,
+   "frac_cublas_equal_to_rounded_ref": 0.9996402138157895
+  },
+  {
+   "unit": "model.layers.9",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3417370021343231,
+   "cublas_matvec_ms": 0.18071100115776062,
+   "v4_decode_ms": 0.4593839943408966,
+   "rel_err_fused": 0.0027065025659533644,
+   "rel_err_cublas_bf16_out": 0.0027065025659533644,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998458059210527,
+   "frac_equal_to_cublas": 0.9997173108552632,
+   "frac_cublas_equal_to_rounded_ref": 0.9997944078947368
+  },
+  {
+   "unit": "model.layers.10",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.343019500374794,
+   "cublas_matvec_ms": 0.1878874972462654,
+   "v4_decode_ms": 0.4577604979276657,
+   "rel_err_fused": 0.0027678564205062613,
+   "rel_err_cublas_bf16_out": 0.0027678564205062613,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998972039473685,
+   "frac_equal_to_cublas": 0.9997173108552632,
+   "frac_cublas_equal_to_rounded_ref": 0.999768708881579
+  },
+  {
+   "unit": "model.layers.11",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3293685019016266,
+   "cublas_matvec_ms": 0.1743759959936142,
+   "v4_decode_ms": 0.4566984921693802,
+   "rel_err_fused": 0.002436774007301715,
+   "rel_err_cublas_bf16_out": 0.002436774007301715,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998458059210527,
+   "frac_equal_to_cublas": 0.9996916118421053,
+   "frac_cublas_equal_to_rounded_ref": 0.9997173108552632
+  },
+  {
+   "unit": "model.layers.12",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.34348049759864807,
+   "cublas_matvec_ms": 0.17708199471235275,
+   "v4_decode_ms": 0.4536705017089844,
+   "rel_err_fused": 0.0027007840078245777,
+   "rel_err_cublas_bf16_out": 0.0027007840078245777,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998201069078947,
+   "frac_equal_to_cublas": 0.999768708881579,
+   "frac_cublas_equal_to_rounded_ref": 0.999768708881579
+  },
+  {
+   "unit": "model.layers.13",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3332570046186447,
+   "cublas_matvec_ms": 0.1953445002436638,
+   "v4_decode_ms": 0.45733949542045593,
+   "rel_err_fused": 0.0028292628184330895,
+   "rel_err_cublas_bf16_out": 0.0028292628184330895,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999486019736842,
+   "frac_equal_to_cublas": 0.9998201069078947,
+   "frac_cublas_equal_to_rounded_ref": 0.9997944078947368
+  },
+  {
+   "unit": "model.layers.14",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.34510450065135956,
+   "cublas_matvec_ms": 0.17662149667739868,
+   "v4_decode_ms": 0.45471400022506714,
+   "rel_err_fused": 0.0026691005706367117,
+   "rel_err_cublas_bf16_out": 0.0026691005706367117,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.999743009868421,
+   "frac_equal_to_cublas": 0.99951171875,
+   "frac_cublas_equal_to_rounded_ref": 0.9996916118421053
+  },
+  {
+   "unit": "model.layers.15",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3379879891872406,
+   "cublas_matvec_ms": 0.17646100372076035,
+   "v4_decode_ms": 0.4575595110654831,
+   "rel_err_fused": 0.002475831592597116,
+   "rel_err_cublas_bf16_out": 0.002475831592597116,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998972039473685,
+   "frac_equal_to_cublas": 0.9997173108552632,
+   "frac_cublas_equal_to_rounded_ref": 0.999768708881579
+  },
+  {
+   "unit": "model.layers.16",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3444024920463562,
+   "cublas_matvec_ms": 0.18708600103855133,
+   "v4_decode_ms": 0.4552749991416931,
+   "rel_err_fused": 0.002695232157311746,
+   "rel_err_cublas_bf16_out": 0.002695232157311746,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998201069078947,
+   "frac_equal_to_cublas": 0.9996402138157895,
+   "frac_cublas_equal_to_rounded_ref": 0.9997944078947368
+  },
+  {
+   "unit": "model.layers.17",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.34356100857257843,
+   "cublas_matvec_ms": 0.18363799899816513,
+   "v4_decode_ms": 0.4536914974451065,
+   "rel_err_fused": 0.0025209288684042023,
+   "rel_err_cublas_bf16_out": 0.0025209288684042023,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998972039473685,
+   "frac_equal_to_cublas": 0.9998201069078947,
+   "frac_cublas_equal_to_rounded_ref": 0.9998715049342105
+  },
+  {
+   "unit": "model.layers.18",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.34490449726581573,
+   "cublas_matvec_ms": 0.17626050114631653,
+   "v4_decode_ms": 0.4544124901294708,
+   "rel_err_fused": 0.002505981142196972,
+   "rel_err_cublas_bf16_out": 0.002505981142196972,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998458059210527,
+   "frac_equal_to_cublas": 0.9997944078947368,
+   "frac_cublas_equal_to_rounded_ref": 0.9997944078947368
+  },
+  {
+   "unit": "model.layers.19",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.33045099675655365,
+   "cublas_matvec_ms": 0.17726249992847443,
+   "v4_decode_ms": 0.44839900732040405,
+   "rel_err_fused": 0.0025947338837673762,
+   "rel_err_cublas_bf16_out": 0.0025947338837673762,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999229029605263,
+   "frac_equal_to_cublas": 0.9998715049342105,
+   "frac_cublas_equal_to_rounded_ref": 0.9998201069078947
+  },
+  {
+   "unit": "model.layers.20",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.33672550320625305,
+   "cublas_matvec_ms": 0.1769625023007393,
+   "v4_decode_ms": 0.4581814855337143,
+   "rel_err_fused": 0.002514280559945724,
+   "rel_err_cublas_bf16_out": 0.002514280559945724,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998458059210527,
+   "frac_equal_to_cublas": 0.9996659128289473,
+   "frac_cublas_equal_to_rounded_ref": 0.9997173108552632
+  },
+  {
+   "unit": "model.layers.21",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.32499849796295166,
+   "cublas_matvec_ms": 0.17626100033521652,
+   "v4_decode_ms": 0.45270951092243195,
+   "rel_err_fused": 0.00277011936796681,
+   "rel_err_cublas_bf16_out": 0.00277011936796681,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998458059210527,
+   "frac_equal_to_cublas": 0.999743009868421,
+   "frac_cublas_equal_to_rounded_ref": 0.9996659128289473
+  },
+  {
+   "unit": "model.layers.22",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.33917100727558136,
+   "cublas_matvec_ms": 0.18512099981307983,
+   "v4_decode_ms": 0.45260800421237946,
+   "rel_err_fused": 0.002593111808975004,
+   "rel_err_cublas_bf16_out": 0.002593111808975004,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998972039473685,
+   "frac_equal_to_cublas": 0.9998458059210527,
+   "frac_cublas_equal_to_rounded_ref": 0.9998715049342105
+  },
+  {
+   "unit": "model.layers.23",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3287874907255173,
+   "cublas_matvec_ms": 0.1756795048713684,
+   "v4_decode_ms": 0.4503234922885895,
+   "rel_err_fused": 0.0023171610609661686,
+   "rel_err_cublas_bf16_out": 0.0023171610609661686,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998201069078947,
+   "frac_equal_to_cublas": 0.999743009868421,
+   "frac_cublas_equal_to_rounded_ref": 0.9996916118421053
+  },
+  {
+   "unit": "model.layers.24",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.32964950799942017,
+   "cublas_matvec_ms": 0.19610599428415298,
+   "v4_decode_ms": 0.44988200068473816,
+   "rel_err_fused": 0.0023844290054775034,
+   "rel_err_cublas_bf16_out": 0.0023844290054775034,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998458059210527,
+   "frac_equal_to_cublas": 0.9997173108552632,
+   "frac_cublas_equal_to_rounded_ref": 0.999768708881579
+  },
+  {
+   "unit": "model.layers.25",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3374669998884201,
+   "cublas_matvec_ms": 0.18487999588251114,
+   "v4_decode_ms": 0.45461350679397583,
+   "rel_err_fused": 0.002429207318800263,
+   "rel_err_cublas_bf16_out": 0.002429207318800263,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998201069078947,
+   "frac_equal_to_cublas": 0.9998201069078947,
+   "frac_cublas_equal_to_rounded_ref": 0.9997944078947368
+  },
+  {
+   "unit": "model.layers.26",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3292889893054962,
+   "cublas_matvec_ms": 0.17529799789190292,
+   "v4_decode_ms": 0.45467349886894226,
+   "rel_err_fused": 0.002177200574681455,
+   "rel_err_cublas_bf16_out": 0.002177200574681455,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999229029605263,
+   "frac_equal_to_cublas": 0.999768708881579,
+   "frac_cublas_equal_to_rounded_ref": 0.9997173108552632
+  },
+  {
+   "unit": "model.layers.27",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3392914980649948,
+   "cublas_matvec_ms": 0.18059050291776657,
+   "v4_decode_ms": 0.4557964950799942,
+   "rel_err_fused": 0.0019997497752858836,
+   "rel_err_cublas_bf16_out": 0.0019997497752858836,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998972039473685,
+   "frac_equal_to_cublas": 0.9997944078947368,
+   "frac_cublas_equal_to_rounded_ref": 0.9997944078947368
+  },
+  {
+   "unit": "model.layers.28",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3400929868221283,
+   "cublas_matvec_ms": 0.1870654970407486,
+   "v4_decode_ms": 0.4584214985370636,
+   "rel_err_fused": 0.0024578924646523202,
+   "rel_err_cublas_bf16_out": 0.0024578924646523202,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999229029605263,
+   "frac_equal_to_cublas": 0.9998458059210527,
+   "frac_cublas_equal_to_rounded_ref": 0.9998715049342105
+  },
+  {
+   "unit": "model.layers.29",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3276444971561432,
+   "cublas_matvec_ms": 0.18219400197267532,
+   "v4_decode_ms": 0.4537710100412369,
+   "rel_err_fused": 0.00236336960171429,
+   "rel_err_cublas_bf16_out": 0.00236336960171429,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.999768708881579,
+   "frac_equal_to_cublas": 0.999743009868421,
+   "frac_cublas_equal_to_rounded_ref": 0.9997944078947368
+  },
+  {
+   "unit": "model.layers.30",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3435809910297394,
+   "cublas_matvec_ms": 0.1859624981880188,
+   "v4_decode_ms": 0.4503234922885895,
+   "rel_err_fused": 0.002432536933793744,
+   "rel_err_cublas_bf16_out": 0.002432536933793744,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999229029605263,
+   "frac_equal_to_cublas": 0.9998715049342105,
+   "frac_cublas_equal_to_rounded_ref": 0.9999486019736842
+  },
+  {
+   "unit": "model.layers.31",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3311524987220764,
+   "cublas_matvec_ms": 0.17577949911355972,
+   "v4_decode_ms": 0.4556354880332947,
+   "rel_err_fused": 0.002360010256160769,
+   "rel_err_cublas_bf16_out": 0.002360010256160769,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998972039473685,
+   "frac_equal_to_cublas": 0.9998201069078947,
+   "frac_cublas_equal_to_rounded_ref": 0.999743009868421
+  },
+  {
+   "unit": "model.layers.32",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.33596350252628326,
+   "cublas_matvec_ms": 0.19464249908924103,
+   "v4_decode_ms": 0.45667800307273865,
+   "rel_err_fused": 0.002109857871085664,
+   "rel_err_cublas_bf16_out": 0.002109857871085664,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999229029605263,
+   "frac_equal_to_cublas": 0.9998201069078947,
+   "frac_cublas_equal_to_rounded_ref": 0.9998458059210527
+  },
+  {
+   "unit": "model.layers.33",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.33207449316978455,
+   "cublas_matvec_ms": 0.18736600130796432,
+   "v4_decode_ms": 0.46026599407196045,
+   "rel_err_fused": 0.002367286299999096,
+   "rel_err_cublas_bf16_out": 0.002367286299999096,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999743009868421,
+   "frac_equal_to_cublas": 0.9998715049342105,
+   "frac_cublas_equal_to_rounded_ref": 0.9998458059210527
+  },
+  {
+   "unit": "model.layers.34",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.34576599299907684,
+   "cublas_matvec_ms": 0.1942414939403534,
+   "v4_decode_ms": 0.4612485021352768,
+   "rel_err_fused": 0.0021497675077754765,
+   "rel_err_cublas_bf16_out": 0.0021497675077754765,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9999743009868421,
+   "frac_equal_to_cublas": 0.9998972039473685,
+   "frac_cublas_equal_to_rounded_ref": 0.9998715049342105
+  },
+  {
+   "unit": "model.layers.35",
+   "weights": 192937984,
+   "shapes": [
+    [
+     4096,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     1024,
+     4096
+    ],
+    [
+     4096,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     12288,
+     4096
+    ],
+    [
+     4096,
+     12288
+    ]
+   ],
+   "fused_ms": 0.3475300073623657,
+   "cublas_matvec_ms": 0.1880275011062622,
+   "v4_decode_ms": 0.4618699997663498,
+   "rel_err_fused": 0.0029185864509171777,
+   "rel_err_cublas_bf16_out": 0.0029185864509171777,
+   "ok": true,
+   "same_on_rerun": true,
+   "frac_equal_to_rounded_ref": 0.9998715049342105,
+   "frac_equal_to_cublas": 0.999768708881579,
+   "frac_cublas_equal_to_rounded_ref": 0.9998715049342105
+  }
+ ]
+}

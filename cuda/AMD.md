@@ -9,8 +9,8 @@ the official DF11 kernel there (item 4) and time a BF16 copy instead. Compilatio
 for ROCm 7 (item 3). ~~Not yet run on AMD hardware~~ (superseded 2026-10-17): part A
 (correctness) passed on a Radeon Vega iGPU, gfx90c, wave64: every idx8 decoder tested bit for
 bit, 28/28 units of Qwen3-0.6B, a wave64 mutant caught, FusedMatvecAny within 2^-8
-(`results/ryzen5500u_gfx90c/README.md`). The MI300X session (`pod/run_mi300x.sh`, predictions
-in `results/mi300x/PREDICTIONS.md`) has not run.
+(`results/ryzen5500u_gfx90c/README.md`). The MI300X session ran on 2026-11-25
+(`results/mi300x/SESSION.md`, README Result 19): every decoder bit for bit there too.
 
 Investigation, 2026-09-27. When it was written nothing had run on AMD hardware; each fact is
 from AMD's documentation (checked that day, links below) or from this repository's code.
@@ -86,7 +86,7 @@ BF16 cannot. Both need measuring on the hardware.
 
 ## How to test
 
-RunPod listed no AMD GPUs on 2026-09-27. Options: another cloud with Instinct MI300X,
+RunPod listed no AMD GPUs on 2026-09-27. Options: another cloud with Instinct MI300X (used on 2026-11-25: AMD Developer Cloud),
 or a Ryzen AI Max machine. The CPU tests run anywhere; the first GPU check would be
 `bench.py`-style bit-for-bit decoding against the source on a tiny model, then the
 fused path against BF16.

@@ -58,3 +58,28 @@ Specifications used below (AMD, not measured): MI300X, 304 compute units, wave64
 ## Cost
 
 - The whole script (A, B, C) takes under 1.5 h of droplet time, about $3.9 at $2.59/h.
+
+## Check, 2026-11-25 (after the run; data in `SESSION.md`)
+
+| | held? | measured |
+|---|---|---|
+| A1 | yes | warpSize 64, sharedMemPerBlock 65,536 |
+| A2 | yes | all six configurations bit for bit |
+| A3 | yes | stops before launch, 68,352 B requested |
+| A4 | yes | within tolerance, same on rerun, mutant caught |
+| A5 | yes | both mutants caught |
+| A6 | yes | attempts 1 and 2 failed on the setup (two HIP runtimes, then mixed hiprtc headers), not on the kernels |
+| D1 | yes | bit for bit |
+| D2 | yes | all three variants |
+| D3 | no | idx8 faster by raw time (DF11 / idx8 = 1.06, under the 1.1-2.0 range), slower against each run's own copy (2.35 against 2.23); not separated |
+| D4 | yes | DF11 fused v3 39.32 ms, idx8 fused kernel 2 13.42 ms |
+| B1 | yes | 1,939-1,954 GB/s |
+| B2 | yes | 2.35x the copy |
+| B3 | no | at 256 threads 4 symbols took 33.10 ms, 3 symbols 33.63 ms: 4 symbols 1.6% faster |
+| B4 | yes | 2 tiles 2.6% faster |
+| B5 | no | 1.95x, under the predicted 2-5x |
+| B6 | yes | kernel 5 2.7% faster than kernel 2 |
+| C1 | yes, after a runtime fix | every configuration ran with graphs; first it failed on the raw tied embedding (`SESSION.md`, step 3) |
+| C2 | yes | 128 equal tokens on both models (embedding/LM head in BF16 there, `SESSION.md`) |
+| C3 | half | Qwen3-1.7B: 8.90 < 11.12 (fused) < 12.39 (v4), held. Qwen3-0.6B: 7.83 < 9.04 (v4) < 9.88 (fused), fused and v4 reversed |
+| Cost | yes | about 42 min of droplet, about $1.8 (estimated from the list price) |

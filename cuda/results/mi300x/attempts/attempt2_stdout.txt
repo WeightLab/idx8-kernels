@@ -1,0 +1,1390 @@
+bash: /root/x/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+bash: /root/x/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by bash)
+awk: /root/x/venv/lib/python3.12/site-packages/torch/lib/libtinfo.so.6: no version information available (required by /lib/x86_64-linux-gnu/libreadline.so.8)
+[23:21:17] start; idx8-kernels 0317304, df11-kernels 16f6f55; PART=abc
+[23:21:17] environment in results/mi300x/env_MI300X_VF.txt
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+torch 2.13.0+rocm7.1 hip 7.1.52802 AMD Instinct MI300X VF
+[23:21:26] df11pack: df11pack 0.1.1
+[23:21:26] A: idx8 decode v1_t256_x1_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench.py", line 126, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench.py", line 57, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                                         ^^^^^^^^^^^
+  File "/root/idx8-kernels/cuda/kernels.py", line 1608, in decode
+    _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1517, in _launch
+    fn(grid, block, args, shared_mem=shared)
+  File "cupy/_core/raw.pyx", line 101, in cupy._core.raw.RawKernel.__call__
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-208a0e/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:27] CHECK idx8 v1_t256_x1_s3 bit for bit: True
+[23:21:27] A: idx8 decode v2_t512_x1_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench.py", line 126, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench.py", line 57, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                                         ^^^^^^^^^^^
+  File "/root/idx8-kernels/cuda/kernels.py", line 1608, in decode
+    _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1517, in _launch
+    fn(grid, block, args, shared_mem=shared)
+  File "cupy/_core/raw.pyx", line 101, in cupy._core.raw.RawKernel.__call__
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-9f3bd8/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:28] CHECK idx8 v2_t512_x1_s3 bit for bit: True
+[23:21:28] A: idx8 decode v3_t512_x1_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench.py", line 126, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench.py", line 57, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                                         ^^^^^^^^^^^
+  File "/root/idx8-kernels/cuda/kernels.py", line 1608, in decode
+    _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1517, in _launch
+    fn(grid, block, args, shared_mem=shared)
+  File "cupy/_core/raw.pyx", line 101, in cupy._core.raw.RawKernel.__call__
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-499a6b/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:29] CHECK idx8 v3_t512_x1_s3 bit for bit: True
+[23:21:29] A: idx8 decode v4_t512_x1_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench.py", line 126, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench.py", line 57, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                                         ^^^^^^^^^^^
+  File "/root/idx8-kernels/cuda/kernels.py", line 1608, in decode
+    _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1517, in _launch
+    fn(grid, block, args, shared_mem=shared)
+  File "cupy/_core/raw.pyx", line 101, in cupy._core.raw.RawKernel.__call__
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-730f71/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-730f71/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:30] CHECK idx8 v4_t512_x1_s3 bit for bit: True
+[23:21:30] A: idx8 decode v4_t512_x4_s3, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench.py", line 126, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench.py", line 57, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                                         ^^^^^^^^^^^
+  File "/root/idx8-kernels/cuda/kernels.py", line 1608, in decode
+    _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1517, in _launch
+    fn(grid, block, args, shared_mem=shared)
+  File "cupy/_core/raw.pyx", line 101, in cupy._core.raw.RawKernel.__call__
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-51d470/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-51d470/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:31] CHECK idx8 v4_t512_x4_s3 bit for bit: True
+[23:21:31] A: idx8 decode v4_t256_x1_s4, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench.py", line 126, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench.py", line 57, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                                         ^^^^^^^^^^^
+  File "/root/idx8-kernels/cuda/kernels.py", line 1608, in decode
+    _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1517, in _launch
+    fn(grid, block, args, shared_mem=shared)
+  File "cupy/_core/raw.pyx", line 101, in cupy._core.raw.RawKernel.__call__
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-9ce5f0/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:32] CHECK idx8 v4_t256_x1_s4 bit for bit: True
+[23:21:32] A: idx8 v4 at 768 threads (needs ~69 KB of shared memory; must fail cleanly)
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench.py", line 126, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench.py", line 57, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                                         ^^^^^^^^^^^
+  File "/root/idx8-kernels/cuda/kernels.py", line 1608, in decode
+    _launch(idx8_kernel(self.name), self.grid, (self.THREADS,), args, self.shared, stream)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1512, in _launch
+    raise ValueError(f"{shared} bytes of shared memory, over this GPU's {limit}: use fewer threads")
+ValueError: 68352 bytes of shared memory, over this GPU's 65536: use fewer threads
+[23:21:33] A: idx8 fused, FusedMatvecAny (kernel 4), Qwen3-0.6B
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench_fused.py", line 227, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench_fused.py", line 144, in main
+    err = np.abs(run() - ref).max() / scale
+                 ^^^^^
+  File "/root/idx8-kernels/cuda/bench_fused.py", line 138, in run
+    m(ptr(xs[w.shape[1]]), ptr(yb[o:]), flip_sign=flip)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1775, in __call__
+    self.fm(self.sel.data.ptr, 1, int(x_ptr) + (16 if flip_sign else 0), 0, out_ptr, self.out_f, stream=stream)
+  File "/root/idx8-kernels/cuda/kernels.py", line 1755, in __call__
+    _launch(idx8_kernel("fused_moe_idx8_v4"), (self.grid_x, n_sel), (self.T,),
+  File "/root/idx8-kernels/cuda/kernels.py", line 1517, in _launch
+    fn(grid, block, args, shared_mem=shared)
+  File "cupy/_core/raw.pyx", line 101, in cupy._core.raw.RawKernel.__call__
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-fcbb05/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:42] CHECK idx8 fused k4 within tolerance: MISSING
+[23:21:43] CHECK idx8 fused k4 same on rerun: MISSING
+[23:21:43] CHECK idx8 fused k4 sign-flip mutant caught: MISSING
+[23:21:43] A: DF11 decoders (v2 11 bits, v1 12 bits, v2 12 and 10 bits), Qwen3-0.6B
+SKIP official DF11 kernel: NVIDIA PTX, no AMD build; Df11Fast timed against a BF16 copy
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/df11-kernels/cuda/bench.py", line 75, in <module>
+    main()
+  File "/root/df11-kernels/cuda/bench.py", line 50, in main
+    ok[v] = bool(cp.array_equal(fast.decode(), want))
+                                ^^^^^^^^^^^^^
+  File "/root/df11-kernels/cuda/df11_kernels.py", line 1010, in decode
+    _launch(kernel("df11_decode_fast2"), self.grid, (self.THREADS,),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/df11-kernels/cuda/df11_kernels.py", line 957, in kernel
+    _fns[name] = _mod.get_function(name)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "cupy/_core/raw.pyx", line 498, in cupy._core.raw.RawModule.get_function
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-331c2a/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:44] A: DF11 row split, CPU (test_fused)
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.942s
+
+OK
+[23:21:45] A: DF11 fused variant 1, Qwen3-0.6B
+SKIP official DF11 kernel: NVIDIA PTX, no AMD build
+Traceback (most recent call last):
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 860, in compile
+    nvrtc.compileProgram(self.ptr, options)
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 125, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 138, in cupy_backends.cuda.libs.nvrtc.compileProgram
+  File "cupy_backends/cuda/libs/nvrtc.pyx", line 53, in cupy_backends.cuda.libs.nvrtc.check_status
+cupy_backends.cuda.libs.nvrtc.NVRTCError: HIPRTC_ERROR_COMPILATION (6)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/df11-kernels/cuda/bench_fused.py", line 186, in <module>
+    main()
+  File "/root/df11-kernels/cuda/bench_fused.py", line 117, in main
+    err = np.abs(run() - ref).max() / scale
+                 ^^^^^
+  File "/root/df11-kernels/cuda/bench_fused.py", line 109, in run
+    fm(i, ptr(xs[w.shape[1]]), ptr(y[o:]), flip_sign=flip)
+  File "/root/df11-kernels/cuda/df11_kernels.py", line 1095, in __call__
+    _launch(kernel(self.name), (g1 - g0 + 1,), (f.THREADS,),
+            ^^^^^^^^^^^^^^^^^
+  File "/root/df11-kernels/cuda/df11_kernels.py", line 957, in kernel
+    _fns[name] = _mod.get_function(name)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "cupy/_core/raw.pyx", line 498, in cupy._core.raw.RawModule.get_function
+  File "cupy/_core/raw.pyx", line 108, in cupy._core.raw.RawKernel.kernel.__get__
+  File "cupy/_core/raw.pyx", line 125, in cupy._core.raw.RawKernel._kernel
+  File "cupy/_util.pyx", line 67, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/raw.pyx", line 549, in cupy._core.raw._get_raw_module
+  File "cupy/_core/core.pyx", line 2621, in cupy._core.core.compile_with_cache
+  File "cupy/_core/core.pyx", line 2639, in cupy._core.core.compile_with_cache
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 645, in _compile_module_with_cache
+    return _compile_with_cache_hip(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 1046, in _compile_with_cache_hip
+    base = _preprocess_hiprtc('', options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 959, in _preprocess_hiprtc
+    result, _ = prog.compile(options)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/cuda/compiler.py", line 879, in compile
+    raise CompileException(log, self.src, self.name, options,
+cupy.cuda.compiler.CompileException: In file included from <built-in>:1:
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8885:37: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'; did you mean '__builtin_amdgcn_sched_barrier'?
+ 8885 |   if (__builtin_amdgcn_is_invocable(__builtin_amdgcn_s_cluster_barrier))
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                     __builtin_amdgcn_sched_barrier
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8887:5: error: use of undeclared identifier '__builtin_amdgcn_s_cluster_barrier'
+ 8887 |     __builtin_amdgcn_s_cluster_barrier();
+      |     ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8924:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8924 |                   ? __builtin_amdgcn_cluster_workgroup_id_x()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8927:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8927 |                   ? __builtin_amdgcn_cluster_workgroup_id_y()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8930:21: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8930 |                   ? __builtin_amdgcn_cluster_workgroup_id_z()
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8923:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8923 |   return dim3(__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_x)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8926:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8926 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_y)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8929:45: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8929 |               __builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_id_z)
+      |                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                             __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8936:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8936 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_x()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8940:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8940 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_y()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8944:22: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8944 |                    ? __builtin_amdgcn_cluster_workgroup_max_id_z()
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                      __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8935:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_x'; did you mean '__builtin_amdgcn_workgroup_id_x'?
+ 8935 |   return dim3((__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_x)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_x
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2286:116: note: '__builtin_amdgcn_workgroup_id_x' declared here
+ 2286 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_x() { return __builtin_amdgcn_workgroup_id_x(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8939:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_y'; did you mean '__builtin_amdgcn_workgroup_id_y'?
+ 8939 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_y)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_y
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2287:116: note: '__builtin_amdgcn_workgroup_id_y' declared here
+ 2287 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_y() { return __builtin_amdgcn_workgroup_id_y(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8943:46: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_id_z'; did you mean '__builtin_amdgcn_workgroup_id_z'?
+ 8943 |               (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_id_z)
+      |                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                              __builtin_amdgcn_workgroup_id_z
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:2288:116: note: '__builtin_amdgcn_workgroup_id_z' declared here
+ 2288 | static __attribute__((device)) inline __attribute__((always_inline)) unsigned int __hip_get_block_idx_z() { return __builtin_amdgcn_workgroup_id_z(); }
+      |                                                                                                                    ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8963:17: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8963 |               ? __builtin_amdgcn_cluster_workgroup_max_flat_id()
+      |                 ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:8962:41: error: use of undeclared identifier '__builtin_amdgcn_cluster_workgroup_max_flat_id'
+ 8962 |   return (__builtin_amdgcn_is_invocable(__builtin_amdgcn_cluster_workgroup_max_flat_id)
+      |                                         ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:12177:12: error: use of undeclared identifier '__scoped_atomic_fetch_uinc'
+ 12177 |     return __scoped_atomic_fetch_uinc(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:12183:12: error: use of undeclared identifier '__scoped_atomic_fetch_udec'
+ 12183 |     return __scoped_atomic_fetch_udec(address, val, __ATOMIC_RELAXED, __MEMORY_SCOPE_DEVICE);
+       |            ^
+/tmp/comgr-b06a98/include/hiprtc_runtime.h:13665:21: error: use of undeclared identifier '__builtin_elementwise_exp10'
+ 13665 |   return __half_raw{__builtin_elementwise_exp10(static_cast<__half_raw>(x).data)};
+       |                     ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated when compiling for gfx942.
+[23:21:54] A: DF11 fused variant 2, Qwen3-0.6B
+SKIP official DF11 kernel: NVIDIA PTX, no AMD build

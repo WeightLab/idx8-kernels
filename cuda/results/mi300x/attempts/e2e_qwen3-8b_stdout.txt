@@ -1,0 +1,33 @@
+[23:51:59] C extra (relaunch; first launch died with its ssh session after the download): pack Qwen3-8B
+  wrote 39 safetensors files + config.json + generation_config.json -> /root/w/idx8_8b
+[23:52:15] C extra: Qwen3-8B end to end
+bf16 (reused) {"prefill_ms": 34.60319299983894, "ms_per_token": 20.953980149607652, "gpu_peak_GB": 16.584460288, "weights_GB": 16.38147072, "same_tokens": true}
+bf16+graph {"prefill_ms": 33.97964799978581, "ms_per_token": 13.201636826772846, "graph": true, "gpu_peak_GB": 16.725582848, "same_tokens": true, "first_divergence": null}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+graph {"prefill_ms": 52.689399999962916, "ms_per_token": 31.081335307088754, "graph": true, "gpu_peak_GB": 2.3621888, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 13.445381632, "same_tokens": true, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "fused": 0, "h5": null, "experts_impl": null, "first_divergence": null}
+  model.model.rotary_emb = type(rot)(config=cfg, device=device)
+idx8+v4+fused+graph {"prefill_ms": 52.54989500008378, "ms_per_token": 20.595969519683965, "graph": true, "gpu_peak_GB": 2.941109248, "compressed_GB": 11.083192832, "cached_units": 0, "total_GB": 14.02430208, "same_tokens": false, "compared_with": "bf16+graph", "cache_GB": 0.0, "kernel": 4, "fused": 4, "h5": null, "experts_impl": null, "first_divergence": 81}
+{
+ "bf16 (control)": {
+  "ms_per_token": 20.95,
+  "x": 1.0,
+  "same": true
+ },
+ "bf16+graph": {
+  "ms_per_token": 13.2,
+  "x": 0.63,
+  "same": true
+ },
+ "idx8+v4+graph": {
+  "ms_per_token": 31.08,
+  "x": 1.48,
+  "same": true
+ },
+ "idx8+v4+fused+graph": {
+  "ms_per_token": 20.6,
+  "x": 0.98,
+  "same": false
+ }
+}
+[23:53:19] e2e rc=0
+E2E8 END

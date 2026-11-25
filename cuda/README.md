@@ -21,7 +21,7 @@ sign/mantissa bytes; only the index differs:
 On Qwen3-8B idx8 files are 0.66% smaller. We found no measurement of which
 decodes faster on the same data; this repo measures it.
 
-## Tested on (updated 2026-10-28)
+## Tested on (updated 2026-11-25)
 
 Only these combinations were tested; each result below names its files.
 
@@ -32,6 +32,7 @@ Only these combinations were tested; each result below names its files.
 | fused decode + matvec (kernel 2; variant 4, the default since 2026-09-29) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B (variant 4: Llama on the A40 and RTX A6000; Qwen3-8B and Llama on the H200; Qwen3-8B on the RTX 6000 Ada) | A100 SXM, A40, L40S, RTX A6000, H200, RTX 6000 Ada |
 | fused variant 5, bit-identical to variant 4 (Result 15) | DeepSeek-R1-Distill-Llama-8B, Qwen3-8B | H200 |
 | idx8 decoders v1-v4 (HIP), bit for bit, and FusedMatvecAny within 2^-8 (Result 17) | Qwen3-0.6B | AMD Radeon Vega iGPU (gfx90c, Ryzen 5 5500U) |
+| idx8 v1-v4 and DF11 decoders bit for bit, fused kernels, variant 5 = 4, runtime end to end (Result 19) | Qwen3-0.6B, 1.7B, 8B | AMD Instinct MI300X (VF) |
 | fused, any width a multiple of 64 (FusedMatvecAny) | Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus; DeepSeek-R1-Distill-Llama-8B | A40, RTX A6000 |
 | idx8 decode (v4 at 256 threads, v3), bit for bit (`results/gtx1050ti/SESSION.md`, 2026-10-26) | Qwen3-0.6B | GTX 1050 Ti (compute capability 6.1) |
 | decode_idx8_v4s3 inside the WeightLab/dfloat11 clone (branch idx8) in ComfyUI: image equal to the BF16 reference pixel for pixel (`../../df11-kernels/cuda/results/gtx1050ti_comfyui/SESSION.md`, 2026-10-26) | Lumina-Image-2.0, Anima Turbo v1.1 | GTX 1050 Ti |
@@ -622,12 +623,20 @@ Predictions: L1 and L5 missed, L2 held on 7 of 8 prompts, L3 held, L4 held in 2 
 `AMD.md`). Through HIP (cupy for ROCm 7, hiprtc), Qwen3-0.6B: idx8 v1 (256 threads), v2/v3/v4 (512, 3 symbols), v4 (512,
 4 tiles) and v4 (256, 4 symbols) bit for bit on 28 of 28 units; v4 at 768 threads refused before launch (68,352 B of
 shared memory > 65,536 B); a wave64 mutant caught; FusedMatvecAny within 2^-8 of a float64 reference (largest error
-3.20e-3), no torch. Timings on this iGPU are not used. The MI300X session (`results/mi300x/PREDICTIONS.md`) has not run.
+3.20e-3), no torch. Timings on this iGPU are not used. The MI300X ran on 2026-11-25 (Result 19).
 
 **Result 18: GTX 1050 Ti** (`results/gtx1050ti/SESSION.md`, 2026-10-26). Qwen3-0.6B, 28 units, all bit for bit:
 official DF11 / idx8 time 1.47 and 1.45 for v4 (256 threads, 3 symbols; two runs) and 1.23 for v3 (256 threads). The SM
 clock moved between runs (about 1.34 GHz for v4, 1.71 GHz for v3), so times across runs are not comparable; ratios are
 within a run. The same kernel decodes inside the DFloat11 clone in ComfyUI (Tested on, above).
+
+**Result 19: AMD Instinct MI300X** (`results/mi300x/SESSION.md`, 2026-11-25; one MI300X VF, ROCm 10.2, torch nightly
+for ROCm 10.2). Every idx8 and DF11 decoder bit for bit on Qwen3-0.6B, both wave64 mutants caught, the fused kernels
+within tolerance, variant 5 identical to variant 4. Qwen3-8B: idx8 v4 (512 threads, 3 symbols) 19.83 ms, 2.35x the
+BF16 copy of the same run; DF11 v2 (11 bits) 20.97 ms in another run, not separated from idx8. Fused kernel 2 / torch
+matvec 1.95 (A100: 2.58, Result 9). End to end, Qwen3-8B, ms per token: BF16 graph 13.20, idx8 v4 graph 31.08 (same
+128 tokens), idx8 fused graph 20.60 (first differs at step 81, the near-tie of Result 16). No GPU clocks were
+recorded in this session. Predictions: 16 of 20 held, B3, B5 and D3 missed, C3 half (`results/mi300x/PREDICTIONS.md`).
 
 Not run: `results/ncu_l40s/` (an L40S profiling plan, replaced by the H200 sessions) and `results/ncu_a6000/`.
 
@@ -748,6 +757,7 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
     | 16 | `results/ncu_h200_run2/` | `pod/run_extras2.sh`, `pod/run_extras3.sh` | not pinned: copied to the pod after e633e68 |
     | 17 | `results/ryzen5500u_gfx90c/` | `PART=a bash pod/run_mi300x.sh` (variables in its README) | be44246; fused rows 31d7aeb |
     | 18 | `results/gtx1050ti/` | `pod/run_gtx1050ti.sh`, `pod/run_gtx1050ti_v4_again.sh` | 7ead5a4 |
+    | 19 | `results/mi300x/` | `VENV=<venv with torch for the system ROCm> bash pod/run_mi300x.sh` (`PART=abc`, then `PART=h`), `pod/run_mi300x_e2e8.sh` | aabe3ef (0317304 ran A, B, H; part C ran with aabe3ef's runtime.py) |
 
     Not pinned (review M2): the exact code of `logits_gap_8prompts_v2.json`,
     `logits_gap_cublas_ws.json` and the extras2/3 runs was copied to the pod after the recorded
