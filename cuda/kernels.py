@@ -122,12 +122,33 @@ extern "C" __global__ void decode_idx8(
 // starts with a longer code. A lookup may run past the block's last symbol: the
 // row has MS - 1 spare bytes for that, and the extra symbols are never read.
 template <int MS> struct MEntry { typedef u32 T; };
+
+// DIRECT: weights g .. g+3 from four exponent bytes (e4, byte j = weight g + j) and their
+// sign/mantissa bytes, one 8-byte store (g is a multiple of 4, so is split).
+__device__ __forceinline__ void idx8_put4(i64 g, u32 e4, const u8* __restrict__ sign_mantissa,
+                                          u16* __restrict__ out_a, i64 split, u16* __restrict__ out_b, i64 out0)
+{
+    const u32 sm4 = *(const u32*)(sign_mantissa + g);
+    unsigned long long o = 0;
+    #pragma unroll
+    for (int j = 0; j < 4; ++j) {
+        const u32 sm = (sm4 >> (8 * j)) & 0xFF;
+        o |= (unsigned long long)(((sm & 0x80) << 8) | (((e4 >> (8 * j)) & 0xFF) << 7) | (sm & 0x7F)) << (16 * j);
+    }
+    if (g < split) *(unsigned long long*)(out_a + (g - out0)) = o;
+    else           *(unsigned long long*)(out_b + (g - split)) = o;
+}
 template <> struct MEntry<4> { typedef unsigned long long T; };
 
 // NOWRITE (measurement only, bench_parts.py): decode, but instead of staging the
 // symbols and writing BF16, write each block's sum of exponent symbols (mod 2^16)
 // to out_a[b]: the cost of decoding alone.
-template <bool FAST, int MS, bool NOWRITE = false>
+// GMLUT (v4 only, added 2026-11-26 for AMD's 64 KiB LDS): read mlut from global memory
+// instead of copying it to shared memory (16 KiB less shared memory per thread block).
+// DIRECT (v4 only, same reason): no exponent staging; each thread keeps up to 7 pending
+// exponents in a register and writes its own block 4 weights at a time (no shared
+// memory per thread, at the cost of uncoalesced 8-byte stores, 128 bytes apart per lane).
+template <bool FAST, int MS, bool NOWRITE = false, bool GMLUT = false, bool DIRECT = false>
 __device__ __forceinline__ void idx8_body(
     const u8*  __restrict__ luts, int n_luts,
     const u32* __restrict__ words,
@@ -148,12 +169,12 @@ __device__ __forceinline__ void idx8_body(
     const int lut_bytes = n_luts * 256;
     u8* s_lut = smem;
     u16* s_flut = (u16*)(smem + ((lut_bytes + 15) & ~15));
-    ME* s_mlut = (ME*)s_flut;               // v4 uses mlut in flut's place
-    u8* s_exp = (u8*)s_flut + (MS ? 4096 * sizeof(ME) : FAST ? 4096 * 2 : 0);
+    const ME* s_mlut = GMLUT ? mlut : (const ME*)s_flut;   // v4 uses mlut in flut's place
+    u8* s_exp = (u8*)s_flut + (MS && !GMLUT ? 4096 * sizeof(ME) : FAST && !MS ? 4096 * 2 : 0);
     const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
     for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
-    if (MS)
-        for (int k = tid; k < 4096; k += T) s_mlut[k] = mlut[k];
+    if (MS && !GMLUT)
+        for (int k = tid; k < 4096; k += T) ((ME*)s_flut)[k] = mlut[k];
     else if (FAST)
         for (int k = tid; k < 4096; k += T) s_flut[k] = flut[k];
     const u8* s_lens = s_lut + lut_bytes - 256;
@@ -197,6 +218,8 @@ __device__ __forceinline__ void idx8_body(
                 int nb = 64 - sh;
                 wi += 2;
                 u32 acc = 0;
+                unsigned long long ebuf = 0;    // DIRECT: pending exponents, byte j = weight wpos + j
+                int ne = 0, wpos = 0;
                 for (int i = 0; i < cnt; ) {
                     if (nb < 32) { buf |= (unsigned long long)words[wi++] << (32 - nb); nb += 32; }
                     u32 e = 0;
@@ -206,8 +229,16 @@ __device__ __forceinline__ void idx8_body(
                         if (k) {            // bytes past the k-th are rewritten or unused
                             #pragma unroll
                             for (int j = 0; j < MS; ++j)
-                                if (!NOWRITE) s_exp[tid * stride + i + j] = (u8)(m >> (8 * j));
+                                if (DIRECT) {
+                                    if (j < k && i + j < cnt) { ebuf |= ((m >> (8 * j)) & 0xFFull) << (8 * ne); ++ne; }
+                                }
+                                else if (!NOWRITE) s_exp[tid * stride + i + j] = (u8)(m >> (8 * j));
                                 else if (j < k && i + j < cnt) acc += (u32)(m >> (8 * j)) & 0xFF;
+                            if (DIRECT)
+                                while (ne >= 4) {
+                                    idx8_put4(start + wpos, (u32)ebuf, sign_mantissa, out_a, split, out_b, out0);
+                                    ebuf >>= 32; ne -= 4; wpos += 4;
+                                }
                             const int l = (int)(m >> (8 * MS)) & 15;
                             buf <<= l;
                             nb -= l;
@@ -230,11 +261,25 @@ __device__ __forceinline__ void idx8_body(
                         }
                         l = s_lens[v];
                     }
-                    if (NOWRITE) acc += v; else s_exp[tid * stride + i] = v;
+                    if (DIRECT) {
+                        ebuf |= (unsigned long long)v << (8 * ne); ++ne;
+                        if (ne >= 4) {
+                            idx8_put4(start + wpos, (u32)ebuf, sign_mantissa, out_a, split, out_b, out0);
+                            ebuf >>= 32; ne -= 4; wpos += 4;
+                        }
+                    }
+                    else if (NOWRITE) acc += v; else s_exp[tid * stride + i] = v;
                     buf <<= l;
                     nb -= l;
                     ++i;
                 }
+                if (DIRECT)                     // a last block whose length is not a multiple of 4
+                    for (int j = 0; j < ne; ++j) {
+                        const i64 g = start + wpos + j;
+                        const u32 sm = sign_mantissa[g];
+                        const u16 o = (u16)(((sm & 0x80) << 8) | ((u32)((ebuf >> (8 * j)) & 0xFF) << 7) | (sm & 0x7F));
+                        if (g < split) out_a[g - out0] = o; else out_b[g - split] = o;
+                    }
                 if (NOWRITE) out_a[b] = (u16)acc;
             } else {
                 for (int i = 0; i < cnt; ++i) {
@@ -252,7 +297,7 @@ __device__ __forceinline__ void idx8_body(
             }
         }
         __syncthreads();
-        if (NOWRITE) continue;
+        if (NOWRITE || DIRECT) continue;
 
         // Write-out, four weights per step: one u32 read of sign/mantissa bytes,
         // one u64 store (tiles, splits and rows are all multiples of 4 weights).
@@ -335,6 +380,32 @@ extern "C" __global__ void decode_idx8_v4s##MS(                                 
 }
 DECODE_V4(3)
 DECODE_V4(4)
+
+// v4 variants for small shared memory (2026-11-26, AMD): g = mlut in global memory,
+// d = direct write without staging, gd = both. Same output as v4, bit for bit.
+#define DECODE_V4X(MS, SUF, G, D)                                                       \
+extern "C" __global__ void decode_idx8_v4s##MS##SUF(                                    \
+    const u8*  __restrict__ luts, int n_luts,                                           \
+    const u32* __restrict__ words,                                                      \
+    const u8*  __restrict__ sign_mantissa,                                              \
+    const u8*  __restrict__ lengths,                                                    \
+    const u32* __restrict__ superblocks,                                                \
+    const u32* __restrict__ esc_blocks,                                                 \
+    const u32* __restrict__ esc_lens, int n_esc,                                        \
+    int minlen, int block, int n_blocks, i64 n_elements,                                \
+    u16* __restrict__ out, const u16* __restrict__ flut /* unused */,                   \
+    const MEntry<MS>::T* __restrict__ mlut, int tiles)                                  \
+{                                                                                       \
+    idx8_body<true, MS, false, G, D>(luts, n_luts, words, sign_mantissa, lengths, superblocks, \
+                        esc_blocks, esc_lens, n_esc, minlen, block, n_blocks, n_elements, \
+                        out, n_elements, out, blockIdx.x * tiles, tiles, 0, 0, flut, mlut); \
+}
+DECODE_V4X(3, _g, true, false)
+DECODE_V4X(3, _d, false, true)
+DECODE_V4X(3, _gd, true, true)
+DECODE_V4X(4, _g, true, false)
+DECODE_V4X(4, _d, false, true)
+DECODE_V4X(4, _gd, true, true)
 
 // Decode only (NOWRITE above), v3 and v4 with 3 symbols; measurement only.
 extern "C" __global__ void decode_idx8_v3_nowrite(
@@ -1530,9 +1601,11 @@ class Idx8Unit:
     version 4: as 3, with units.multi_lut in place of fast_lut: up to `syms` (3 or 4)
     symbols per lookup."""
 
-    def __init__(self, t, ix, words, version=1, threads=256, tiles=1, syms=3):
+    def __init__(self, t, ix, words, version=1, threads=256, tiles=1, syms=3, v4x=""):
         self.version, self.THREADS, self.tiles = version, threads, tiles
         self.syms = syms if version == 4 else 0
+        assert v4x in ("", "g", "d", "gd") and (not v4x or version == 4), "v4x is '', g, d or gd, for version 4"
+        self.v4x = v4x
         self.n_luts = t["luts"].size // 256
         self.luts = cp.asarray(t["luts"])
         self.words = cp.asarray(words)
@@ -1561,8 +1634,13 @@ class Idx8Unit:
             assert syms in (3, 4)
             self.mlut = cp.asarray(multi_lut(t["luts"], syms))
             self.shared += self.mlut.nbytes
+        self.shared_rows = self.shared              # decode_idx8_rows always stages and keeps mlut in shared memory
+        if "g" in v4x:
+            self.shared -= self.mlut.nbytes
+        if "d" in v4x:
+            self.shared -= self.THREADS * stage
         self.name = {1: "decode_idx8", 2: "decode_idx8_v2", 3: "decode_idx8_v3",
-                     4: f"decode_idx8_v4s{syms}"}[version]
+                     4: f"decode_idx8_v4s{syms}" + (f"_{v4x}" if v4x else "")}[version]
 
     def decode_only(self, out):
         """Measurement only: decode without writing BF16; out[b] gets block b's sum
@@ -1585,7 +1663,7 @@ class Idx8Unit:
                  self.superblocks, self.esc_blocks, self.esc_lens, np.int32(self.n_esc),
                  np.int32(self.minlen), np.int32(self.block), np.uint64(ids), np.int32(rb),
                  np.uint64(out), self._flut_arg(), self._mlut_arg(), np.int32(self.syms)),
-                self.shared, stream)
+                self.shared_rows, stream)
 
     def _flut_arg(self):
         return self.flut if self.flut is not None else np.uint64(0)

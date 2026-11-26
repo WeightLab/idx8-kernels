@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--threads", type=int, default=256, help="idx8 threads per CUDA block")
     ap.add_argument("--tiles", type=int, default=1, help="kernel v2-v4: tiles per CUDA block")
     ap.add_argument("--syms", type=int, default=3, help="kernel v4: symbols per lookup (3 or 4)")
+    ap.add_argument("--v4x", default="", choices=["", "g", "d", "gd"],
+                    help="kernel v4 for small shared memory: g = table in global memory, d = direct write, gd = both")
     ap.add_argument("--m4-idx8", help="idx8 output of the mantissa-rounded model (m4.py round)")
     ap.add_argument("--m4-raw", help="its repacked 5-bit raw part (m4.py repack)")
     ap.add_argument("--m4-source", help="the mantissa-rounded source model")
@@ -53,7 +55,7 @@ def main():
         want = np.concatenate([src.read(n).view("<u2") for n in unit_weight_names(a.idx8, u)])
         t8 = load_unit(i8, u, IDX8_FIELDS)
         ix = idx8_index(t8)
-        g8 = Idx8Unit(t8, ix, words_be(t8["encoded_exponent"]), a.version, a.threads, a.tiles, a.syms)
+        g8 = Idx8Unit(t8, ix, words_be(t8["encoded_exponent"]), a.version, a.threads, a.tiles, a.syms, a.v4x)
         ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
         ms8, min8 = time_kernel(g8.decode, a.repeat)
         if d11 is not None:
@@ -105,7 +107,7 @@ def main():
         "cupy": cp.__version__, "python": platform.python_version(),
         "date": time.strftime("%Y-%m-%d"),
         "idx8_kernel_version": a.version, "idx8_threads": a.threads, "idx8_tiles": a.tiles,
-        "idx8_syms": a.syms if a.version == 4 else None,
+        "idx8_syms": a.syms if a.version == 4 else None, "idx8_v4x": a.v4x,
         "baseline": B,
         "units": len(rows), "weights": n_all,
         "all_bit_identical": all(r["bit_identical"][B] is not False and r["bit_identical"]["idx8"] for r in rows),

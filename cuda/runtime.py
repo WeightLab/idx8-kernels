@@ -68,7 +68,7 @@ def _cupy_u16(t):
 
 class CompressedModel:
     def __init__(self, source, packed, fmt, pipeline=False, cache_gb=0.0, device="cuda", experts="grouped",
-                 embed_rows=True, kernel=3, syms=3, graph=False, fused=False, h5=None):
+                 embed_rows=True, kernel=3, syms=3, graph=False, fused=False, h5=None, v4x="", threads=0):
         self.fmt, self.pipeline, self.experts_mode, self.graph = fmt, pipeline, experts, graph
         self.fused = fused
         self.h5 = dict(h5 or {})       # variant 5 knobs (FusedMatvec2: persistent, prefetch, minb, pair, carveout)
@@ -119,7 +119,7 @@ class CompressedModel:
         def decoder(u):
             t = load_unit(d, u, fields)
             return Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=kernel,
-                            threads=512 if kernel >= 3 else 256, syms=syms) \
+                            threads=threads or (512 if kernel >= 3 else 256), syms=syms, v4x=v4x) \
                 if fmt == "idx8" else Df11Unit(t)
         self.moe = getattr(cfg, "num_experts", 0) > 0
         layer_unit = "model.layers.{}.self_attn" if self.moe else "model.layers.{}"

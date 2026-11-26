@@ -133,7 +133,8 @@ def main():
                     'idx8+fullembed (decode the whole embedding) idx8+loop (MoE: eager expert loop) '
                     'idx8+v2 (kernel v2 instead of v3) idx8+v4+fused+graph (fused decode + matvec, variant 4; '
                     '+fused2: variant 2, the default before 2026-09-29; +fused5: variant 5, persistent with prefetch, opt-in; its knobs: '
-                    '+h5np +h5m2/+h5m3/+h5m4 +h5pair +h5cdef (the driver\'s carveout) +h5tiles)')
+                    '+h5np +h5m2/+h5m3/+h5m4 +h5pair +h5cdef (the driver\'s carveout) +h5tiles; '
+                    'decode kernel v4 for small shared memory: +x_g +x_d +x_gd, and +t<threads> (default 512))')
     ap.add_argument("--only", nargs="*", help="run only configs whose name contains one of these")
     ap.add_argument("--control", type=Path,
                     help="reuse a control saved by an earlier run (its row and tokens), if it exists")
@@ -208,6 +209,9 @@ def main():
         kw = {"experts": "loop" if "loop" in opts else "grouped", "embed_rows": "fullembed" not in opts,
               "kernel": kernel, "syms": 4 if "v4s4" in opts else 3, "graph": graph,
               "fused": 5 if "fused5" in opts else 3 if "fused3" in opts else 2 if "fused2" in opts else 4 if "fused" in opts else 0}
+        for o in opts:                          # v4 for small shared memory (kernels.py v4x) and its threads
+            if o in ("x_g", "x_d", "x_gd"): kw["v4x"] = o[2:]
+            elif o.startswith("t") and o[1:].isdigit(): kw["threads"] = int(o[1:])
         h5 = {}                                 # variant 5 knobs: h5np (no prefetch), h5m2/h5m3/h5m4, h5pair, h5cdef, h5tiles
         for o5 in opts:
             if o5 == "h5np": h5["prefetch"] = 0
