@@ -46,7 +46,7 @@ DF11 decoders, same model (`../../../../df11-kernels/cuda/results/mi300x/bench_q
 idx8 v4 512 = 20.97 / 19.83 = 1.06 across the two runs; each against its own run's copy, 2.23 (DF11) and 2.35 (idx8).
 The copy itself moved 8.38-9.42 ms between runs, so these two decoders are not separated by this session.
 *Note 2026-11-26 (review):* sessions 1-3 suggest a fixed difference between the two bench scripts' copies, not drift:
-DF11's `bench.py` copy 9.42 (session 1), 9.615 and 9.591 ms (session 3); idx8's 8.36-8.46 ms in about 45 runs. So the
+DF11's `bench.py` copy 9.42 (session 1), 9.615 and 9.591 ms (session 3); idx8's 8.36-8.46 ms in 35 runs. So the
 "each against its own run's copy" ratios compare different copies (not located).
 
 Fused decode + matvec against torch's BF16 matvec (rocBLAS/hipBLASLt), all 37 units (`fused_qwen3-8b_MI300X_VF_k*.json`):

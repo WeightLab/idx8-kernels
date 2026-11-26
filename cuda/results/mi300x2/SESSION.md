@@ -26,7 +26,7 @@ python3-venv (`run_attempt1_no_venv.log`).
 | gd, 3, 128 / 256 / 512 / 1024 | 71.58 / 71.34 / 71.28 / 71.20 |
 | d, 3, 256, 2 tiles; gd, 3, 256, 2 tiles; gd, 4, 256 | 53.53; 72.21; 69.05 |
 
-Fastest: `g` at 768 threads, 16.19 ms, 1.22x faster than v4 at 512 (19.71). The direct-write kernels (`d`, `gd`) take 40.98-72.21 ms,
+Fastest: `g` at 768 threads, 16.19 ms, 1.22x faster than v4 at 512 (19.71). The direct-write kernels (`d`, `gd`) take 40.98-72.21 ms ("2-4x slower" before the 2026-11-26 review),
 2.53-4.46x `g` 768 (2.08-3.66x v4 at 512). Hypothesis, not measured (no counter isolates it): the 8-byte stores 128 B
 apart across a wave's lanes cost far more than the shared memory they free.
 
@@ -46,7 +46,7 @@ GPU clock (`gpu_monitor.txt`, amd-smi, 32 samples with the GPU at least 50% busy
 | variant 3 (`--kernel 3`) | 14.02 | 2.09 |
 | variant 4 (`--kernel 5`) | 13.10 | 1.90 |
 | variant 5 persistent, minb 2 / 3 / 4, before fac0b41 | 1,143.0 / 761.6 / 574.7 | |
-| variant 5 persistent, minb 2 / 3 / 4, after | **12.15** / 12.50 / 12.60 | 1.83 / 1.76 / 1.93 |
+| variant 5 persistent, minb 2 / 3 / 4, after | **12.15** (12.16 before the 2026-11-26 review) / 12.50 / 12.60 | 1.83 / 1.76 / 1.93 |
 | variant 5 tiles, minb 3, after | 13.05 | 1.95 |
 
 Before fac0b41 the persistent grid was sized from `cp.cuda.Device().attributes["MultiProcessorCount"]`, which cupy on HIP

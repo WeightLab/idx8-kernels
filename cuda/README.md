@@ -640,8 +640,9 @@ recorded in this session. Predictions: 16 of 20 held, B3, B5 and D3 missed, C3 h
 
 **Result 20: tuning for the MI300X's 64 KiB of LDS** (`results/mi300x2/SESSION.md`, 2026-11-26). Qwen3-8B, decode:
 `g` (the 3-symbol table read from global memory, `--v4x g`) at 768 threads 16.19 ms against v4 at 512 19.71 (1.22x),
-bit for bit; kernels without the exponent stage (`d`, `gd`) 2.5-4.5x the time of `g` 768. Fused variant 5, with the persistent grid
-sized from the right CU count (fac0b41), 12.15 ms, 1.83x torch's matvec (variant 4 1.90x). End to end: `g` 27.53
+bit for bit; kernels without the exponent stage (`d`, `gd`) 2.5-4.5x the time of `g` 768 ("2-4x slower", no reference named, before
+the 2026-11-26 review). Fused variant 5, with the persistent grid
+sized from the right CU count (fac0b41), 12.15 ms (12.16 before the 2026-11-26 review), 1.83x torch's matvec (variant 4 1.90x). End to end: `g` 27.53
 ms/token against 31.17 for v4 (same tokens), fused variant 5 20.01 against BF16 13.27. Predictions: 4 held, 6 missed,
 3 not testable (`results/mi300x2/PREDICTIONS.md`).
 
@@ -772,8 +773,8 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
     | 17 | `results/ryzen5500u_gfx90c/` | `PART=a bash pod/run_mi300x.sh` (variables in its README) | be44246; fused rows 31d7aeb |
     | 18 | `results/gtx1050ti/` | `pod/run_gtx1050ti.sh`, `pod/run_gtx1050ti_v4_again.sh` | 7ead5a4 |
     | 19 | `results/mi300x/` | `VENV=<venv with torch for the system ROCm> bash pod/run_mi300x.sh` (`PART=abc`, then `PART=h`), `pod/run_mi300x_e2e8.sh` | aabe3ef (0317304 ran A, B, H; part C ran with aabe3ef's runtime.py) |
-    | 21 | `results/mi300x3/`, `../../df11-kernels/cuda/results/mi300x3/` | `pod/run_mi300x3.sh` inside gguf-compression's `results/amd/run_s4.sh`; DF11 part redone by df11-kernels' `pod/run_mi300x3_floor.sh` | f0ff81d; df11-kernels 0b299c5 |
     | 20 | `results/mi300x2/` | `pod/run_mi300x2.sh` (parts 1-4); variant 5 and part 5 rerun by hand with the same `bench_fused.py`/`e2e.py` flags, listed in SESSION.md | b4aafa6, fc66726, fac0b41 |
+    | 21 | `results/mi300x3/`, `../../df11-kernels/cuda/results/mi300x3/` | `pod/run_mi300x3.sh` inside gguf-compression's `results/amd/run_s4.sh`; DF11 part redone by df11-kernels' `pod/run_mi300x3_floor.sh` | f0ff81d; df11-kernels cbdbd13 for the script's run, 0b299c5 for the DF11 redo |
 
     Not pinned (review M2): the exact code of `logits_gap_8prompts_v2.json`,
     `logits_gap_cublas_ws.json` and the extras2/3 runs was copied to the pod after the recorded

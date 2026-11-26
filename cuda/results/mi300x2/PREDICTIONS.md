@@ -76,6 +76,6 @@ Cost: under 1 h of droplet, under $2.6 at $2.59/h.
 H1 in part: the plain v4 kernel is at one block per CU and `g` gains 1.22x by freeing 16 KiB, but `g` at 768 threads is
 itself still one block per CU (rocprofv3), and removing the stage entirely (`d`) costs more than it frees.
 
-*Note 2026-11-26 (review):* Q2 is "not tested" and is counted among the 3 not testable. Q12 held for the median only:
+*Note 2026-11-26 (review):* Q2 is "not tested" and is counted among the 3 not testable. Q12 held for the median only (so "4 held" counts a partial hold):
 the minimum was 1,789 MHz and 6.2% of busy samples were under 2,000 MHz. The 12.16 above was corrected to 12.15
 (`fused_ms` 12.15458).

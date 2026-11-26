@@ -25,7 +25,8 @@ The half stage doubles occupancy and gains nothing. rocprofv3 MeanOccupancyPerCU
 configuration): `g` 768 median 10.93 waves per CU (10.60-11.24), `gh` 768 21.98 (20.38-22.71), that is one block per CU
 against two. Yet `gh` 768 is 4.0% slower than `g` 768 over both rounds (16.67 + 16.76 against 15.99 + 16.14; 4.2% in round 1). Fastest of the new kernels:
 `h` at 1024 threads, 15.91 ms in one round, within 0.5-1.4% of `g` 768. Session 2's hypothesis H1 (the decode is limited
-by waves per CU) is not supported past one block per CU: doubling the waves did not shorten the decode. What limits it is not
+by waves per CU) is not supported past one block per CU: doubling the waves did not shorten the decode ("refuted" before the
+2026-11-26 review). What limits it is not
 located (the second write-out pass and two more syncs per tile are the cost the half stage adds, and `gh` uses 44
 VGPRs against `g`'s 52; not separated). So "occupancy is not the limit" is the reading of one comparison in which
 more than occupancy changed: a hypothesis, not isolated. The tail path of `idx8_body_half` for a last block shorter
