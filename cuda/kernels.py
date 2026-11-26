@@ -382,6 +382,144 @@ extern "C" __global__ void decode_idx8_v4s##MS(                                 
 DECODE_V4(3)
 DECODE_V4(4)
 
+// v4 with half the exponent stage (2026-11-26, AMD): each thread decodes its 64-weight block in two halves of 32 and the
+// thread block writes each half out before decoding the next, so the stage is 32 + MS bytes per thread (v4: 64 + MS - 1).
+// The bit reader's state carries over between the halves; a multi-symbol lookup that runs past position 32 leaves up to
+// MS - 1 bytes beyond it, moved to the row's start for the second half. GMLUT as in idx8_body. Same output as v4.
+template <int MS, bool GMLUT>
+__device__ __forceinline__ void idx8_body_half(
+    const u8*  __restrict__ luts, int n_luts, const u32* __restrict__ words, const u8* __restrict__ sign_mantissa,
+    const u8*  __restrict__ lengths, const u32* __restrict__ superblocks, const u32* __restrict__ esc_blocks,
+    const u32* __restrict__ esc_lens, int n_esc, int minlen, int n_blocks, i64 n_elements,
+    u16* __restrict__ out, int bx0, int nbx, const typename MEntry<MS>::T* __restrict__ mlut)
+{
+    typedef typename MEntry<MS>::T ME;
+    constexpr int block = 64, half = 32, stride = half + MS;   // odd for MS = 3: spreads the banks
+    extern __shared__ u8 smem[];
+    const int lut_bytes = n_luts * 256;
+    u8* s_lut = smem;
+    u8* s_tab = smem + ((lut_bytes + 15) & ~15);
+    const ME* s_mlut = GMLUT ? mlut : (const ME*)s_tab;
+    u8* s_exp = s_tab + (GMLUT ? 0 : 4096 * sizeof(ME));
+    const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
+    for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
+    if (!GMLUT)
+        for (int k = tid; k < 4096; k += T) ((ME*)s_tab)[k] = mlut[k];
+    const u8* s_lens = s_lut + lut_bytes - 256;
+    u8* row = s_exp + tid * stride;
+    for (int bx = bx0; bx < bx0 + nbx; ++bx) {
+        const i64 first = (i64)bx * T;
+        if (first >= n_blocks) break;
+        const i64 b = first + tid;
+        int len = 0;
+        if (b < n_blocks) {
+            u32 code = lengths[b];
+            if (code == 255u) {
+                int lo = 0, hi = n_esc - 1;
+                while (lo < hi) {
+                    int mid = (lo + hi) >> 1;
+                    if (esc_blocks[mid] < (u32)b) lo = mid + 1; else hi = mid;
+                }
+                len = (int)esc_lens[lo];
+            } else {
+                len = (int)code + minlen;
+            }
+        }
+        int sum = len;
+        #pragma unroll
+        for (int off = 1; off < 32; off <<= 1) {
+            int v = SHFL_UP32(sum, off);
+            if (lane >= off) sum += v;
+        }
+        __syncthreads();                    // tables loaded; previous tile written out
+        unsigned long long buf = 0;
+        int nb = 0, i = 0, cnt = 0;
+        i64 wi = 0;
+        if (b < n_blocks) {
+            const i64 p = (i64)superblocks[b >> 5] + (i64)(sum - len);
+            cnt = (int)min((i64)block, n_elements - b * block);
+            wi = p >> 5;
+            const int sh = (int)(p & 31);
+            buf = (((unsigned long long)words[wi] << 32) | words[wi + 1]) << sh;
+            nb = 64 - sh;
+            wi += 2;
+        }
+        for (int h = 0; h < 2; ++h) {
+            const int off = half * h, lim = min(cnt, off + half);
+            while (i < lim) {
+                if (nb < 32) { buf |= (unsigned long long)words[wi++] << (32 - nb); nb += 32; }
+                const ME m = s_mlut[(u32)(buf >> 52)];
+                const int k = (int)(m >> (8 * MS + 4));
+                if (k) {
+                    #pragma unroll
+                    for (int j = 0; j < MS; ++j) row[i - off + j] = (u8)(m >> (8 * j));
+                    const int l = (int)(m >> (8 * MS)) & 15;
+                    buf <<= l; nb -= l; i += k;
+                    continue;
+                }
+                const u32 w = (u32)(buf >> 32);
+                int table = 0, shift = 24;
+                u8 v = s_lut[(w >> 24) & 0xFF];
+                while (v >= 240 && shift > 0) {
+                    table = 256 - v;
+                    shift -= 8;
+                    v = s_lut[table * 256 + ((w >> shift) & 0xFF)];
+                }
+                row[i - off] = v;
+                const int l = s_lens[v];
+                buf <<= l; nb -= l; ++i;
+            }
+            __syncthreads();
+            for (int k = tid * 4; k < T * half; k += T * 4) {   // half h of every block of the tile, 4 weights a step
+                const i64 bb = first + (k >> 5);
+                const i64 g = bb * block + off + (k & 31);
+                if (bb >= n_blocks || g >= n_elements) continue;
+                const u8* e = s_exp + (k >> 5) * stride + (k & 31);
+                if (g + 4 <= n_elements) {
+                    const u32 sm4 = *(const u32*)(sign_mantissa + g);
+                    unsigned long long o = 0;
+                    #pragma unroll
+                    for (int j = 0; j < 4; ++j) {
+                        const u32 sm = (sm4 >> (8 * j)) & 0xFF;
+                        o |= (unsigned long long)(((sm & 0x80) << 8) | ((u32)e[j] << 7) | (sm & 0x7F)) << (16 * j);
+                    }
+                    *(unsigned long long*)(out + g) = o;
+                } else {
+                    for (int j = 0; g + j < n_elements; ++j) {
+                        const u32 sm = sign_mantissa[g + j];
+                        out[g + j] = (u16)(((sm & 0x80) << 8) | ((u32)e[j] << 7) | (sm & 0x7F));
+                    }
+                }
+            }
+            __syncthreads();                // half written out: the row may be reused
+            if (h == 0)
+                for (int q = half; q < i; ++q) row[q - half] = row[q];   // at most MS - 1 bytes past position 32
+        }
+    }
+}
+
+#define DECODE_V4H(MS, SUF, G)                                                          \
+extern "C" __global__ void decode_idx8_v4s##MS##SUF(                                    \
+    const u8*  __restrict__ luts, int n_luts,                                           \
+    const u32* __restrict__ words,                                                      \
+    const u8*  __restrict__ sign_mantissa,                                              \
+    const u8*  __restrict__ lengths,                                                    \
+    const u32* __restrict__ superblocks,                                                \
+    const u32* __restrict__ esc_blocks,                                                 \
+    const u32* __restrict__ esc_lens, int n_esc,                                        \
+    int minlen, int block, int n_blocks, i64 n_elements,                                \
+    u16* __restrict__ out, const u16* __restrict__ flut /* unused */,                   \
+    const MEntry<MS>::T* __restrict__ mlut, int tiles)                                  \
+{                                                                                       \
+    idx8_body_half<MS, G>(luts, n_luts, words, sign_mantissa, lengths, superblocks,     \
+                          esc_blocks, esc_lens, n_esc, minlen, n_blocks, n_elements,    \
+                          out, blockIdx.x * tiles, tiles, mlut);                        \
+}
+DECODE_V4H(3, _h, false)
+DECODE_V4H(3, _gh, true)
+DECODE_V4H(4, _h, false)
+DECODE_V4H(4, _gh, true)
+
 // v4 variants for small shared memory (2026-11-26, AMD): g = mlut in global memory,
 // d = direct write without staging, gd = both. Same output as v4, bit for bit.
 #define DECODE_V4X(MS, SUF, G, D)                                                       \
@@ -1605,7 +1743,8 @@ class Idx8Unit:
     def __init__(self, t, ix, words, version=1, threads=256, tiles=1, syms=3, v4x=""):
         self.version, self.THREADS, self.tiles = version, threads, tiles
         self.syms = syms if version == 4 else 0
-        assert v4x in ("", "g", "d", "gd") and (not v4x or version == 4), "v4x is '', g, d or gd, for version 4"
+        assert v4x in ("", "g", "d", "gd", "h", "gh") and (not v4x or version == 4), \
+            "v4x is '', g, d, gd, h or gh, for version 4"
         self.v4x = v4x
         self.n_luts = t["luts"].size // 256
         self.luts = cp.asarray(t["luts"])
@@ -1640,6 +1779,8 @@ class Idx8Unit:
             self.shared -= self.mlut.nbytes
         if "d" in v4x:
             self.shared -= self.THREADS * stage
+        if "h" in v4x:                              # half stage: 32 + syms bytes per thread
+            self.shared -= self.THREADS * (stage - (32 + syms))
         self.name = {1: "decode_idx8", 2: "decode_idx8_v2", 3: "decode_idx8_v3",
                      4: f"decode_idx8_v4s{syms}" + (f"_{v4x}" if v4x else "")}[version]
 

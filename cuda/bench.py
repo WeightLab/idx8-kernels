@@ -30,8 +30,8 @@ def main():
     ap.add_argument("--threads", type=int, default=256, help="idx8 threads per CUDA block")
     ap.add_argument("--tiles", type=int, default=1, help="kernel v2-v4: tiles per CUDA block")
     ap.add_argument("--syms", type=int, default=3, help="kernel v4: symbols per lookup (3 or 4)")
-    ap.add_argument("--v4x", default="", choices=["", "g", "d", "gd"],
-                    help="kernel v4 for small shared memory: g = table in global memory, d = direct write, gd = both")
+    ap.add_argument("--v4x", default="", choices=["", "g", "d", "gd", "h", "gh"],
+                    help="kernel v4 for small shared memory: g = table in global memory, d = direct write, gd = both, h = half stage, gh = g + h")
     ap.add_argument("--m4-idx8", help="idx8 output of the mantissa-rounded model (m4.py round)")
     ap.add_argument("--m4-raw", help="its repacked 5-bit raw part (m4.py repack)")
     ap.add_argument("--m4-source", help="the mantissa-rounded source model")

@@ -210,7 +210,7 @@ def main():
               "kernel": kernel, "syms": 4 if "v4s4" in opts else 3, "graph": graph,
               "fused": 5 if "fused5" in opts else 3 if "fused3" in opts else 2 if "fused2" in opts else 4 if "fused" in opts else 0}
         for o in opts:                          # v4 for small shared memory (kernels.py v4x) and its threads
-            if o in ("x_g", "x_d", "x_gd"): kw["v4x"] = o[2:]
+            if o in ("x_g", "x_d", "x_gd", "x_h", "x_gh"): kw["v4x"] = o[2:]
             elif o.startswith("t") and o[1:].isdigit(): kw["threads"] = int(o[1:])
         h5 = {}                                 # variant 5 knobs: h5np (no prefetch), h5m2/h5m3/h5m4, h5pair, h5cdef, h5tiles
         for o5 in opts:
