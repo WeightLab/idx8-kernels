@@ -54,3 +54,24 @@ Clock (from `gpu_monitor.txt`):
 - Q12. The GPU clock during the decode runs is at least 2,000 MHz (MI300X peak engine clock 2,100 MHz, specification).
 
 Cost: under 1 h of droplet, under $2.6 at $2.59/h.
+
+## Check, 2026-11-26 (after the run; data in `SESSION.md`)
+
+| | held? | measured |
+|---|---|---|
+| Q1 | not testable as written | the occupancy query failed on HIP; rocprofv3: 7.4 waves per CU at 512 threads, consistent with one block |
+| Q2 | not tested | no occupancy answer; `g` at 256 not profiled |
+| Q3 | yes | 10 of 10 bit for bit (after the fc66726 fix) |
+| Q4 | no | fastest `g` 768, 16.19 ms against 19.71: 0.82x, not 0.77x or under |
+| Q5 | no | `d` and `gd` 41-72 ms, the slowest of all |
+| Q6 | no | 640 threads 17.59 ms, 10.8% faster than 512 |
+| Q7 | no | variant 3 14.02 ms against kernel 2 13.49: 3.9% slower |
+| Q8 | no as run, yes after fac0b41 | as run 1,143 / 762 / 575 ms (CU count read as 1); fixed 12.16 / 12.50 / 12.60, within 4% |
+| Q9 | not testable | the kernel trace reports LDS 0 for dynamic shared memory |
+| Q10 | yes | 31.07 and 31.17 ms/token against 31.08 |
+| Q11 | no (Q4 missed) | `g` 768 27.53 against 31.17: 0.883x; tokens equal |
+| Q12 | yes | median 2,094 MHz with the GPU busy, 93.8% of samples at or above 2,000 |
+| Cost | yes | about 57 min of droplet, about $2.5, shared with gguf-compression's run |
+
+H1 in part: the plain v4 kernel is at one block per CU and `g` gains 1.22x by freeing 16 KiB, but `g` at 768 threads is
+itself still one block per CU (rocprofv3), and removing the stage entirely (`d`) costs more than it frees.
