@@ -10,12 +10,13 @@ for ROCm 7 (item 3). ~~Not yet run on AMD hardware~~ (superseded 2026-10-17): pa
 (correctness) passed on a Radeon Vega iGPU, gfx90c, wave64: every idx8 decoder tested bit for
 bit, 28/28 units of Qwen3-0.6B, a wave64 mutant caught, FusedMatvecAny within 2^-8
 (`results/ryzen5500u_gfx90c/README.md`). The MI300X session ran on 2026-11-25
-(`results/mi300x/SESSION.md`, README Result 19): every decoder bit for bit there too.
+(`results/mi300x/SESSION.md`, README Result 19): the decoders tested there (6 idx8, 4 DF11 configurations) bit for bit too.
 *Status, 2026-11-26:* items 2 and 5 were worked on the MI300X (README Results 20-21). Shared memory: the v4 decode at
 512 threads is one block per CU; reading the 3-symbol table from global memory (`--v4x g`) frees 16 KiB and runs 768
 threads, 1.22x faster (Result 20). Halving the exponent stage (`h`, `gh`) then doubles the waves per CU (22 against 11)
-without a faster decode (Result 21): past one block per CU, occupancy is not the limit; what is, is not located. Kernels
-without the stage (`d`, `gd`) are 2-4x slower. DF11 v2 is fastest at 10 table bits there (1.16x the default 11) and runs
+without a faster decode (Result 21): past one block per CU, occupancy does not seem to be the limit (hypothesis: `gh`
+also changes the write-out and registers; not separated); what is, is not located. Kernels without the stage (`d`,
+`gd`) take 2.5-4.5x the time of `g` 768. DF11 v2 is fastest at 10 table bits there (1.16x the default 11) and runs
 at 2.42x the memory floor (df11-kernels `results/mi300x3/README.md`). In llama.cpp (gguf-compression sections 98-99) the
 fused idx8 kernel uses no shared memory; one tile per block is now its HIP default (1.07x).
 

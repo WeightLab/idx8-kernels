@@ -21,7 +21,7 @@ sign/mantissa bytes; only the index differs:
 On Qwen3-8B idx8 files are 0.66% smaller. We found no measurement of which
 decodes faster on the same data; this repo measures it.
 
-## Tested on (updated 2026-11-25)
+## Tested on (updated 2026-11-26)
 
 Only these combinations were tested; each result below names its files.
 
@@ -631,7 +631,7 @@ clock moved between runs (about 1.34 GHz for v4, 1.71 GHz for v3), so times acro
 within a run. The same kernel decodes inside the DFloat11 clone in ComfyUI (Tested on, above).
 
 **Result 19: AMD Instinct MI300X** (`results/mi300x/SESSION.md`, 2026-11-25; one MI300X VF, ROCm 10.2, torch nightly
-for ROCm 10.2). Every idx8 and DF11 decoder bit for bit on Qwen3-0.6B, both wave64 mutants caught, the fused kernels
+for ROCm 10.2). The 6 idx8 and 4 DF11 decoder configurations of part A bit for bit on Qwen3-0.6B, both wave64 mutants caught, the fused kernels
 within tolerance, variant 5 identical to variant 4. Qwen3-8B: idx8 v4 (512 threads, 3 symbols) 19.83 ms, 2.35x the
 BF16 copy of the same run; DF11 v2 (11 bits) 20.97 ms in another run, not separated from idx8. Fused kernel 2 / torch
 matvec 1.95 (A100: 2.58, Result 9). End to end, Qwen3-8B, ms per token: BF16 graph 13.20, idx8 v4 graph 31.08 (same
@@ -640,17 +640,17 @@ recorded in this session. Predictions: 16 of 20 held, B3, B5 and D3 missed, C3 h
 
 **Result 20: tuning for the MI300X's 64 KiB of LDS** (`results/mi300x2/SESSION.md`, 2026-11-26). Qwen3-8B, decode:
 `g` (the 3-symbol table read from global memory, `--v4x g`) at 768 threads 16.19 ms against v4 at 512 19.71 (1.22x),
-bit for bit; kernels without the exponent stage (`d`, `gd`) 2-4x slower. Fused variant 5, with the persistent grid
-sized from the right CU count (fac0b41), 12.16 ms, 1.83x torch's matvec (variant 4 1.90x). End to end: `g` 27.53
+bit for bit; kernels without the exponent stage (`d`, `gd`) 2.5-4.5x the time of `g` 768. Fused variant 5, with the persistent grid
+sized from the right CU count (fac0b41), 12.15 ms, 1.83x torch's matvec (variant 4 1.90x). End to end: `g` 27.53
 ms/token against 31.17 for v4 (same tokens), fused variant 5 20.01 against BF16 13.27. Predictions: 4 held, 6 missed,
 3 not testable (`results/mi300x2/PREDICTIONS.md`).
 
 **Result 21: half-stage v4 kernels and DF11 table bits on the MI300X** (`results/mi300x3/SESSION.md`, 2026-11-26).
 `gh` (half the exponent stage, table in global memory) at 768 threads doubles the waves per CU (rocprofv3 21.98 against
-10.93 for `g`) and is 4% slower (16.67 ms against 15.99 on Qwen3-8B), so past one block per CU occupancy is not what
-limits the decode; the fastest new configuration (`h` 1024, 15.91 ms) ties `g` 768. All eight bit for bit; end to end
+10.93 for `g`) and is 4% slower (16.67 ms against 15.99 on Qwen3-8B, round 1), so past one block per CU occupancy does not seem to be
+what limits the decode (hypothesis: `gh` also adds a write-out pass and syncs and uses fewer registers; not separated); the fastest new configuration (`h` 1024, 15.91 ms) ties `g` 768. All eight bit for bit; end to end
 `gh` 27.77 ms/token against `g` 27.17. DF11 v2 at 10 table bits 17.65 ms against 20.44 at 11 (1.16x, bit for bit).
-Predictions: 2 held, 2 missed, 2 in part (`results/mi300x3/PREDICTIONS.md`).
+Predictions: 3 held (cost included, as in Results 19-20), 2 missed, 2 in part (`results/mi300x3/PREDICTIONS.md`).
 
 Not run: `results/ncu_l40s/` (an L40S profiling plan, replaced by the H200 sessions) and `results/ncu_a6000/`.
 
@@ -772,6 +772,7 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
     | 17 | `results/ryzen5500u_gfx90c/` | `PART=a bash pod/run_mi300x.sh` (variables in its README) | be44246; fused rows 31d7aeb |
     | 18 | `results/gtx1050ti/` | `pod/run_gtx1050ti.sh`, `pod/run_gtx1050ti_v4_again.sh` | 7ead5a4 |
     | 19 | `results/mi300x/` | `VENV=<venv with torch for the system ROCm> bash pod/run_mi300x.sh` (`PART=abc`, then `PART=h`), `pod/run_mi300x_e2e8.sh` | aabe3ef (0317304 ran A, B, H; part C ran with aabe3ef's runtime.py) |
+    | 21 | `results/mi300x3/`, `../../df11-kernels/cuda/results/mi300x3/` | `pod/run_mi300x3.sh` inside gguf-compression's `results/amd/run_s4.sh`; DF11 part redone by df11-kernels' `pod/run_mi300x3_floor.sh` | f0ff81d; df11-kernels 0b299c5 |
     | 20 | `results/mi300x2/` | `pod/run_mi300x2.sh` (parts 1-4); variant 5 and part 5 rerun by hand with the same `bench_fused.py`/`e2e.py` flags, listed in SESSION.md | b4aafa6, fc66726, fac0b41 |
 
     Not pinned (review M2): the exact code of `logits_gap_8prompts_v2.json`,

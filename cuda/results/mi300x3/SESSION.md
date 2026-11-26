@@ -1,7 +1,8 @@
 # Third MI300X session: half-stage v4 kernels, DF11 table bits (2026-11-26)
 
 Measured unless marked. One MI300X VF (gfx942), ROCm 10.2 image, torch 2.16.0.dev20261125+rocm10.2, cupy-rocm-7-0
-14.2.0 (`pip_freeze.txt`, `env.txt`). Code: idx8-kernels f0ff81d (6e0e818 + the predictions), df11-kernels 0b299c5.
+14.2.0 (`pip_freeze.txt`, `env.txt`). Code: idx8-kernels f0ff81d (6e0e818 + the predictions), df11-kernels cbdbd13 for this script's run (its `run.log`) and
+0b299c5 for the DF11 redo.
 Script `pod/run_mi300x3.sh`, run inside gguf-compression's `results/amd/run_s4.sh` (tmux) on droplet 623607727,
 10:13-10:51 UTC; the DF11 part was redone by df11-kernels' `pod/run_mi300x3_floor.sh` (below). Predictions:
 `PREDICTIONS.md` (commit f0ff81d, before the run); check at the end of that file.
@@ -20,12 +21,15 @@ All eight `h`/`gh` configurations (3 and 4 symbols, 256-1024 threads) decode Qwe
 | `h`, 256 / 512 / 768 / 1024 | 22.24 / 20.51 / 17.21 / **15.91** | |
 | `gh`, 512 / 768 / 1024 | 16.83 / 16.67 / 17.50 | 768: 16.76 |
 
-The half stage doubles occupancy and gains nothing. rocprofv3 MeanOccupancyPerCU (`rocprof/`, 28 dispatches each, 4
-units): `g` 768 median 10.93 waves per CU (10.60-11.24), `gh` 768 21.98 (20.38-22.71), that is one block per CU
-against two. Yet `gh` 768 is 4.2% slower than `g` 768 (16.67, 16.76 against 15.99, 16.14). Fastest of the new kernels:
+The half stage doubles occupancy and gains nothing. rocprofv3 MeanOccupancyPerCU (`rocprof/`, 4 units, 28 decode dispatches per
+configuration): `g` 768 median 10.93 waves per CU (10.60-11.24), `gh` 768 21.98 (20.38-22.71), that is one block per CU
+against two. Yet `gh` 768 is 4.0% slower than `g` 768 over both rounds (16.67 + 16.76 against 15.99 + 16.14; 4.2% in round 1). Fastest of the new kernels:
 `h` at 1024 threads, 15.91 ms in one round, within 0.5-1.4% of `g` 768. Session 2's hypothesis H1 (the decode is limited
-by waves per CU) is refuted past one block per CU: doubling the waves does not shorten the decode. What limits it is not
-located (the second write-out pass and two more syncs per tile are the cost the half stage adds; not separated).
+by waves per CU) is not supported past one block per CU: doubling the waves did not shorten the decode. What limits it is not
+located (the second write-out pass and two more syncs per tile are the cost the half stage adds, and `gh` uses 44
+VGPRs against `g`'s 52; not separated). So "occupancy is not the limit" is the reading of one comparison in which
+more than occupancy changed: a hypothesis, not isolated. The tail path of `idx8_body_half` for a last block shorter
+than 64 weights is not covered by any run (Qwen units are multiples of 64).
 
 GPU clock (`gpu_monitor.txt`, amd-smi, 41 samples with the GPU at least 50% busy): GFX_0 median 2,049 MHz, min 1,905.
 

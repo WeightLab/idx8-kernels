@@ -26,12 +26,13 @@ python3-venv (`run_attempt1_no_venv.log`).
 | gd, 3, 128 / 256 / 512 / 1024 | 71.58 / 71.34 / 71.28 / 71.20 |
 | d, 3, 256, 2 tiles; gd, 3, 256, 2 tiles; gd, 4, 256 | 53.53; 72.21; 69.05 |
 
-Fastest: `g` at 768 threads, 16.19 ms, 1.22x faster than v4 at 512 (19.71). The direct-write kernels are 2-4x slower: the
-8-byte stores 128 B apart across a wave's lanes cost far more than the shared memory they free.
+Fastest: `g` at 768 threads, 16.19 ms, 1.22x faster than v4 at 512 (19.71). The direct-write kernels (`d`, `gd`) take 40.98-72.21 ms,
+2.53-4.46x `g` 768 (2.08-3.66x v4 at 512). Hypothesis, not measured (no counter isolates it): the 8-byte stores 128 B
+apart across a wave's lanes cost far more than the shared memory they free.
 
-rocprofv3 (`rocprof/`, 4 units, 28 dispatches each): mean occupancy 7.4 waves per CU for v4 at 512 threads, 10.9 for
-`g` at 768, that is about one thread block per CU in both (8 and 12 waves per block); busy cycles 14.6 M against 11.1 M
-(1.32x); 52 VGPRs, 96 SGPRs; VALU utilization 88% in both. The trace's LDS size reads 0 (it does not report dynamic LDS).
+rocprofv3 (`rocprof/`, 4 units; 28 decode dispatches per configuration in all): mean occupancy 7.4 waves per CU for v4 at 512 threads, 10.9 for
+`g` at 768, that is about one thread block per CU in both (8 and 12 waves per block); GRBM_GUI_ACTIVE means 14.6 M against 11.1 M cycles
+(SQ_BUSY_CYCLES 57.3 M against 43.4 M; 1.32x either way); 52 VGPRs, 96 SGPRs; VALU utilization 88% in both. The trace's LDS size reads 0 (it does not report dynamic LDS).
 The runtime's occupancy query (`kattr.py`) failed with hipErrorUnknown for every kernel; recorded, not used.
 
 GPU clock (`gpu_monitor.txt`, amd-smi, 32 samples with the GPU at least 50% busy): GFX_0 median 2,094 MHz, min 1,789,
@@ -45,7 +46,7 @@ GPU clock (`gpu_monitor.txt`, amd-smi, 32 samples with the GPU at least 50% busy
 | variant 3 (`--kernel 3`) | 14.02 | 2.09 |
 | variant 4 (`--kernel 5`) | 13.10 | 1.90 |
 | variant 5 persistent, minb 2 / 3 / 4, before fac0b41 | 1,143.0 / 761.6 / 574.7 | |
-| variant 5 persistent, minb 2 / 3 / 4, after | **12.16** / 12.50 / 12.60 | 1.83 / 1.76 / 1.93 |
+| variant 5 persistent, minb 2 / 3 / 4, after | **12.15** / 12.50 / 12.60 | 1.83 / 1.76 / 1.93 |
 | variant 5 tiles, minb 3, after | 13.05 | 1.95 |
 
 Before fac0b41 the persistent grid was sized from `cp.cuda.Device().attributes["MultiProcessorCount"]`, which cupy on HIP
@@ -58,7 +59,7 @@ bits (`extra1.log`).
 
 | config | part 5 | 5b | tokens against BF16 |
 |---|---|---|---|
-| BF16, eager / graph | 20.79 / 13.31 | 20.79 / 13.27 | |
+| BF16, eager / graph | 20.79 / 13.31 | 20.79 (part 5's control, reused, not re-measured) / 13.27 | |
 | idx8 v4 graph | 31.07 | 31.17 | equal |
 | idx8 `g` 768 graph | failed (shared memory, below) | 27.53 | equal |
 | idx8 `g` 384 graph | | 29.29 | equal |
@@ -69,6 +70,11 @@ threads. A gguf build was compiling on the droplet during the last minutes of 5b
 13.31, 31.17 against 31.07).
 
 ## How it went, and what was wrong
+
+- Commit fields in the data files (review 2026-11-26): `e2e_qwen3-8b_b.json` says b4aafa6 but ran fac0b41's runtime.py;
+  `run.log` line 1 says b4aafa6 but the kernels already had the fc66726 fix (run 00:51:58, commit 00:52:17).
+- Not covered by any run: the tail paths for a last block shorter than 64 weights (DIRECT's remainder loop); every Qwen
+  unit is a multiple of 64, so the bit-for-bit runs cannot fail on a bug there.
 
 - Part 5's first attempt stopped on the missing prompt text (`make_prompt_text.py` was not in the script).
 - The occupancy API failed on HIP; Q1 and Q2 rest on rocprofv3 instead (Q2 not measured at 256 threads).

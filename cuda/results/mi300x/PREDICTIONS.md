@@ -73,7 +73,7 @@ Specifications used below (AMD, not measured): MI300X, 304 compute units, wave64
 | D2 | yes | all three variants |
 | D3 | no | idx8 faster by raw time (DF11 / idx8 = 1.06, under the 1.1-2.0 range), slower against each run's own copy (2.35 against 2.23); not separated |
 | D4 | yes | DF11 fused v3 39.32 ms, idx8 fused kernel 2 13.42 ms |
-| B1 | yes | 1,939-1,954 GB/s |
+| B1 | yes | 1,938-1,954 GB/s (1,939 before the 2026-11-26 review) |
 | B2 | yes | 2.35x the copy |
 | B3 | no | at 256 threads 4 symbols took 33.10 ms, 3 symbols 33.63 ms: 4 symbols 1.6% faster |
 | B4 | yes | 2 tiles 2.6% faster |

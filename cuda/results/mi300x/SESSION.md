@@ -39,12 +39,15 @@ Decode, whole model, each run against a BF16 copy timed in the same run (`bench_
 | v4, 512, 3 symbols | 19.83 | 8.44 | 2.35 | 826 |
 | v4, 512, 3 symbols, 2 tiles | 19.31 | 8.38 | 2.30 | 848 |
 
-The BF16 copy wrote 1,939-1,954 GB/s of output (3.9 TB/s of traffic counting the read).
+The BF16 copy wrote 1,938-1,954 GB/s of output (1,939 before the 2026-11-26 review) (3.9 TB/s of traffic counting the read).
 
 DF11 decoders, same model (`../../../../df11-kernels/cuda/results/mi300x/bench_qwen3-8b_MI300X_VF.json`): v2 11 bits
 20.97 ms, v2 12 bits 30.54 ms, v1 12 bits 29.20 ms; BF16 copy in that run 9.42 ms. Time DF11 v2 11 bits / time
 idx8 v4 512 = 20.97 / 19.83 = 1.06 across the two runs; each against its own run's copy, 2.23 (DF11) and 2.35 (idx8).
 The copy itself moved 8.38-9.42 ms between runs, so these two decoders are not separated by this session.
+*Note 2026-11-26 (review):* sessions 1-3 suggest a fixed difference between the two bench scripts' copies, not drift:
+DF11's `bench.py` copy 9.42 (session 1), 9.615 and 9.591 ms (session 3); idx8's 8.36-8.46 ms in about 45 runs. So the
+"each against its own run's copy" ratios compare different copies (not located).
 
 Fused decode + matvec against torch's BF16 matvec (rocBLAS/hipBLASLt), all 37 units (`fused_qwen3-8b_MI300X_VF_k*.json`):
 
@@ -77,6 +80,14 @@ near-tie can flip. Not re-measured here (no logits were saved in this session).
 
 ## How the session went
 
+*Note 2026-11-26 (review):* the commit field of `e2e_qwen3-{0.6b,1.7b,8b}_MI300X_VF.json` says 0317304, but part C ran
+with aabe3ef's runtime.py (as the README's pin table says).
+
+*Note 2026-11-26 (review):* part H's persistent grid already showed the CU-count bug fixed after session 2 (fac0b41):
+`fused5_qwen3-1.7b_*_persistent.json` took 37.86 and 33.03 ms against 1.26 and 1.15 ms with tiles. Part H was read for
+correctness only, and the symptom was missed here.
+
+
 1. The image has ROCm 10.2 and no torch. torch 2.13.0+rocm7.1 from download.pytorch.org was installed first.
    **Attempt 1** (`attempts/attempt1_stdout.txt`): idx8 and DF11 decoders bit for bit; every torch-using step
    aborted in `hipGetDeviceCount` ("hipApiName has non-null function pointer ... first instance"): two HIP runtimes
@@ -97,6 +108,7 @@ near-tie can flip. Not re-measured here (no logits were saved in this session).
    script (`pod/run_mi300x_e2e8.sh`), `attempts/e2e_qwen3-8b_stdout.txt`.
 
 Other notes: the image's ufw rate-limits ssh (`22/tcp LIMIT`), which refused connections during polling; one
-multiplexed ssh connection avoids it. `gpu_monitor_MI300X_VF.txt` is empty: `rocm-smi --csv` prints nothing on ROCm
-10.2 (deprecated since 10.1), so **no GPU clocks or power were recorded during the timings** (NORMS 1.4 not met for
+multiplexed ssh connection avoids it. `gpu_monitor_MI300X_VF.txt` has 4 samples only, taken during part H (23:34:25-23:34:40; 1,550-2,100 MHz, 198-237 W;
+"is empty" before the 2026-11-26 review): `rocm-smi --csv` prints nothing on ROCm 10.2 (deprecated since 10.1), so
+**no GPU clocks or power were recorded during the part B timings** (NORMS 1.4 not met for
 this session; the monitor needs `amd-smi` before the next AMD session).

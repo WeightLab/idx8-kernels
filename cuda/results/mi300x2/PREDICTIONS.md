@@ -66,7 +66,7 @@ Cost: under 1 h of droplet, under $2.6 at $2.59/h.
 | Q5 | no | `d` and `gd` 41-72 ms, the slowest of all |
 | Q6 | no | 640 threads 17.59 ms, 10.8% faster than 512 |
 | Q7 | no | variant 3 14.02 ms against kernel 2 13.49: 3.9% slower |
-| Q8 | no as run, yes after fac0b41 | as run 1,143 / 762 / 575 ms (CU count read as 1); fixed 12.16 / 12.50 / 12.60, within 4% |
+| Q8 | no as run, yes after fac0b41 | as run 1,143 / 762 / 575 ms (CU count read as 1); fixed 12.15 / 12.50 / 12.60, within 4% |
 | Q9 | not testable | the kernel trace reports LDS 0 for dynamic shared memory |
 | Q10 | yes | 31.07 and 31.17 ms/token against 31.08 |
 | Q11 | no (Q4 missed) | `g` 768 27.53 against 31.17: 0.883x; tokens equal |
@@ -75,3 +75,7 @@ Cost: under 1 h of droplet, under $2.6 at $2.59/h.
 
 H1 in part: the plain v4 kernel is at one block per CU and `g` gains 1.22x by freeing 16 KiB, but `g` at 768 threads is
 itself still one block per CU (rocprofv3), and removing the stage entirely (`d`) costs more than it frees.
+
+*Note 2026-11-26 (review):* Q2 is "not tested" and is counted among the 3 not testable. Q12 held for the median only:
+the minimum was 1,789 MHz and 6.2% of busy samples were under 2,000 MHz. The 12.16 above was corrected to 12.15
+(`fused_ms` 12.15458).

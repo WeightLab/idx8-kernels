@@ -46,7 +46,7 @@ def main():
     ix, words = idx8_index(t), words_be(t["encoded_exponent"])
     p = cp.cuda.runtime.getDeviceProperties(0)
     rows = []
-    for v4x in ("", "g", "d", "gd"):
+    for v4x in ("", "g", "d", "gd", "h", "gh"):
         for syms in (3, 4):
             for threads in (64, 128, 256, 384, 512, 640, 768, 1024):
                 u = Idx8Unit(t, ix, words, version=4, threads=threads, syms=syms, v4x=v4x)
