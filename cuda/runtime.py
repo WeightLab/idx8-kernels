@@ -118,8 +118,13 @@ class CompressedModel:
 
         def decoder(u):
             t = load_unit(d, u, fields)
+            # The embedding decodes rows (decode_idx8_rows), which always stage and keep the table in shared memory:
+            # it keeps the default threads and kernel, so v4x/threads apply to the full-unit decodes (MI300X, 2026-11-26:
+            # 768 threads asked 68,608 B there).
+            emb = u == "model.embed_tokens" and self.embed_rows
             return Idx8Unit(t, idx8_index(t), words_be(t["encoded_exponent"]), version=kernel,
-                            threads=threads or (512 if kernel >= 3 else 256), syms=syms, v4x=v4x) \
+                            threads=(0 if emb else threads) or (512 if kernel >= 3 else 256), syms=syms,
+                            v4x="" if emb else v4x) \
                 if fmt == "idx8" else Df11Unit(t)
         self.moe = getattr(cfg, "num_experts", 0) > 0
         layer_unit = "model.layers.{}.self_attn" if self.moe else "model.layers.{}"

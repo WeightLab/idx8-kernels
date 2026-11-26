@@ -1783,7 +1783,9 @@ class FusedMatvec2:
         self.grid = (self.n_tiles,)
         part = (self.T // 32) * 4 * (2 if variant == 5 else 1)   # variant 5 double-buffers the row partial sums
         if variant == 5 and persistent:
-            sms = cp.cuda.Device().attributes["MultiProcessorCount"]
+            # getDeviceProperties, not Device().attributes: on HIP (cupy 14.2) the latter gave 1 for the MI300X's 304 CUs,
+            # and the persistent grid ran on minb thread blocks (results/mi300x2, 2026-11-26).
+            sms = cp.cuda.runtime.getDeviceProperties(cp.cuda.Device().id)["multiProcessorCount"]
             self.grid = (min(self.n_tiles, sms * minb),)
         self.shared = ((unit.n_luts * 256 + 15) & ~15) + 4096 * 4 + self.T * stage + part
 
