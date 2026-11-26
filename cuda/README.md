@@ -645,6 +645,13 @@ sized from the right CU count (fac0b41), 12.16 ms, 1.83x torch's matvec (variant
 ms/token against 31.17 for v4 (same tokens), fused variant 5 20.01 against BF16 13.27. Predictions: 4 held, 6 missed,
 3 not testable (`results/mi300x2/PREDICTIONS.md`).
 
+**Result 21: half-stage v4 kernels and DF11 table bits on the MI300X** (`results/mi300x3/SESSION.md`, 2026-11-26).
+`gh` (half the exponent stage, table in global memory) at 768 threads doubles the waves per CU (rocprofv3 21.98 against
+10.93 for `g`) and is 4% slower (16.67 ms against 15.99 on Qwen3-8B), so past one block per CU occupancy is not what
+limits the decode; the fastest new configuration (`h` 1024, 15.91 ms) ties `g` 768. All eight bit for bit; end to end
+`gh` 27.77 ms/token against `g` 27.17. DF11 v2 at 10 table bits 17.65 ms against 20.44 at 11 (1.16x, bit for bit).
+Predictions: 2 held, 2 missed, 2 in part (`results/mi300x3/PREDICTIONS.md`).
+
 Not run: `results/ncu_l40s/` (an L40S profiling plan, replaced by the H200 sessions) and `results/ncu_a6000/`.
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
