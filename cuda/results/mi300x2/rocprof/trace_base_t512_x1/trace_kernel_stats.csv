@@ -1,0 +1,3 @@
+"Name","Calls","TotalDurationNs","AverageNs","Percentage","MinNs","MaxNs","StdDev"
+"decode_idx8_v4s3",28,26178238,934937.071429,72.73,426175,1495501,502682.722461
+"__amd_rocclr_copyBuffer",40,9816248,245406.200000,27.27,3006,627074,260104.025329

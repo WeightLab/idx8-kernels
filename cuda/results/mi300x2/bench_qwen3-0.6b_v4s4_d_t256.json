@@ -1,0 +1,758 @@
+{
+ "summary": {
+  "gpu": "AMD Instinct MI300X VF",
+  "cuda_runtime": 71726434,
+  "is_hip": true,
+  "cupy": "14.2.0",
+  "python": "3.12.3",
+  "date": "2026-11-26",
+  "idx8_kernel_version": 4,
+  "idx8_threads": 256,
+  "idx8_tiles": 1,
+  "idx8_syms": 4,
+  "idx8_v4x": "d",
+  "baseline": "bf16_copy",
+  "units": 28,
+  "weights": 440401920,
+  "all_bit_identical": true,
+  "total_ms": {
+   "bf16_copy": 0.5837370008230209,
+   "idx8": 2.9265559911727905
+  },
+  "speedup_idx8_over_bf16_copy": 0.1994620989940786,
+  "GBps_out": {
+   "bf16_copy": 1508.905275420505,
+   "idx8": 300.9694134186122
+  }
+ },
+ "units": [
+  {
+   "unit": "model.layers.0",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.021088000386953354,
+    "idx8": 0.10564299672842026
+   },
+   "ms_min": {
+    "bf16_copy": 0.01996600069105625,
+    "idx8": 0.10504099726676941
+   },
+   "GBps_out": {
+    "bf16_copy": 1491.7146918994686,
+    "idx8": 297.7696674098351
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276616
+   },
+   "idx8_escapes": 14,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.1",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02112800069153309,
+    "idx8": 0.1050809994339943
+   },
+   "ms_min": {
+    "bf16_copy": 0.021007999777793884,
+    "idx8": 0.10463999956846237
+   },
+   "GBps_out": {
+    "bf16_copy": 1488.8905230207752,
+    "idx8": 299.3622079104759
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276504
+   },
+   "idx8_escapes": 0,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.2",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.021167999133467674,
+    "idx8": 0.10584300011396408
+   },
+   "ms_min": {
+    "bf16_copy": 0.020848000422120094,
+    "idx8": 0.1035579964518547
+   },
+   "GBps_out": {
+    "bf16_copy": 1486.0771583396588,
+    "idx8": 297.2069949465631
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276520
+   },
+   "idx8_escapes": 2,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.3",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02028699964284897,
+    "idx8": 0.10371799767017365
+   },
+   "ms_min": {
+    "bf16_copy": 0.02020600065588951,
+    "idx8": 0.10371799767017365
+   },
+   "GBps_out": {
+    "bf16_copy": 1550.6127349437047,
+    "idx8": 303.2962524019707
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276512
+   },
+   "idx8_escapes": 1,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.4",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02124899998307228,
+    "idx8": 0.1035970002412796
+   },
+   "ms_min": {
+    "bf16_copy": 0.020486999303102493,
+    "idx8": 0.10303699970245361
+   },
+   "GBps_out": {
+    "bf16_copy": 1480.4122558736883,
+    "idx8": 303.6504911024
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276504
+   },
+   "idx8_escapes": 0,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.5",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.021971000358462334,
+    "idx8": 0.10419899970293045
+   },
+   "ms_min": {
+    "bf16_copy": 0.020767999812960625,
+    "idx8": 0.10311699658632278
+   },
+   "GBps_out": {
+    "bf16_copy": 1431.7636651388948,
+    "idx8": 301.896180286607
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276528
+   },
+   "idx8_escapes": 3,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.6",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.01992500014603138,
+    "idx8": 0.10215499997138977
+   },
+   "ms_min": {
+    "bf16_copy": 0.01968500018119812,
+    "idx8": 0.10139299929141998
+   },
+   "GBps_out": {
+    "bf16_copy": 1578.784430085216,
+    "idx8": 307.9367628487117
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276616
+   },
+   "idx8_escapes": 14,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.7",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020367000252008438,
+    "idx8": 0.1025950014591217
+   },
+   "ms_min": {
+    "bf16_copy": 0.019926000386476517,
+    "idx8": 0.10199400037527084
+   },
+   "GBps_out": {
+    "bf16_copy": 1544.5220018052448,
+    "idx8": 306.61610753555027
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276544
+   },
+   "idx8_escapes": 5,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.8",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020245999097824097,
+    "idx8": 0.1040790006518364
+   },
+   "ms_min": {
+    "bf16_copy": 0.019884999841451645,
+    "idx8": 0.10363800078630447
+   },
+   "GBps_out": {
+    "bf16_copy": 1553.7529093034887,
+    "idx8": 302.24425487356905
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276568
+   },
+   "idx8_escapes": 8,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.9",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02449600026011467,
+    "idx8": 0.10367800295352936
+   },
+   "ms_min": {
+    "bf16_copy": 0.023173000663518906,
+    "idx8": 0.1028359979391098
+   },
+   "GBps_out": {
+    "bf16_copy": 1284.1802606942308,
+    "idx8": 303.4132516431649
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276736
+   },
+   "idx8_escapes": 29,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.10",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020848000422120094,
+    "idx8": 0.10475999861955643
+   },
+   "ms_min": {
+    "bf16_copy": 0.01908399909734726,
+    "idx8": 0.1040790006518364
+   },
+   "GBps_out": {
+    "bf16_copy": 1508.8871528716622,
+    "idx8": 300.27949994767954
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276584
+   },
+   "idx8_escapes": 10,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.11",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020085999742150307,
+    "idx8": 0.10331699997186661
+   },
+   "ms_min": {
+    "bf16_copy": 0.019564999267458916,
+    "idx8": 0.10271500051021576
+   },
+   "GBps_out": {
+    "bf16_copy": 1566.1296626419423,
+    "idx8": 304.4734168487845
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276664
+   },
+   "idx8_escapes": 20,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.12",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020005999132990837,
+    "idx8": 0.10440000146627426
+   },
+   "ms_min": {
+    "bf16_copy": 0.019804999232292175,
+    "idx8": 0.1042800024151802
+   },
+   "GBps_out": {
+    "bf16_copy": 1572.3923504587913,
+    "idx8": 301.31493829683586
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276504
+   },
+   "idx8_escapes": 0,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.13",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.019725000485777855,
+    "idx8": 0.10339699685573578
+   },
+   "ms_min": {
+    "bf16_copy": 0.01952500082552433,
+    "idx8": 0.10275500267744064
+   },
+   "GBps_out": {
+    "bf16_copy": 1594.79235616148,
+    "idx8": 304.23784980806204
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276576
+   },
+   "idx8_escapes": 9,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.14",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02132900059223175,
+    "idx8": 0.10419899970293045
+   },
+   "ms_min": {
+    "bf16_copy": 0.020045999437570572,
+    "idx8": 0.10147299617528915
+   },
+   "GBps_out": {
+    "bf16_copy": 1474.859539900668,
+    "idx8": 301.896180286607
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276528
+   },
+   "idx8_escapes": 3,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.15",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020526999607682228,
+    "idx8": 0.10375799983739853
+   },
+   "ms_min": {
+    "bf16_copy": 0.02028699964284897,
+    "idx8": 0.10375799983739853
+   },
+   "GBps_out": {
+    "bf16_copy": 1532.483100366364,
+    "idx8": 303.179321587708
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276600
+   },
+   "idx8_escapes": 12,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.16",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020766999572515488,
+    "idx8": 0.10239499807357788
+   },
+   "ms_min": {
+    "bf16_copy": 0.017118999734520912,
+    "idx8": 0.10127300024032593
+   },
+   "GBps_out": {
+    "bf16_copy": 1514.772506743477,
+    "idx8": 307.2150065122885
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276504
+   },
+   "idx8_escapes": 0,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.17",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020246999338269234,
+    "idx8": 0.10375799983739853
+   },
+   "ms_min": {
+    "bf16_copy": 0.02012600004673004,
+    "idx8": 0.10367800295352936
+   },
+   "GBps_out": {
+    "bf16_copy": 1553.6761509416363,
+    "idx8": 303.179321587708
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276568
+   },
+   "idx8_escapes": 8,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.18",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020486999303102493,
+    "idx8": 0.10471999645233154
+   },
+   "ms_min": {
+    "bf16_copy": 0.01916399970650673,
+    "idx8": 0.10351800173521042
+   },
+   "GBps_out": {
+    "bf16_copy": 1535.4752316136505,
+    "idx8": 300.39420421790527
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276544
+   },
+   "idx8_escapes": 5,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.19",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02132900059223175,
+    "idx8": 0.1045600026845932
+   },
+   "ms_min": {
+    "bf16_copy": 0.018804000690579414,
+    "idx8": 0.10343699902296066
+   },
+   "GBps_out": {
+    "bf16_copy": 1474.859539900668,
+    "idx8": 300.853856085786
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276736
+   },
+   "idx8_escapes": 29,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.20",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.022251000627875328,
+    "idx8": 0.10568299889564514
+   },
+   "ms_min": {
+    "bf16_copy": 0.021570000797510147,
+    "idx8": 0.10484100133180618
+   },
+   "GBps_out": {
+    "bf16_copy": 1413.746758003833,
+    "idx8": 297.6569583444727
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276536
+   },
+   "idx8_escapes": 4,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.21",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020325999706983566,
+    "idx8": 0.10516200214624405
+   },
+   "ms_min": {
+    "bf16_copy": 0.01968500018119812,
+    "idx8": 0.1048400029540062
+   },
+   "GBps_out": {
+    "bf16_copy": 1547.6375309201628,
+    "idx8": 299.13161938714114
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276592
+   },
+   "idx8_escapes": 11,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.22",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02012600004673004,
+    "idx8": 0.10383900254964828
+   },
+   "ms_min": {
+    "bf16_copy": 0.019644999876618385,
+    "idx8": 0.10371799767017365
+   },
+   "GBps_out": {
+    "bf16_copy": 1563.0169893153209,
+    "idx8": 302.94281751174765
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276536
+   },
+   "idx8_escapes": 4,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.23",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020406000316143036,
+    "idx8": 0.10263499617576599
+   },
+   "ms_min": {
+    "bf16_copy": 0.019886000081896782,
+    "idx8": 0.10231500118970871
+   },
+   "GBps_out": {
+    "bf16_copy": 1541.5701025503943,
+    "idx8": 306.49662563564885
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276544
+   },
+   "idx8_escapes": 5,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.24",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020848000422120094,
+    "idx8": 0.10267499834299088
+   },
+   "ms_min": {
+    "bf16_copy": 0.020687000826001167,
+    "idx8": 0.10263600200414658
+   },
+   "GBps_out": {
+    "bf16_copy": 1508.8871528716622,
+    "idx8": 306.3772145865093
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276504
+   },
+   "idx8_escapes": 0,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.25",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02088800072669983,
+    "idx8": 0.1028359979391098
+   },
+   "ms_min": {
+    "bf16_copy": 0.019886000081896782,
+    "idx8": 0.10255499929189682
+   },
+   "GBps_out": {
+    "bf16_copy": 1505.9976496357606,
+    "idx8": 305.89755173695266
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276504
+   },
+   "idx8_escapes": 0,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.26",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.020607000216841698,
+    "idx8": 0.11414200067520142
+   },
+   "ms_min": {
+    "bf16_copy": 0.019564999267458916,
+    "idx8": 0.11342000216245651
+   },
+   "GBps_out": {
+    "bf16_copy": 1526.5336860767625,
+    "idx8": 275.59776255818196
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 276704
+   },
+   "idx8_escapes": 25,
+   "m4": null
+  },
+  {
+   "unit": "model.layers.27",
+   "weights": 15728640,
+   "bit_identical": {
+    "bf16_copy": null,
+    "idx8": true
+   },
+   "ms": {
+    "bf16_copy": 0.02100900001823902,
+    "idx8": 0.1097320020198822
+   },
+   "ms_min": {
+    "bf16_copy": 0.02028599940240383,
+    "idx8": 0.10969199985265732
+   },
+   "GBps_out": {
+    "bf16_copy": 1497.3240026983806,
+    "idx8": 286.67370886298323
+   },
+   "index_bytes": {
+    "df11": null,
+    "idx8": 277544
+   },
+   "idx8_escapes": 130,
+   "m4": null
+  }
+ ]
+}

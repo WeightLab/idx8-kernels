@@ -1,0 +1,161 @@
+[00:46:26] start; idx8-kernels b4aafa6
+Selecting previously unselected package python3-pip-whl.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 209672 files and directories currently installed.)
+Preparing to unpack .../python3-pip-whl_24.0+dfsg-1ubuntu1.3_all.deb ...
+Unpacking python3-pip-whl (24.0+dfsg-1ubuntu1.3) ...
+Selecting previously unselected package python3-setuptools-whl.
+Preparing to unpack .../python3-setuptools-whl_68.1.2-2ubuntu1.2_all.deb ...
+Unpacking python3-setuptools-whl (68.1.2-2ubuntu1.2) ...
+Selecting previously unselected package python3.12-venv.
+Preparing to unpack .../python3.12-venv_3.12.3-1ubuntu0.17_amd64.deb ...
+Unpacking python3.12-venv (3.12.3-1ubuntu0.17) ...
+Selecting previously unselected package python3-venv.
+Preparing to unpack .../python3-venv_3.12.3-0ubuntu2.1_amd64.deb ...
+Unpacking python3-venv (3.12.3-0ubuntu2.1) ...
+Setting up python3-setuptools-whl (68.1.2-2ubuntu1.2) ...
+Setting up python3-pip-whl (24.0+dfsg-1ubuntu1.3) ...
+Setting up python3.12-venv (3.12.3-1ubuntu0.17) ...
+Setting up python3-venv (3.12.3-0ubuntu2.1) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+torch 2.16.0.dev20261125+rocm10.2 hip 7.17.26434 AMD Instinct MI300X VF cupy 14.2.0 runtime 71726434
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 7 files:  71%|███████▏  | 5/7 [00:00<00:00, 35.82it/s]Fetching 7 files: 100%|██████████| 7/7 [00:08<00:00,  1.22s/it]
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 12 files:  50%|█████     | 6/12 [00:00<00:00, 56.88it/s]Fetching 12 files: 100%|██████████| 12/12 [00:14<00:00,  1.44s/it]Fetching 12 files: 100%|██████████| 12/12 [00:14<00:00,  1.23s/it]
+  wrote 29 safetensors files + config.json + generation_config.json -> /root/w/idx8_06
+  wrote 39 safetensors files + config.json + generation_config.json -> /root/w/idx8_8b
+[00:50:18] models ready
+[00:50:18] 1: kernel attributes, Qwen3-8B layer 0
+{'kernel': 'decode_idx8_v4s3', 'threads': 64, 'dynamic_shared': 21888, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3', 'threads': 128, 'dynamic_shared': 26112, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3', 'threads': 256, 'dynamic_shared': 34560, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3', 'threads': 384, 'dynamic_shared': 43008, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3', 'threads': 512, 'dynamic_shared': 51456, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3', 'threads': 640, 'dynamic_shared': 59904, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3', 'threads': 768, 'dynamic_shared': 68352, 'num_regs': 52, 'blocks_per_cu': 0}
+{'kernel': 'decode_idx8_v4s3', 'threads': 1024, 'dynamic_shared': 85248, 'num_regs': 52, 'blocks_per_cu': 0}
+{'kernel': 'decode_idx8_v4s4', 'threads': 64, 'dynamic_shared': 38336, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4', 'threads': 128, 'dynamic_shared': 42624, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4', 'threads': 256, 'dynamic_shared': 51200, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4', 'threads': 384, 'dynamic_shared': 59776, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4', 'threads': 512, 'dynamic_shared': 68352, 'num_regs': 52, 'blocks_per_cu': 0}
+{'kernel': 'decode_idx8_v4s4', 'threads': 640, 'dynamic_shared': 76928, 'num_regs': 52, 'blocks_per_cu': 0}
+{'kernel': 'decode_idx8_v4s4', 'threads': 768, 'dynamic_shared': 85504, 'num_regs': 52, 'blocks_per_cu': 0}
+{'kernel': 'decode_idx8_v4s4', 'threads': 1024, 'dynamic_shared': 102656, 'num_regs': 52, 'blocks_per_cu': 0}
+{'kernel': 'decode_idx8_v4s3_g', 'threads': 64, 'dynamic_shared': 5504, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_g', 'threads': 128, 'dynamic_shared': 9728, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_g', 'threads': 256, 'dynamic_shared': 18176, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_g', 'threads': 384, 'dynamic_shared': 26624, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_g', 'threads': 512, 'dynamic_shared': 35072, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_g', 'threads': 640, 'dynamic_shared': 43520, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_g', 'threads': 768, 'dynamic_shared': 51968, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_g', 'threads': 1024, 'dynamic_shared': 68864, 'num_regs': 52, 'blocks_per_cu': 0}
+{'kernel': 'decode_idx8_v4s4_g', 'threads': 64, 'dynamic_shared': 5568, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_g', 'threads': 128, 'dynamic_shared': 9856, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_g', 'threads': 256, 'dynamic_shared': 18432, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_g', 'threads': 384, 'dynamic_shared': 27008, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_g', 'threads': 512, 'dynamic_shared': 35584, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_g', 'threads': 640, 'dynamic_shared': 44160, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_g', 'threads': 768, 'dynamic_shared': 52736, 'num_regs': 52, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_g', 'threads': 1024, 'dynamic_shared': 69888, 'num_regs': 52, 'blocks_per_cu': 0}
+{'kernel': 'decode_idx8_v4s3_d', 'threads': 64, 'dynamic_shared': 17664, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_d', 'threads': 128, 'dynamic_shared': 17664, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_d', 'threads': 256, 'dynamic_shared': 17664, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_d', 'threads': 384, 'dynamic_shared': 17664, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_d', 'threads': 512, 'dynamic_shared': 17664, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_d', 'threads': 640, 'dynamic_shared': 17664, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_d', 'threads': 768, 'dynamic_shared': 17664, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_d', 'threads': 1024, 'dynamic_shared': 17664, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_d', 'threads': 64, 'dynamic_shared': 34048, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_d', 'threads': 128, 'dynamic_shared': 34048, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_d', 'threads': 256, 'dynamic_shared': 34048, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_d', 'threads': 384, 'dynamic_shared': 34048, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_d', 'threads': 512, 'dynamic_shared': 34048, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_d', 'threads': 640, 'dynamic_shared': 34048, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_d', 'threads': 768, 'dynamic_shared': 34048, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_d', 'threads': 1024, 'dynamic_shared': 34048, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_gd', 'threads': 64, 'dynamic_shared': 1280, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_gd', 'threads': 128, 'dynamic_shared': 1280, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_gd', 'threads': 256, 'dynamic_shared': 1280, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_gd', 'threads': 384, 'dynamic_shared': 1280, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_gd', 'threads': 512, 'dynamic_shared': 1280, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_gd', 'threads': 640, 'dynamic_shared': 1280, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_gd', 'threads': 768, 'dynamic_shared': 1280, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s3_gd', 'threads': 1024, 'dynamic_shared': 1280, 'num_regs': 43, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_gd', 'threads': 64, 'dynamic_shared': 1280, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_gd', 'threads': 128, 'dynamic_shared': 1280, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_gd', 'threads': 256, 'dynamic_shared': 1280, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_gd', 'threads': 384, 'dynamic_shared': 1280, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_gd', 'threads': 512, 'dynamic_shared': 1280, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_gd', 'threads': 640, 'dynamic_shared': 1280, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_gd', 'threads': 768, 'dynamic_shared': 1280, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v4s4_gd', 'threads': 1024, 'dynamic_shared': 1280, 'num_regs': 46, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v3', 'threads': 256, 'dynamic_shared': 26112, 'num_regs': 56, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'decode_idx8_v3', 'threads': 512, 'dynamic_shared': 42752, 'num_regs': 56, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'fused_matvec2_idx8_v4', 'threads': 512, 'dynamic_shared': 52544, 'num_regs': 54, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'fused_matvec3_idx8_v4', 'threads': 512, 'dynamic_shared': 27968, 'num_regs': 42, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+{'kernel': 'fused_matvec4_idx8_v4', 'threads': 512, 'dynamic_shared': 52544, 'num_regs': 62, 'blocks_per_cu': "error: CUDADriverError('hipErrorUnknown: unknown error')"}
+[00:50:21] exit 0: 1: kernel attributes, Qwen3-8B layer 0
+[00:50:21] 2: v4s3_g_t256 bit for bit, Qwen3-0.6B
+SKIP official DF11 kernel: no --df11; idx8 timed against a BF16 copy
+Warning: Queue error - HSA_STATUS_ERROR_MEMORY_FAULT
+
+****************************************************************************
+*** GPU HANG ANALYSIS - VGPU(0x22feb2a0) Queue(0x7e687d5bb000)
+****************************************************************************
+SWq=0x7e687d5bb000, HWq=0x7e686c600000, id=1, priority=1, virtual_pipe_id=1, Dispatch Header = 0xb02 (type=2, barrier=1, acquire=1, release=1), setup=3, grid=[245760, 1, 1], workgroup=[256, 1, 1], private_seg_size=0, group_seg_size=18176, kernel_obj=0x7e686ee2d380, kernarg_address=0x7e6866c00200, completion_signal=0x0, rptr=12, wptr=14
+****************************************************************************
+
+:0:rocdevice.cpp            :4010: 0867057276 us:  [host: 10, GPU index: 0, faulting addr: 0x0, kernel: decode_idx8_v4s3_g]
+Traceback (most recent call last):
+  File "cupy/cuda/memory.pyx", line 722, in cupy.cuda.memory.MemoryPointer.copy_to_host_async
+  File "cupy_backends/cuda/api/runtime.pyx", line 627, in cupy_backends.cuda.api.runtime.memcpyAsync
+  File "cupy_backends/cuda/api/runtime.pyx", line 146, in cupy_backends.cuda.api.runtime.check_status
+cupy_backends.cuda.api.runtime.CUDARuntimeError: hipErrorIllegalAddress: an illegal memory access was encountered
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/idx8-kernels/cuda/bench.py", line 128, in <module>
+    main()
+  File "/root/idx8-kernels/cuda/bench.py", line 59, in main
+    ok8 = bool(np.array_equal(cp.asnumpy(g8.decode()), want))
+                              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/x/venv/lib/python3.12/site-packages/cupy/__init__.py", line 851, in asnumpy
+    return a.get(stream=stream, order=order, out=out, blocking=blocking)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cupy/_core/core.pyx", line 2098, in cupy._core.core._ndarray_base.get
+  File "cupy/_core/core.pyx", line 2207, in cupy._core.core._ndarray_base.get
+  File "cupy_backends/cuda/api/runtime.pyx", line 419, in cupy_backends.cuda.api.runtime.setDevice
+  File "cupy_backends/cuda/api/runtime.pyx", line 146, in cupy_backends.cuda.api.runtime.check_status
+cupy_backends.cuda.api.runtime.CUDARuntimeError: hipErrorIllegalAddress: an illegal memory access was encountered
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: hipErrorIllegalAddress: an illegal memory access was encountered
+Error in sys.excepthook:
+Traceback (most recent call last):
+  File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 228, in partial_apport_excepthook
+  File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 56, in apport_excepthook
+  File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 24, in enabled
+ImportError: sys.meta_path is None, Python is likely shutting down
+
+Original exception was:
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: hipErrorIllegalAddress: an illegal memory access was encountered
+Exception ignored in: 'cupy.cuda.function.Module.__dealloc__'
+Traceback (most recent call last):
+  File "cupy_backends/cuda/api/driver.pyx", line 247, in cupy_backends.cuda.api.driver.moduleUnload
+  File "cupy_backends/cuda/api/driver.pyx", line 73, in cupy_backends.cuda.api.driver.check_status
+cupy_backends.cuda.api.driver.CUDADriverError: hipErrorIllegalAddress: an illegal memory access was encountered

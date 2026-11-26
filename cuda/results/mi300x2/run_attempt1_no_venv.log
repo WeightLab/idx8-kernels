@@ -1,0 +1,9 @@
+[00:46:05] start; idx8-kernels b4aafa6
+pod/run_mi300x2.sh: line 33: /root/x/venv/bin/pip: No such file or directory
+pod/run_mi300x2.sh: line 35: /root/x/venv/bin/pip: No such file or directory
+pod/run_mi300x2.sh: line 37: /root/x/venv/bin/pip: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'torch'
+[00:46:05] FAILED: torch/cupy
+[00:46:05] ALL DONE
