@@ -32,7 +32,7 @@ Only these combinations were tested; each result below names its files.
 | fused decode + matvec (kernel 2; variant 4, the default since 2026-09-29) | Qwen3-8B; DeepSeek-R1-Distill-Llama-8B (variant 4: Llama on the A40 and RTX A6000; Qwen3-8B and Llama on the H200; Qwen3-8B on the RTX 6000 Ada) | A100 SXM, A40, L40S, RTX A6000, H200, RTX 6000 Ada |
 | fused variant 5, bit-identical to variant 4 (Result 15) | DeepSeek-R1-Distill-Llama-8B, Qwen3-8B | H200 |
 | idx8 decoders v1-v4 (HIP), bit for bit, and FusedMatvecAny within 2^-8 (Result 17) | Qwen3-0.6B | AMD Radeon Vega iGPU (gfx90c, Ryzen 5 5500U) |
-| idx8 v1-v4 and DF11 decoders bit for bit, fused kernels, variant 5 = 4, runtime end to end (Result 19) | Qwen3-0.6B, 1.7B, 8B | AMD Instinct MI300X (VF) |
+| idx8 v1-v4 and DF11 decoders bit for bit, fused kernels, variant 5 = 4, runtime end to end (Result 19); v4 `g`, `d`, `gd`, `h`, `gh` and DF11 v2 at 9-12 table bits bit for bit (Results 20-21) | Qwen3-0.6B, 1.7B, 8B | AMD Instinct MI300X (VF) |
 | fused, any width a multiple of 64 (FusedMatvecAny) | Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus; DeepSeek-R1-Distill-Llama-8B | A40, RTX A6000 |
 | idx8 decode (v4 at 256 threads, v3), bit for bit (`results/gtx1050ti/SESSION.md`, 2026-10-26) | Qwen3-0.6B | GTX 1050 Ti (compute capability 6.1) |
 | decode_idx8_v4s3 inside the WeightLab/dfloat11 clone (branch idx8) in ComfyUI: image equal to the BF16 reference pixel for pixel (`../../df11-kernels/cuda/results/gtx1050ti_comfyui/SESSION.md`, 2026-10-26) | Lumina-Image-2.0, Anima Turbo v1.1 | GTX 1050 Ti |

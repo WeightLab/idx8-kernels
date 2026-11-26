@@ -11,6 +11,13 @@ for ROCm 7 (item 3). ~~Not yet run on AMD hardware~~ (superseded 2026-10-17): pa
 bit, 28/28 units of Qwen3-0.6B, a wave64 mutant caught, FusedMatvecAny within 2^-8
 (`results/ryzen5500u_gfx90c/README.md`). The MI300X session ran on 2026-11-25
 (`results/mi300x/SESSION.md`, README Result 19): every decoder bit for bit there too.
+*Status, 2026-11-26:* items 2 and 5 were worked on the MI300X (README Results 20-21). Shared memory: the v4 decode at
+512 threads is one block per CU; reading the 3-symbol table from global memory (`--v4x g`) frees 16 KiB and runs 768
+threads, 1.22x faster (Result 20). Halving the exponent stage (`h`, `gh`) then doubles the waves per CU (22 against 11)
+without a faster decode (Result 21): past one block per CU, occupancy is not the limit; what is, is not located. Kernels
+without the stage (`d`, `gd`) are 2-4x slower. DF11 v2 is fastest at 10 table bits there (1.16x the default 11) and runs
+at 2.42x the memory floor (df11-kernels `results/mi300x3/README.md`). In llama.cpp (gguf-compression sections 98-99) the
+fused idx8 kernel uses no shared memory; one tile per block is now its HIP default (1.07x).
 
 Investigation, 2026-09-27. When it was written nothing had run on AMD hardware; each fact is
 from AMD's documentation (checked that day, links below) or from this repository's code.
@@ -56,7 +63,8 @@ from AMD's documentation (checked that day, links below) or from this repository
 2. **Shared-memory budgets.** On a 64 KiB LDS (Instinct), the configurations above
    64 KiB (kernel v4 at 768 threads, about 69 KB) do not fit; the 512-thread ones (about
    52 KB) do. RDNA's 128 KiB fits all of them. CUDA's opt-in above 48 KB
-   (`max_dynamic_shared_size_bytes`) has no role on AMD.
+   (`max_dynamic_shared_size_bytes`) has no role on AMD. Measured on the MI300X (2026-11-25/26): v4 at 768 threads
+   needs 68,352 B and fails; `--v4x g` at 768 fits (Result 20).
 3. **Compilation.** Either cupy built for ROCm, or compiling the same source through
    PyTorch's extension loader (which runs hipify on ROCm builds). The kernel source can
    stay one file, with a few macros for masks and widths.

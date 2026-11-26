@@ -26,7 +26,10 @@ missed, and repeats no number (NORMS 4.3).
 | 16: logit gap | 2026-10-18 | H200 | Qwen3-8B | README Result 16 | `results/logits_gap/`, `results/ncu_h200_run2/` |
 | 17: AMD part A | 2026-10-17 | Radeon Vega iGPU (gfx90c) | Qwen3-0.6B | README Result 17, `AMD.md` | `results/ryzen5500u_gfx90c/` |
 | 18: GTX 1050 Ti | 2026-10-26 | GTX 1050 Ti | Qwen3-0.6B | README Result 18 | `results/gtx1050ti/` |
+| 19: AMD MI300X | 2026-11-25 | MI300X (VF) | Qwen3-0.6B, 1.7B, 8B | README Result 19, `AMD.md` | `results/mi300x/` |
+| 20: 64 KiB of LDS (`g`, `d`, `gd`) | 2026-11-26 | MI300X (VF) | Qwen3-0.6B, 8B | README Result 20 | `results/mi300x2/` |
+| 21: half stage (`h`, `gh`); DF11 table bits | 2026-11-26 | MI300X (VF) | Qwen3-0.6B, 8B | README Result 21 | `results/mi300x3/`, `../../df11-kernels/cuda/results/mi300x3/` |
 
-Planned, not run: `results/mi300x/`, `results/hopper_c0c1/` (predictions and CPU tests only),
+Planned, not run: ~~`results/mi300x/`~~ (ran 2026-11-25, Result 19), `results/hopper_c0c1/` (predictions and CPU tests only),
 `results/ncu_l40s/`, `results/ncu_a6000/` (replaced by other sessions). Terminal output that was not
 saved as files: `results/SESSION_OUTPUTS.md` (weaker evidence, NORMS 1.2).

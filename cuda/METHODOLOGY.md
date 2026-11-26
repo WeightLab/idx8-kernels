@@ -23,7 +23,8 @@ sha256 only, not in the repository (review M8; its source and regeneration are n
 ## Hardware and software
 
 Rented single-GPU pods (RunPod for Results 1-12, Lium for Results 13, 14 and 16; the provider of Result 15 is not recorded): A40, A100 SXM 80 GB, H100 PCIe,
-L40S, RTX A6000, H200, RTX 6000 Ada; locally a GTX 1050 Ti and an AMD Radeon Vega iGPU (gfx90c).
+L40S, RTX A6000, H200, RTX 6000 Ada; one AMD Instinct MI300X VF (AMD Developer Cloud, a DigitalOcean GPU droplet,
+Results 19-21, 2026-11-25/26); locally a GTX 1050 Ti and an AMD Radeon Vega iGPU (gfx90c).
 cupy compiles the kernels at run time (NVRTC; hiprtc on AMD). torch, transformers, driver and CUDA
 versions per session in `pip_freeze_*.txt`, `nvidia_smi_q.txt` or `SESSION.md`. Price, duration and
 destroy time are recorded for some sessions and missing for others (hopper_v5, ncu_h200_run2,
