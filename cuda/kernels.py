@@ -173,9 +173,10 @@ __device__ __forceinline__ void idx8_body(
     u8* s_exp = (u8*)s_flut + (MS && !GMLUT ? 4096 * sizeof(ME) : FAST && !MS ? 4096 * 2 : 0);
     const int T = blockDim.x, tid = threadIdx.x, lane = tid & 31;
     for (int k = tid; k < lut_bytes; k += T) s_lut[k] = luts[k];
-    if (MS && !GMLUT)
-        for (int k = tid; k < 4096; k += T) ((ME*)s_flut)[k] = mlut[k];
-    else if (FAST)
+    if (MS) {
+        if (!GMLUT)
+            for (int k = tid; k < 4096; k += T) ((ME*)s_flut)[k] = mlut[k];
+    } else if (FAST)
         for (int k = tid; k < 4096; k += T) s_flut[k] = flut[k];
     const u8* s_lens = s_lut + lut_bytes - 256;
 

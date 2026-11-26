@@ -28,6 +28,7 @@ MON=$!
 # ---------------------------------------------------------------- 0: Python
 V=$X/venv; PY=$V/bin/python
 if [ ! -x $PY ]; then
+    python3 -c "import ensurepip" 2>/dev/null || apt-get install -y -qq python3-venv >> $LOG 2>&1   # not in the ROCm 10.2 image
     python3 -m venv --system-site-packages $V
     $V/bin/pip install -q -U pip
     $V/bin/pip install -q --pre "torch==${TORCH_VER:-2.16.0.dev20261125+rocm10.2}" \
