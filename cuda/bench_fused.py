@@ -1,5 +1,5 @@
 """Prototype fused decode + matvec (kernels.py fused_matvec_idx8_v4) against the
-cuBLAS batch-1 BF16 matvec, per unit of a dense model (README Result 7).
+cuBLAS batch-1 BF16 matvec, per unit of a dense model (RESULTS.md Result 7).
 
 Correctness: y = W x in float64 from the source weights is the reference; the
 fused kernel's largest error, relative to the largest |y|, must stay below 1e-4

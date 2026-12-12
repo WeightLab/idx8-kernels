@@ -81,7 +81,8 @@ and a check of each prediction made before the run: `results/RESULTS_qwen3-14b.m
 
 Qwen3-8B generating on an A40 (batch 1, greedy, 512-token prompt, 128 new tokens),
 with the weights compressed on the GPU and each unit decompressed just before use
-(`runtime.py`, `e2e.py`). Every configuration produced exactly the BF16 tokens.
+(`runtime.py`, `e2e.py`; data `results/e2e_Qwen3-8B_NVIDIA_A40.json`, `results/e2e_Qwen3-8B_NVIDIA_A40_priority.json`,
+log `results/pod_e2e_qwen3-8b.log`). Every configuration produced exactly the BF16 tokens.
 
 | configuration | ms/token | GPU memory, weights + rest |
 |---|---|---|
@@ -116,7 +117,8 @@ matmul, reading 11.1 GB per token instead of 16.4.
 
 ## Result 4: mixture of experts, only the routed experts decompressed
 
-Qwen3-30B-A3B on an A100 SXM 80 GB, same test as Result 3 (data: `results/e2e_Qwen3-30B-A3B_NVIDIA_A100-SXM4-80GB.json`;
+Qwen3-30B-A3B on an A100 SXM 80 GB, same test as Result 3 (data: `results/e2e_Qwen3-30B-A3B_NVIDIA_A100-SXM4-80GB.json`, log
+`results/pod_e2e_qwen3-30b-a3b.log`;
 file committed 2026-09-25). Compressed by df11pack
 with `arch/qwen3-moe.toml`: one unit per expert (6,144 of them), plus attention,
 embedding and LM head. The runtime decompresses only the 8 experts the router
@@ -149,7 +151,7 @@ Predictions made before the run, and how they fared: `results/PREDICTIONS_qwen3-
 ## Result 5: kernel work, measured on an A100 SXM 80 GB
 
 Data: `results/e2e_Qwen3-8B_NVIDIA_A100-SXM4-80GB_tuned.json`, `results/e2e_Qwen3-30B-A3B_NVIDIA_A100-SXM4-80GB_tuned.json`
-(committed 2026-09-26). Two new kernels (`kernels.py`), each checked at load time against the existing one:
+(committed 2026-09-26), log `results/pod_speed_tuned.log`. Two new kernels (`kernels.py`), each checked at load time against the existing one:
 
 - `decode_idx8_rows`: decodes only the embedding rows of the tokens in the batch.
   idx8 can start at any row when a row is a whole number of superblocks (32
@@ -228,7 +230,7 @@ byte, and return a wrong short code. Found in ../intel (its RESULTS section 5) o
 synthetic unit with large exponents (`testdata/`), where v3/v4 got 821 of 131,072 weights
 wrong. Fixed the same day: an entry is kept only if all 16 values of the next 4 bits give
 the same symbol within the first two tables; `test_units.LargeExponents` fails on the old
-version. No result in this README is affected: every GPU run here checked its output
+version. No result in this file is affected: every GPU run here checked its output
 against the source bit for bit, and the fixed table equals the old one on every unit of the
 Qwen3-0.6B and Qwen3-8B files measured here (0 entries differ).
 
@@ -516,7 +518,7 @@ fix, kept there with the failure).
   all 128 of eager BF16's tokens; BF16's own graph run differs from them from token 10,
   and the fused runs from token 6.
 
-## Results 13-18 (2026-10-16 to 2026-10-26)
+## Results 13-21 (2026-10-16 to 2026-11-26)
 
 Added 2026-10-28 (review `REVIEW_2026-10-28.md`, B1). Each session's folder holds its predictions (committed before
 the run), its log, its data and the check of each prediction; the numbers below are copied from there (measured unless
@@ -570,7 +572,7 @@ shared memory > 65,536 B); a wave64 mutant caught; FusedMatvecAny within 2^-8 of
 **Result 18: GTX 1050 Ti** (`results/gtx1050ti/SESSION.md`, 2026-10-26). Qwen3-0.6B, 28 units, all bit for bit:
 official DF11 / idx8 time 1.47 and 1.45 for v4 (256 threads, 3 symbols; two runs) and 1.23 for v3 (256 threads). The SM
 clock moved between runs (about 1.34 GHz for v4, 1.71 GHz for v3), so times across runs are not comparable; ratios are
-within a run. The same kernel decodes inside the DFloat11 clone in ComfyUI (Tested on, above).
+within a run. The same kernel decodes inside the DFloat11 clone in ComfyUI (`README.md`, "Tested on").
 
 **Result 19: AMD Instinct MI300X** (`results/mi300x/SESSION.md`, 2026-11-25; one MI300X VF, ROCm 10.2, torch nightly
 for ROCm 10.2). The 6 idx8 and 4 DF11 decoder configurations of part A bit for bit on Qwen3-0.6B, both wave64 mutants caught, the fused kernels
@@ -578,7 +580,7 @@ within tolerance, variant 5 identical to variant 4. Qwen3-8B: idx8 v4 (512 threa
 BF16 copy of the same run; DF11 v2 (11 bits) 20.97 ms in another run, not separated from idx8. Fused kernel 2 / torch
 matvec 1.95 (A100: 2.58, Result 9). End to end, Qwen3-8B, ms per token: BF16 graph 13.20, idx8 v4 graph 31.08 (same
 128 tokens), idx8 fused graph 20.60 (first differs at step 81, the near-tie of Result 16). No GPU clocks were
-recorded in this session. Predictions: 16 of 20 held, B3, B5 and D3 missed, C3 half (`results/mi300x/PREDICTIONS.md`).
+recorded during the part B timings (4 samples only, during part H, `results/mi300x/SESSION.md`). Predictions: 16 of 20 held, B3, B5 and D3 missed, C3 half (`results/mi300x/PREDICTIONS.md`).
 
 **Result 20: tuning for the MI300X's 64 KiB of LDS** (`results/mi300x2/SESSION.md`, 2026-11-26). Qwen3-8B, decode:
 `g` (the 3-symbol table read from global memory, `--v4x g`) at 768 threads 16.19 ms against v4 at 512 19.71 (1.22x;
@@ -668,7 +670,8 @@ A100, and its projection there is about 0.9x cuBLAS's speed.
 
 Corrections are made in place, struck through or with a dated note (NORMS 4.4, 4.5); this list indexes them.
 
-- Result 6: 2026-09-27, and 2026-10-04 (`tables.fast_lut`, found in `../intel`).
+- Result 6: 2026-09-27, and 2026-10-04 (`units.fast_lut`, found in `../intel`).
+- Result 8: 2026-09-28 (the fused runtime on the A100, then measured: Result 9).
 - Result 7: 2026-09-27 (the prototype's time included the output's zeroing and conversion).
 - Result 11: 2026-10-28 (review `REVIEW_2026-10-28.md`).
 - Result 20: in the 2026-11-26 review, "2-4x slower" (no reference named) became 2.5-4.5x the time of `g` 768, and

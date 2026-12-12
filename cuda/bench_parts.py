@@ -1,5 +1,5 @@
 """Where a decode's time goes, and what a fused decode-in-matmul would compete with,
-per unit of a dense model (README Result 7):
+per unit of a dense model (RESULTS.md Result 7):
 
 - idx8 full decode (v3; v4 with 3 symbols) against the same kernel with the BF16
   write-out removed (kernels.py NOWRITE: it writes one checksum per block, which is

@@ -282,7 +282,7 @@ now reports such a kill as INCONCLUSIVE and does not count it as caught.
 
 ## 11. One refill check per two lookups (PAIR), 2026-10-19
 
-Data: `results/hd500_20261019T074742Z/` (commit d7fe772; Intel driver 24.35.030872; host and user names replaced in the
+Data: `results/hd500_20261019T074742Z/` (terminal output `results/hd500_session_stdout.txt`; commit d7fe772; Intel driver 24.35.030872; host and user names replaced in the
 files, as in earlier sessions). Predictions: `PREDICTIONS.md`, "Session with PAIR".
 
 Correctness (measured): the 10 tests pass on the GPU; all 25 kernel mutants are caught, the two new pair mutants included

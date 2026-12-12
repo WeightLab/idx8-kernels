@@ -14,9 +14,9 @@ does it compare with BF16?
 
 ## Data
 
-Models (revisions and checksums in each session's log or pod script): Qwen3-0.6B, 8B, 14B,
+Models (revisions and checksums in each session's log or pod script): Qwen3-0.6B, 1.7B (MI300X, Result 19), 8B, 14B,
 Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo-Instruct-2407, Phi-4-reasoning-plus.
-Compressed with df11pack 0.1.0 (default index for DF11, `--index idx8` for idx8) on the pod or
+Compressed with df11pack 0.1.0 (0.1.1 in the MI300X sessions and for `testdata/`; default index for DF11, `--index idx8` for idx8) on the pod or
 locally (`README.md`, Reproduce). Each result names the models it used (`RESULTS.md`). The prompt text
 of `e2e.py` and `logits_gap.py` from 2026-10-18 on is the WikiText-2 test split (Salesforce/wikitext,
 wikitext-2-raw-v1, revision b08601e0, CC BY-SA), not in the repository: `make_prompt_text.py` downloads it and checks
@@ -57,7 +57,7 @@ ncu_rtx6000ada: review M3).
 - Nsight Compute: clocks locked by ncu unless `--clock-control none` is stated.
 - AMD (gfx90c, MI300X): the official DF11 kernel is NVIDIA PTX and cannot run, so a BF16 device-to-device copy
   of the same size, timed the same way, is the baseline; kernel occupancy on the MI300X from rocprofv3 and `kattr.py`.
-  No GPU clocks were recorded in the first MI300X session.
+  In the first MI300X session no GPU clocks were recorded during the part B timings (4 samples, during part H).
 - GPU clocks are logged during the run in the sessions that have a `gpu_monitor*.csv`; on the GTX 1050 Ti
   the clock moved between runs, so only ratios within a run are used. The GTX 1050 Ti monitor
   timestamps are local time (UTC+1), its SESSION.md uses UTC (review M5).

@@ -105,6 +105,7 @@ what helps.
   `pod/run_c0c1.sh`, `pod/run_mi300x.sh`, `pod/run_gtx1050ti*.sh`.
 - `AMD.md`: what running on AMD takes, and the gfx90c status. (`WRITEUP.md`, an unreviewed draft account of Results
   1-8, was removed on 2026-12-12 before publication; it is in the history.)
+- `lookups.py`: symbols per 12-bit lookup, counted on the CPU (`results/lookups.txt`; m3 in `RESULTS.md`).
 - `index_sizes.py`: bytes of the DF11 and idx8 indexes in a df11pack output (`results/index_sizes_qwen3-0.6b.txt`).
 - `kattr.py`: registers, shared memory and resident blocks per compute unit of the decode and fused kernels on the
   GPU it runs on (used in `results/mi300x2/`, `kattr_*.json`).

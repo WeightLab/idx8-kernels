@@ -5,7 +5,8 @@ Outside work this repository uses, as code, data, format or idea. Our code is MI
 
 - **LeanModels/DFloat11** (Apache-2.0, https://github.com/LeanModels/DFloat11): the DFloat11 format (Huffman-coded
   BF16 exponents, its lookup tables, `gaps` and `output_positions`), which idx8 keeps except for the index, and its
-  decoder `decode.cu`, against which every result is measured. No upstream source is copied here; the official kernel
+  decoder `decode.cu`, against which the NVIDIA decode results are measured (on AMD and Intel GPUs, and for the
+  fused kernels, the baselines are a BF16 copy, cuBLAS or torch's matvec, and BF16 generation). No upstream source is copied here; the official kernel
   (`decode.ptx`) is loaded from the installed `dfloat11` package and not redistributed (`cuda/kernels.py`).
 - **WeightLab/bf16-exponent-compression** (MIT, same author): the idx8 index (one 8-bit length per 64-weight block, a
   32-bit base per 32 blocks, an escape table) was designed and measured there.

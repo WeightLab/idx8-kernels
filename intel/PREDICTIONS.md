@@ -278,3 +278,5 @@ bit with both drivers, 10 tests pass, 25 of 25 mutants caught); PAIR 2 right (0.
 idx8-kernels/cuda on 2026-10-04). The DF11 kernel's move noted on 2026-10-04 was committed on 2026-10-06 (c5dfda8).
 In the check of prediction 17, "96 is 32% faster" is the time reduction (0.630 s against 0.932 s); as a speed ratio
 it is 1.48 times. The predictions above are unchanged (NORMS 3.2).
+
+*2026-12-12: those Results are now in `../cuda/RESULTS.md`, under the same numbers.*
