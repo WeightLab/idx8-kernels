@@ -83,4 +83,4 @@ bytes (BF16) per second unless stated.
 ## Raw data
 
 `results/` and its session folders (`RESULTS.md` maps each result to its folder). The GTX 1050 Ti
-session's software versions are in `../../df11-kernels/cuda/results/gtx1050ti/`.
+session's software versions are in [df11-kernels `cuda/results/gtx1050ti/`](https://github.com/WeightLab/df11-kernels/tree/main/cuda/results/gtx1050ti).

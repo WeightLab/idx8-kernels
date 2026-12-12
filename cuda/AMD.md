@@ -17,7 +17,7 @@ threads, 1.22x faster (Result 20). Halving the exponent stage (`h`, `gh`) then d
 without a faster decode (Result 21): past one block per CU, occupancy does not seem to be the limit (hypothesis: `gh`
 also changes the write-out and registers; not separated); what is, is not located. Kernels without the stage (`d`,
 `gd`) take 2.5-4.5x the time of `g` 768 ("2-4x slower" before the 2026-11-26 review). DF11 v2 is fastest at 10 table bits there (1.16x the default 11) and runs
-at 2.42x the memory floor (df11-kernels `results/mi300x3/README.md`). In llama.cpp (gguf-compression sections 98-99) the
+at 2.42x the memory floor ([df11-kernels `cuda/results/mi300x3/README.md`](https://github.com/WeightLab/df11-kernels/blob/main/cuda/results/mi300x3/README.md)). In llama.cpp (gguf-compression sections 98-99; that repository is not public) the
 fused idx8 kernel holds no table in shared memory (about 1 KiB per block for partial sums); one tile per block is now
 its HIP default (1.07x on Qwen3-8B, one MI300X).
 

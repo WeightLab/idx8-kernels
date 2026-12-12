@@ -14,7 +14,7 @@ sign/mantissa bytes; only the index differs:
 
 - **DF11** (`gaps` + `output_positions`): 5 bits per 64-bit window of bitstream,
   decoded in two passes with a block-wide prefix sum.
-- **idx8** (from `../bf16-exponent-compression`): one u8 length per block of 64
+- **idx8** (from [bf16-exponent-compression](https://github.com/ArnauFerma/bf16-exponent-compression)): one u8 length per block of 64
   weights, a u32 base per 32 blocks, and an escape table for the rare overlong
   block. One pass; each thread finds its start with a warp prefix sum.
 
@@ -35,14 +35,14 @@ Only these combinations were tested; each result below names its files.
 | idx8 v1-v4 and DF11 decoders bit for bit, fused kernels, variant 5 = 4, runtime end to end (Result 19); v4 `g`, `d`, `gd`, `h`, `gh` and DF11 v2 at 9-12 table bits bit for bit (Results 20-21) | Qwen3-0.6B, 1.7B, 8B | AMD Instinct MI300X (VF) |
 | fused, any width a multiple of 64 (FusedMatvecAny) | Mistral-Nemo-Instruct-2407; Phi-4-reasoning-plus; DeepSeek-R1-Distill-Llama-8B | A40, RTX A6000 |
 | idx8 decode (v4 at 256 threads, v3), bit for bit (`results/gtx1050ti/SESSION.md`, 2026-10-26) | Qwen3-0.6B | GTX 1050 Ti (compute capability 6.1) |
-| decode_idx8_v4s3 inside the WeightLab/dfloat11 clone (branch idx8) in ComfyUI: image equal to the BF16 reference pixel for pixel (`../../df11-kernels/cuda/results/gtx1050ti_comfyui/SESSION.md`, 2026-10-26) | Lumina-Image-2.0, Anima Turbo v1.1 | GTX 1050 Ti |
+| decode_idx8_v4s3 inside the WeightLab/dfloat11 clone (now [dfloat11-weightlab](https://github.com/WeightLab/dfloat11-weightlab); branch idx8) in ComfyUI: image equal to the BF16 reference pixel for pixel ([df11-kernels `cuda/results/gtx1050ti_comfyui/SESSION.md`](https://github.com/WeightLab/df11-kernels/blob/main/cuda/results/gtx1050ti_comfyui/SESSION.md), 2026-10-26) | Lumina-Image-2.0, Anima Turbo v1.1 | GTX 1050 Ti |
 | runtime end to end, tokens against BF16 | Qwen3-8B, Qwen3-30B-A3B, DeepSeek-R1-Distill-Llama-8B, Mistral-Nemo (decode first on the L40S, fused on the A40), Phi-4-reasoning-plus (RTX A6000); Qwen3-8B and Llama-8B on the H200, Qwen3-8B on the RTX 6000 Ada (Result 14) | A100 SXM, A40, L40S, RTX A6000, H200, RTX 6000 Ada |
 
 All with batch size 1, one GPU, transformers 5.17.0, and torch 2.9.1 up to 2026-09-29, 2.12.0 in the H200 and RTX 6000 Ada
-sessions, 2.14.1 on the GTX 1050 Ti, none on gfx90c (the versions the pod scripts pin; each session's `pip_freeze_*.txt` or
+sessions, 2.14.1 on the GTX 1050 Ti, 2.16.0.dev (nightly, ROCm 10.2) on the MI300X, none on gfx90c (the versions the pod scripts pin; each session's `pip_freeze_*.txt` or
 SESSION.md has the rest). What we expect beyond this, not tested: the decode is exact on any model df11pack compresses, since
 the format does not depend on the architecture, and on other GPUs the kernels compile for (it was exact on every GPU above,
-compute capability 6.1 to 9.0 and one AMD wave64 iGPU). The fused runtime also needs input widths
+compute capability 6.1 to 9.0, one AMD wave64 iGPU and the MI300X). The fused runtime also needs input widths
 that are multiples of 64, and a model whose linear layers have no bias; the runtime
 takes module names from the compressed model's pattern_dict, and was run on the Qwen3,
 Llama, Mistral and Phi-3 (Phi-4) layouts. Speed depends on the GPU (measured, idx8 v4 decode with 3 symbols per lookup;
@@ -97,8 +97,10 @@ what helps.
   re-written in Python), `pod/run_ncu.sh`, `pod/ncu_check.sh`, `pod/watch_pod.sh`,
   `pod/hf_fetch.py`, `pod/cublas_bf16.py`, `pod/run_extras*.sh`, `pod/run_hopper.sh`,
   `pod/run_c0c1.sh`, `pod/run_mi300x.sh`, `pod/run_gtx1050ti*.sh`.
-- `AMD.md`: what running on AMD takes, and the gfx90c status. `WRITEUP.md`: a short account
-  of Results 1-12 (2026-09-27, not updated since; see its status note).
+- `AMD.md`: what running on AMD takes, and the gfx90c status. (`WRITEUP.md`, an unreviewed draft account of Results
+  1-8, was removed on 2026-12-12 before publication; it is in the history.)
+- `kattr.py`: registers, shared memory and resident blocks per compute unit of the decode and fused kernels on the
+  GPU it runs on (used in `results/mi300x2/`, `kattr_*.json`).
 - `results/df11_fused/`: the fused DF11 kernel tried on standard DFloat11 files (2026-09-28).
 - `results/`: the measurements. `results/SESSION_OUTPUTS.md` is a transcription
   of terminal output that was printed on the pods but not saved as files.
@@ -639,7 +641,8 @@ matvec 1.95 (A100: 2.58, Result 9). End to end, Qwen3-8B, ms per token: BF16 gra
 recorded in this session. Predictions: 16 of 20 held, B3, B5 and D3 missed, C3 half (`results/mi300x/PREDICTIONS.md`).
 
 **Result 20: tuning for the MI300X's 64 KiB of LDS** (`results/mi300x2/SESSION.md`, 2026-11-26). Qwen3-8B, decode:
-`g` (the 3-symbol table read from global memory, `--v4x g`) at 768 threads 16.19 ms against v4 at 512 19.71 (1.22x),
+`g` (the 3-symbol table read from global memory, `--v4x g`) at 768 threads 16.19 ms against v4 at 512 19.71 (1.22x;
+against the best v4 of the session, 640 threads 17.59 ms, `bench_qwen3-8b_v4s3_base_t640_x1.json`: 1.09x),
 bit for bit; kernels without the exponent stage (`d`, `gd`) 2.5-4.5x the time of `g` 768 ("2-4x slower", no reference named, before
 the 2026-11-26 review). Fused variant 5, with the persistent grid
 sized from the right CU count (fac0b41), 12.15 ms (12.16 before the 2026-11-26 review), 1.83x torch's matvec (variant 4 1.90x). End to end: `g` 27.53
@@ -657,7 +660,7 @@ Not run: `results/ncu_l40s/` (an L40S profiling plan, replaced by the H200 sessi
 
 ## m3: coding the top 3 mantissa bits too (2026-09-27)
 
-`../../mantissa_compression` measured that the top mantissa bits are slightly
+The mantissa_compression repository (not public) measured that the top mantissa bits are slightly
 compressible, and that coding them with the exponent only pays with an idx8-style
 index (its FINDINGS.md, section 5). `m3.py` is that format made real: the exponent and
 the top 3 mantissa bits as one 11-bit symbol, one canonical Huffman code per unit,
@@ -681,7 +684,7 @@ with a decoder that takes more bits per lookup.
 
 **Standard DF11 files.** A decoder for DFloat11's own format (its `gaps` and
 `output_positions` index, not idx8), built with this repository's techniques, lives in
-its own repository, `../../df11-kernels/cuda` (private, 2026-09-27).
+its own repository, [df11-kernels/cuda](https://github.com/WeightLab/df11-kernels/tree/main/cuda).
 
 ## Related work (checked 2026-09-25)
 
@@ -733,8 +736,8 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
 ## Reproduce
 
 - Local test data (`work/`, not committed), made with df11pack 0.1.0 in its default
-  mode from Qwen3-0.6B (`../bf16-exponent-compression/real_model`), layers only:
-  `df11pack compress ../bf16-exponent-compression/real_model --arch qwen3-4b -o work/qwen3-0.6b-df11`,
+  mode from Qwen3-0.6B (Qwen/Qwen3-0.6B at c1899de289a04d12100db370d81485cdf75e47ca, downloaded to `SRC`), layers only:
+  `df11pack compress SRC --arch qwen3-4b -o work/qwen3-0.6b-df11`,
   and the same with `--index idx8 -o work/qwen3-0.6b-idx8`.
 - CPU reference (no GPU): `IDX8_DIR=... SOURCE_DIR=... python -m unittest -v`.
   It decodes blocks of real idx8 units (first, last, every escape and a random
@@ -774,16 +777,16 @@ The rules the work follows (evidence, wording, logs, tests, publishing) are in
     | 18 | `results/gtx1050ti/` | `pod/run_gtx1050ti.sh`, `pod/run_gtx1050ti_v4_again.sh` | 7ead5a4 |
     | 19 | `results/mi300x/` | `VENV=<venv with torch for the system ROCm> bash pod/run_mi300x.sh` (`PART=abc`, then `PART=h`), `pod/run_mi300x_e2e8.sh` | aabe3ef (0317304 ran A, B, H; part C ran with aabe3ef's runtime.py) |
     | 20 | `results/mi300x2/` | `pod/run_mi300x2.sh` (parts 1-4); variant 5 and part 5 rerun by hand with the same `bench_fused.py`/`e2e.py` flags, listed in SESSION.md | b4aafa6, fc66726, fac0b41 |
-    | 21 | `results/mi300x3/`, `../../df11-kernels/cuda/results/mi300x3/` | `pod/run_mi300x3.sh` inside gguf-compression's `results/amd/run_s4.sh`; DF11 part redone by df11-kernels' `pod/run_mi300x3_floor.sh` | f0ff81d; df11-kernels cbdbd13 for the script's run, 0b299c5 for the DF11 redo |
+    | 21 | `results/mi300x3/`, [df11-kernels `cuda/results/mi300x3/`](https://github.com/WeightLab/df11-kernels/tree/main/cuda/results/mi300x3) | `pod/run_mi300x3.sh` inside gguf-compression's `results/amd/run_s4.sh` (gguf-compression is not public; the chain only ran this script); DF11 part redone by df11-kernels' `pod/run_mi300x3_floor.sh` | f0ff81d; df11-kernels 2884bd1 for the script's run, 975305a for the DF11 redo (cbdbd13, 0b299c5 before its regeneration) |
 
     Not pinned (review M2): the exact code of `logits_gap_8prompts_v2.json`,
     `logits_gap_cublas_ws.json` and the extras2/3 runs was copied to the pod after the recorded
     commits; the repository history after e633e68 holds it, but no single commit is named.
-  - m3: sizes, `python m3.py --model ../bf16-exponent-compression/real_model --idx8
+  - m3: sizes, `python m3.py --model SRC --idx8
     work/qwen3-0.6b-idx8 --df11 work/qwen3-0.6b-df11 --out results/m3/sizes_qwen3-0.6b.json`
     (commit d265f22); GPU, `W=/root/w X=/root/x bash pod/run_m3.sh` (commit 50956ea).
-  - CPU lookup counts: `python lookups.py --idx8 ../qwen3-8b-run/idx8` and
-    `python lookups.py --m3-source ../bf16-exponent-compression/real_model`.
+  - CPU lookup counts: `python lookups.py --idx8 IDX8_DIR` (Qwen3-8B compressed with `--index idx8`) and
+    `python lookups.py --m3-source SRC`.
 
 ## Licence
 

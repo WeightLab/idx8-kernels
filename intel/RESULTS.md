@@ -196,7 +196,7 @@ positions, 0 after the fix; 0 entries differ in all 28 units. The 38 Qwen3-8B un
 that figure rests on the 2026-10-04 text only.
 
 The same function is in `../cuda/units.py` (behind its CUDA v3/v4 kernels) and in
-`../../df11-kernels/cuda/tables.py`; ~~not changed here~~ *(2026-10-28: both now carry the fix, checked by diff)*.
+[df11-kernels `cuda/tables.py`](https://github.com/WeightLab/df11-kernels/blob/main/cuda/tables.py); ~~not changed here~~ *(2026-10-28: both now carry the fix, checked by diff)*.
 
 ## 6. v4 with tables out of local memory, and the cost of the write-out (2026-10-04)
 

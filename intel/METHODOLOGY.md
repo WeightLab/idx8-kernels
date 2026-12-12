@@ -65,8 +65,8 @@ per-unit medians.
 ## Reproducing
 
 `results/compress_qwen3-0.6b.log` (compression), then on the GPU machine `run_gpu_session.sh` (it sets
-`IDX8_SOURCE`, the source model directory the tests read; without it they use
-`../../bf16-exponent-compression/real_model`), or by hand
+`IDX8_SOURCE`, the source model directory the tests read: Qwen/Qwen3-0.6B at c1899de; without it they look for
+`../../bf16-exponent-compression/real_model`, a local download), or by hand
 `python check.py work/qwen3-0.6b-idx8 SOURCE --platform "Intel(R) OpenCL" --out ...` and `python bench.py ...`; each
 session's `session.log` and README give the exact commands and configurations. On a CPU without OpenCL, RESULTS
 section 5 is reproduced by `results/fast_lut_bug_20261028/repro_fast_lut.py`.

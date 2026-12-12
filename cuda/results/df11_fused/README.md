@@ -9,8 +9,8 @@ README; it sits here, with the idx8 kernels, because the idx8 index is what remo
 decode cost.
 
 The code that produced it is in the df11-new-decoders repository (now `df11-kernels/cuda`, since
-2026-10-04), commit b55bbe5 (present there on 2026-10-28; older hashes of that repository may have
-been rewritten, `df11-kernels/REWRITTEN_HASHES.md`)
+2026-10-04), commit 006c373 (b55bbe5 before that repository's regeneration on 2026-12-12; see
+[df11-kernels `REWRITTEN_HASHES.md`](https://github.com/WeightLab/df11-kernels/blob/main/REWRITTEN_HASHES.md))
 (`df11_kernels.py` `df11_fused_matvec*`, `bench_fused.py`, `time_fused_floor.py`,
 `test_fused.py`, `reference.py` `fused_*`, `pod/run_fused.sh`). Moved here
 2026-09-28 from its `results/`; the subdirectories keep their names, so the links

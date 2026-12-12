@@ -19,7 +19,8 @@ Until 2026-10-04, `cuda/` was the repository `idx8-decode` and `intel/` was `idx
 Both histories are in this repository's log.
 
 Related: [df11-kernels](https://github.com/WeightLab/df11-kernels), decoders for standard
-DFloat11 files.
+DFloat11 files; [dfloat11-weightlab](https://github.com/WeightLab/dfloat11-weightlab), DFloat11 with these decoders
+integrated.
 
 ## How this was made
 

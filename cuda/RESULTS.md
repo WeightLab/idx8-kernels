@@ -28,7 +28,7 @@ missed, and repeats no number (NORMS 4.3).
 | 18: GTX 1050 Ti | 2026-10-26 | GTX 1050 Ti | Qwen3-0.6B | README Result 18 | `results/gtx1050ti/` |
 | 19: AMD MI300X | 2026-11-25 | MI300X (VF) | Qwen3-0.6B, 1.7B, 8B | README Result 19, `AMD.md` | `results/mi300x/` |
 | 20: 64 KiB of LDS (`g`, `d`, `gd`) | 2026-11-26 | MI300X (VF) | Qwen3-0.6B, 8B | README Result 20 | `results/mi300x2/` |
-| 21: half stage (`h`, `gh`); DF11 table bits | 2026-11-26 | MI300X (VF) | Qwen3-0.6B, 8B | README Result 21 | `results/mi300x3/`, `../../df11-kernels/cuda/results/mi300x3/` |
+| 21: half stage (`h`, `gh`); DF11 table bits | 2026-11-26 | MI300X (VF) | Qwen3-0.6B, 8B | README Result 21 | `results/mi300x3/`, [df11-kernels `cuda/results/mi300x3/`](https://github.com/WeightLab/df11-kernels/tree/main/cuda/results/mi300x3) |
 
 Planned, not run: ~~`results/mi300x/`~~ (ran 2026-11-25, Result 19), `results/hopper_c0c1/` (predictions and CPU tests only),
 `results/ncu_l40s/`, `results/ncu_a6000/` (replaced by other sessions). Terminal output that was not
