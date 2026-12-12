@@ -1,5 +1,12 @@
 # Rewritten commit hashes (2026-10-07)
 
+**Repository regenerated on 2026-12-12.** GitHub kept serving the commits removed by the rewrite below
+by their old hashes, which would have exposed the machine name once the repository went public. The
+repository was therefore recreated: the clean history was pushed to a new WeightLab/idx8-kernels and the
+old repository removed. Nothing in the history changed on 2026-12-12: the same 185 commits, hashes,
+authors, dates and files (checked commit by commit against the old repository before it was removed).
+The old hashes listed below no longer exist anywhere public.
+
 On 2026-10-07 the history was rewritten to remove the name of the Intel test machine
 (NORMS 7.3): its host name, in the `env.txt` and JSON files of `intel/results/hd500_*/`, is
 now `intel-host`; the early session script `run_<name>.sh` is `run_gpu_session.sh` in every

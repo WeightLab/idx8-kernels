@@ -23,6 +23,9 @@ DFloat11 files.
 
 ## How this was made
 
+The repository was regenerated on 2026-12-12 to keep a machine name out of its public history (old commits
+rewritten in October were still reachable on GitHub); history and dates unchanged, see `REWRITTEN_HASHES.md`.
+
 Written with Claude Code (Anthropic), under the author's direction. Claude Code wrote most of
 the code, the kernels and the documentation and ran the tests and measurements; the author
 chose what to build and measure, and decides what to publish. Every commit carries a
