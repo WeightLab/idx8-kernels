@@ -1,0 +1,3 @@
+df11 {'encoded_exponent': 148277961, 'gaps': 11588800, 'luts': 34560, 'output_positions': 144972, 'sign_mantissa': 440401920, 'split_positions': 1344, 'weight': 311296000}
+idx8 {'encoded_exponent': 148277961, 'idx8_escape_blocks': 1404, 'idx8_escape_lengths': 1404, 'idx8_lengths': 6881280, 'idx8_meta': 672, 'idx8_superblocks': 860160, 'luts': 34560, 'sign_mantissa': 440401920, 'split_positions': 1344, 'weight': 311296000}
+DF11 index 11733772 bytes, idx8 index 7744920 bytes, idx8 / DF11 0.6601

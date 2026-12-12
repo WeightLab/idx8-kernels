@@ -1,5 +1,8 @@
 # Results
 
+Commit hashes cited here from before 2026-10-07 were rewritten that day; the old-to-new map is in
+`../REWRITTEN_HASHES.md`.
+
 ## 1. The OpenCL idx8 decoder on an Intel HD Graphics 500 (2026-10-03)
 
 Data: `results/hd500_20261003T191615Z/` (session at commit d1e3752; conditions in

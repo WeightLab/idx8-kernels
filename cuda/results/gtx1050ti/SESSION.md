@@ -1,6 +1,6 @@
 # idx8 on the author's desktop, GTX 1050 Ti, 2026-10-26
 
-Same machine, software and model as `../../../../df11-kernels/cuda/results/gtx1050ti/SESSION.md` (GTX 1050 Ti,
+Same machine, software and model as [df11-kernels `cuda/results/gtx1050ti/SESSION.md`](https://github.com/WeightLab/df11-kernels/blob/main/cuda/results/gtx1050ti/SESSION.md) (GTX 1050 Ti,
 compute capability 6.1, driver 560.94, CUDA 12.6, WSL2; Qwen3-0.6B c1899de2; cupy 14.2.0). idx8 file by df11pack
 0.1.0 `--index idx8 --idx8-block 64` (`idx8_sha256.txt`). Predictions: `PREDICTIONS.md` (committed 14:40:59 UTC,
 before the runs). Own hardware, no cost.

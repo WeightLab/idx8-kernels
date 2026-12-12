@@ -46,4 +46,4 @@ Norms: `../NORMS.md`; reporting problems: `../REPORTING.md`.
 ## How this was made
 
 The code, the measurements and these notes were made with Claude Code (Anthropic), under
-the author's direction.
+the author's direction. Every commit carries a `Co-Authored-By` trailer.

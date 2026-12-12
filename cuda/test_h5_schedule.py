@@ -5,6 +5,7 @@ not the CUDA code; the CUDA code is checked on a GPU by bench_fused.py --kernel 
     python3 test_h5_schedule.py
 """
 import math, sys
+import unittest
 
 
 def schedule(out_features, in_features, grid, first_block=0):
@@ -66,4 +67,14 @@ def broken(out_features, in_features, grid):
     return handled, b_count
 h, bc = broken(4096, 4096, 3)
 check("MUTANT: a wrong grid stride is detected (blocks missed or repeated)", not (sorted(h) == list(range(bc)) and all(v == 1 for v in h.values())))
-sys.exit(1 if fails else 0)
+
+
+class AllChecks(unittest.TestCase):
+    """The checks above run at import; under `python -m unittest` this fails when any of them failed."""
+
+    def test_all_checks_pass(self):
+        self.assertEqual(fails, 0)
+
+
+if __name__ == "__main__":
+    sys.exit(1 if fails else 0)

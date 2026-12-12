@@ -12,8 +12,8 @@ backend; each holds its own code, tests, methodology and results.
 | [`cuda/`](cuda/) | NVIDIA GPUs (CUDA) | [cuda/README.md](cuda/README.md) |
 | [`intel/`](intel/) | Intel GPUs (OpenCL); its kernel for standard DFloat11 files moved to df11-kernels/intel (decided 2026-10-04, committed 2026-10-06) | [intel/README.md](intel/README.md) |
 
-Results, with the GPUs and models they cover, are in each folder's README; they are not
-repeated here.
+Results, with the GPUs and models they cover, are in each folder's `RESULTS.md` (how they were measured: its
+`METHODOLOGY.md`); they are not repeated here. Outside work used, with licences: `ATTRIBUTION.md`.
 
 Until 2026-10-04, `cuda/` was the repository `idx8-decode` and `intel/` was `idx8-intel`.
 Both histories are in this repository's log.

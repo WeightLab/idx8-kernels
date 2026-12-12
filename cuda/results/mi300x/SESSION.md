@@ -21,11 +21,11 @@ Predictions, written 2026-10-16: `PREDICTIONS.md`; their check is at its end.
 | idx8 v1 256, v2/v3/v4 512 (3 symbols), v4 512 4 tiles, v4 256 4 symbols | bit for bit, every unit | `bench_qwen3-0.6b_MI300X_VF_*.json` |
 | idx8 v4 at 768 threads | stops before launch: 68,352 B > 65,536 B | `run_MI300X_VF.log` |
 | idx8 FusedMatvecAny (kernel 4) against torch float64 | within tolerance, same bits on rerun, sign-flip mutant caught; at least 99.97% of outputs equal the float64 result rounded to BF16 | `fused_qwen3-0.6b_MI300X_VF_k4.json` |
-| DF11 v2 11, v1 12, v2 12, v2 10 bits | bit for bit | `../../../../df11-kernels/cuda/results/mi300x/bench_qwen3-0.6b_MI300X_VF.json` |
-| DF11 fused v1, v2, v3 | within tolerance, same bits on rerun, mutant caught | `../../../../df11-kernels/cuda/results/mi300x/fused_qwen3-0.6b_MI300X_VF_v*.json` |
+| DF11 v2 11, v1 12, v2 12, v2 10 bits | bit for bit | [df11-kernels `cuda/results/mi300x/bench_qwen3-0.6b_MI300X_VF.json`](https://github.com/WeightLab/df11-kernels/blob/main/cuda/results/mi300x/bench_qwen3-0.6b_MI300X_VF.json) |
+| DF11 fused v1, v2, v3 | within tolerance, same bits on rerun, mutant caught | [df11-kernels `cuda/results/mi300x/fused_qwen3-0.6b_MI300X_VF_v*.json`](https://github.com/WeightLab/df11-kernels/tree/main/cuda/results/mi300x) |
 | wave64 mutants (lane = tid & 63, shuffles 64 wide), idx8 v4 and DF11 v2 | both caught (not bit identical) | `run_MI300X_VF.log` |
 | H: fused variant 5 (pair 0 and 1, persistent and tiles) against variant 4, Qwen3-1.7B, without torch | identical, identity and sign mutants caught, 4 of 4 | `fused5_qwen3-1.7b_MI300X_VF_*.json` |
-| H: DF11 fused variant 4 against variant 3, Qwen3-0.6B | identical, mutants caught | `../../../../df11-kernels/cuda/results/mi300x/fused4_qwen3-0.6b_MI300X_VF.json` |
+| H: DF11 fused variant 4 against variant 3, Qwen3-0.6B | identical, mutants caught | [df11-kernels `cuda/results/mi300x/fused4_qwen3-0.6b_MI300X_VF.json`](https://github.com/WeightLab/df11-kernels/blob/main/cuda/results/mi300x/fused4_qwen3-0.6b_MI300X_VF.json) |
 
 ## Speed (part B, Qwen3-8B, 38 units, 8,190,427,136 weights; fused: 37 units, 7,568,097,280 weights)
 
@@ -41,7 +41,7 @@ Decode, whole model, each run against a BF16 copy timed in the same run (`bench_
 
 The BF16 copy wrote 1,938-1,954 GB/s of output (1,939 before the 2026-11-26 review) (3.9 TB/s of traffic counting the read).
 
-DF11 decoders, same model (`../../../../df11-kernels/cuda/results/mi300x/bench_qwen3-8b_MI300X_VF.json`): v2 11 bits
+DF11 decoders, same model ([df11-kernels `cuda/results/mi300x/bench_qwen3-8b_MI300X_VF.json`](https://github.com/WeightLab/df11-kernels/blob/main/cuda/results/mi300x/bench_qwen3-8b_MI300X_VF.json)): v2 11 bits
 20.97 ms, v2 12 bits 30.54 ms, v1 12 bits 29.20 ms; BF16 copy in that run 9.42 ms. Time DF11 v2 11 bits / time
 idx8 v4 512 = 20.97 / 19.83 = 1.06 across the two runs; each against its own run's copy, 2.23 (DF11) and 2.35 (idx8).
 The copy itself moved 8.38-9.42 ms between runs, so these two decoders are not separated by this session.

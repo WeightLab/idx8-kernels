@@ -1,7 +1,7 @@
 """m3: a lossless format that Huffman-codes the exponent together with the top 3
 mantissa bits (an 11-bit symbol, 2,048 possible), indexed with idx8, and keeps sign
 and the low 4 mantissa bits raw (5 bits per weight). The size gain was measured in
-../../mantissa_compression (FINDINGS.md, section 5: -1.3% against DF11); this file is
+mantissa_compression (not public; its FINDINGS.md, section 5: -1.3% against DF11); this file is
 the format itself, a CPU reference decoder and the tables its GPU kernels use.
 
 A unit (the weights of one or more matrices, concatenated):

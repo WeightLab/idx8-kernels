@@ -4,7 +4,7 @@
 by their old hashes, which would have exposed the machine name once the repository went public. The
 repository was therefore recreated: the clean history was pushed to a new WeightLab/idx8-kernels and the
 old repository removed. Nothing in the history changed on 2026-12-12: the same 185 commits, hashes,
-authors, dates and files (checked commit by commit against the old repository before it was removed).
+authors, dates and files (the same commit hashes, which cover every file, parent, author, date and message: `history/verify_2026-12-12.md`).
 The old hashes listed below no longer exist anywhere public.
 
 On 2026-10-07 the history was rewritten to remove the name of the Intel test machine

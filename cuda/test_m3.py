@@ -55,11 +55,12 @@ class Synthetic(unittest.TestCase):
         self.assertLessEqual(sum(2.0 ** -l for l in L if l), 1.0)       # Kraft: a valid prefix code
 
 
-@unittest.skipUnless(os.environ.get("IDX8_SOURCE"), "set IDX8_SOURCE (a Qwen3 model directory)")
+@unittest.skipUnless(os.environ.get("IDX8_SOURCE") or os.environ.get("SOURCE_DIR"),
+                     "set SOURCE_DIR or IDX8_SOURCE (a Qwen3 model directory)")
 class RealWeights(unittest.TestCase):
     def test_layer0(self):
         from units import Dir
-        src = Dir(os.environ["IDX8_SOURCE"])
+        src = Dir(os.environ.get("IDX8_SOURCE") or os.environ["SOURCE_DIR"])
         w = src.read("model.layers.0.mlp.down_proj.weight").view("<u2")[: 64 * 32 * 2000]
         roundtrip(self, w, n_check=400)
 

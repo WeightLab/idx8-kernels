@@ -6,8 +6,8 @@ transformers 5.17.0, cupy 14.2.0 (`pip_freeze_A40.txt`). Rented 22:07:06 UTC at 
 balance 8.84 before; deleted 22:55:59 after every file was fetched (48 minutes 53 s; balance
 8.44 after, $0.40).
 
-The predictions (`PREDICTIONS.md` here, `../../../df11-new-decoders/results/adapter/`,
-`../../../mantissa_compression/side_quests/seed_hunt/PREDICTIONS.md`) were committed
+The predictions (`PREDICTIONS.md` here, [df11-kernels `cuda/results/adapter/`](https://github.com/WeightLab/df11-kernels/tree/main/cuda/results/adapter),
+mantissa_compression's `side_quests/seed_hunt/PREDICTIONS.md` (that repository is not public)) were committed
 before the run. They name an L40S; the run got an A40.
 
 Commits on the pod: idx8-decode 8a279cf, df11-new-decoders f42c68a, mantissa_compression
@@ -21,7 +21,7 @@ What happened, in order:
      `/usr/bin/time`, so df11pack never ran (exit 127), and the script went on to compare
      an absent output. Fixed in df11pack (`phase0/check_comfyui_release.sh` runs without
      GNU time, and stops on a failed compress), rerun by hand at 22:14: identical
-     (`../../../df11pack/phase0/results/comfyui/chroma1-hd.txt`; the failed record is kept
+     ([df11pack `phase0/results/comfyui/chroma1-hd.txt`](https://github.com/WeightLab/df11pack/blob/main/phase0/results/comfyui/chroma1-hd.txt); the failed record is kept
      next to it). That rerun (22:14:59 to about 22:16:45, CPU and disk) overlapped the
      Mistral-Nemo end-to-end timings of C (22:14:43 to 22:17:05), which are therefore
      weaker evidence of speed; their tokens and memory are not affected.
@@ -34,7 +34,7 @@ What happened, in order:
      the unmutated run before it. The fused runtime end to end ran
      (`e2e_nemo12b_A40.json`, `control_nemo12b_A40.json`).
    - D, Qwen3-8B coverage; E, the dfloat11 adapter timing
-     (`../../../df11-new-decoders/results/adapter/`).
+     ([df11-kernels `cuda/results/adapter/`](https://github.com/WeightLab/df11-kernels/tree/main/cuda/results/adapter)).
    - F: the quantizer mutants (all caught, `quant_methods_mutants_A40.txt` in seed_hunt),
      then perplexity on Qwen3-0.6B. BF16, RTN, NF4 and GPTQ finished (printed in the log,
      not saved as JSON: the script writes at the end). SeedLM, searching seeds in torch,
