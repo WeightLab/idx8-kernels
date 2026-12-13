@@ -161,7 +161,7 @@ what helps.
     | 18 | `results/gtx1050ti/` | `pod/run_gtx1050ti.sh`, `pod/run_gtx1050ti_v4_again.sh` | 7ead5a4 |
     | 19 | `results/mi300x/` | `VENV=<venv with torch for the system ROCm> bash pod/run_mi300x.sh` (`PART=abc`, then `PART=h`), `pod/run_mi300x_e2e8.sh` | aabe3ef (0317304 ran A, B, H; part C ran with aabe3ef's runtime.py) |
     | 20 | `results/mi300x2/` | `pod/run_mi300x2.sh` (parts 1-4); variant 5 and part 5 rerun by hand with the same `bench_fused.py`/`e2e.py` flags, listed in SESSION.md | b4aafa6, fc66726, fac0b41 |
-    | 21 | `results/mi300x3/`, [df11-kernels `cuda/results/mi300x3/`](https://github.com/WeightLab/df11-kernels/tree/main/cuda/results/mi300x3) | `pod/run_mi300x3.sh` inside gguf-compression's `results/amd/run_s4.sh` (gguf-compression is not public; the chain only ran this script); DF11 part redone by df11-kernels' `pod/run_mi300x3_floor.sh` | f0ff81d; df11-kernels 2884bd1 for the script's run, 975305a for the DF11 redo (cbdbd13, 0b299c5 before its regeneration) |
+    | 21 | `results/mi300x3/`, [df11-kernels `cuda/results/mi300x3/`](https://github.com/WeightLab/df11-kernels/tree/main/cuda/results/mi300x3) | `pod/run_mi300x3.sh` inside [gguf-compression](https://github.com/WeightLab/gguf-compression)'s `results/amd/run_s4.sh` (public since 2026-12-12; the chain only ran this script); DF11 part redone by df11-kernels' `pod/run_mi300x3_floor.sh` | f0ff81d; df11-kernels 2884bd1 for the script's run, 975305a for the DF11 redo (cbdbd13, 0b299c5 before its regeneration) |
 
     Not pinned (review M2): the exact code of `logits_gap_8prompts_v2.json`,
     `logits_gap_cublas_ws.json` and the extras2/3 runs was copied to the pod after the recorded
